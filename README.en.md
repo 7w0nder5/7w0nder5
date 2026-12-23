@@ -8,7 +8,7 @@ The same load draws the same charge in both simulations. Two extra capacitors pu
 
 | [018 · EchoLoom](https://github.com/7w0nder5/018-echoloom) · Ultrasonic imaging | [016 · BitForge](https://github.com/7w0nder5/016-bitforge) · SAR ADC design |
 | --- | --- |
-| [![EchoLoom](https://raw.githubusercontent.com/7w0nder5/018-echoloom/main/docs/overview.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](https://raw.githubusercontent.com/7w0nder5/016-bitforge/main/docs/array.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
+| [![EchoLoom](https://raw.githubusercontent.com/7w0nder5/018-echoloom/main/docs/overview.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](assets/bitforge.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
 | [Reconstruct the same echoes twice](https://7w0nder5.github.io/018-echoloom/#refraction). Correcting for refraction brings the brightest point back to the simulated reflector at (2, 18) mm. | [Step through a conversion](https://7w0nder5.github.io/016-bitforge/#gradient). Calibration raises simulated ENOB from 8.29 to 9.93 bits while six codes remain unreachable. |
 
 ### RF and optics
