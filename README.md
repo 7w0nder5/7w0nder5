@@ -1,24 +1,42 @@
-![7w0nder5 · 上海交通大学 · WaveBench 仿真的 2.45 GHz 带通滤波器频响](assets/response.svg)
+[![DieGrid 仿真，端口 3 增加两颗去耦电容后，峰值压降从 77.91 mV 升到 85.80 mV，超过 80 mV 预算](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。最近在做射频测量和电路仿真。
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把芯片、仪器和成像里的测量问题做成能在浏览器里复算的实验。 [English](README.en.md)
 
-### 014  [WaveBench](https://github.com/7w0nder5/014-wavebench)  ·  射频网络实验台
+### [017 · DieGrid](https://github.com/7w0nder5/017-diegrid) · 多芯粒供电与电热耦合
 
-**测到的损耗，有多少来自夹具？** 在 2.45 GHz 滤波器仿真中，移除夹具后，插损从 2.63 dB 降到 1.07 dB。打开示例，点击「移除夹具」，就能对照两条曲线。
+**多加两颗电容，为什么供电反而越限了？** 图中两次仿真使用相同的负载。青线是原设计，橙线在约 12.9 ns 时越过 80 mV。换用另一组器件和接入位置，峰值降至 **53.71 mV**。
 
-**[打开实验台 ↗](https://7w0nder5.github.io/014-wavebench/#fixture)**　[实验手册](https://github.com/7w0nder5/014-wavebench/blob/main/docs/lab.md)　[验证记录](https://github.com/7w0nder5/014-wavebench/blob/main/docs/validation.md)
+**[打开波形 ↗](https://7w0nder5.github.io/017-diegrid/#reversal)**　[试着换电容](https://7w0nder5.github.io/017-diegrid/#budget)　[查看电热反馈](https://7w0nder5.github.io/017-diegrid/#protect)　[复核 7 小时实验](https://github.com/7w0nder5/017-diegrid/blob/main/docs/validation.md)
 
----
+| [018 · EchoLoom](https://github.com/7w0nder5/018-echoloom) · 超声阵列成像 | [016 · BitForge](https://github.com/7w0nder5/016-bitforge) · SAR ADC 设计 |
+| :--- | :--- |
+| [![EchoLoom](https://raw.githubusercontent.com/7w0nder5/018-echoloom/main/docs/overview.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](https://raw.githubusercontent.com/7w0nder5/016-bitforge/main/docs/array.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
+| 同一组回波，直线模型把最亮点放在了空处。加入折射后，峰值回到预设的 **(2, 18) mm**。 | 一颗仿真的 10 位 ADC 有 **6 个缺码**。校准后有效位数从 8.29 升至 9.93，缺码仍然存在。 |
+| [对照两幅图 ↗](https://7w0nder5.github.io/018-echoloom/#refraction) · [钢件实测](https://7w0nder5.github.io/018-echoloom/#steel) · [独立复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/results.md) | [跟踪逐位判决 ↗](https://7w0nder5.github.io/016-bitforge/#gradient) · [数字校准](https://7w0nder5.github.io/016-bitforge/#fit) · [RTL 验证](https://github.com/7w0nder5/016-bitforge/blob/main/docs/rtl.md) |
 
-### 其他作品
+### 射频与光学测量
 
-**[Nalmai](https://github.com/7w0nder5/02-Nalmai)**　`Python`<br>
-在 QQ 里查舞萌 DX 的 B50 成绩图。同步后回读核验，离线演示可以跑完整个流程。
+**[014 · WaveBench](https://github.com/7w0nder5/014-wavebench)**　三个标准件都拟合得很好，为什么第四件偏了？在[射频校准实验](https://7w0nder5.github.io/014-wavebench/#kit)中更换标准件模型，独立核查误差 RMS 从 0.19219 降至 0.000741。
 
-**[RankLens](https://github.com/7w0nder5/013-ranklens)**　`Python`<br>
-新检索器的平均分更高，哪些问题反而搜不到答案了？逐条对照两版排名，找出丢失的命中。
+**[015 · LumaStack](https://github.com/7w0nder5/015-lumastack)**　54 个波长全达标，采样点之间仍藏着一个低谷。[加密光谱网格](https://7w0nder5.github.io/015-lumastack/#audit)，在 443.90625 nm 找到透射率跌破 80% 的位置。
 
-**[ClaimLineage](https://github.com/7w0nder5/04-claimlineage)**　`JavaScript`<br>
-给引文保留原文快照和字节位置。即使网页改版，读者也能离线核对引用。
+### 检索、推理与智能体
 
-[全部仓库 ↗](https://github.com/7w0nder5?tab=repositories)
+| 项目 | 可以复查的问题 |
+| :--- | :--- |
+| [013 · RankLens](https://github.com/7w0nder5/013-ranklens) | 两套检索器各命中 10 条查询，哪两条丢了最后一个命中？[查看逐条对照](https://github.com/7w0nder5/013-ranklens/blob/main/examples/demo.json) |
+| [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) | 流量配比变化后，哪些实测速率仍满足延迟目标？[查看本机实验](https://github.com/7w0nder5/012-load-envelope/blob/main/docs/local-measurements.md) |
+| [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) | 从 OpenTelemetry 轨迹核对 MCP 工具权限，区分不同服务上的同名调用。 |
+| [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) | 用 18 个场景复核 Codex 何时该查证，何时需要追问。 |
+
+### 应用与开发工具
+
+**[002 · Nalmai](https://github.com/7w0nder5/02-Nalmai)**　QQ 与 AstrBot 舞萌 DX 成绩助手。用[离线演示](https://github.com/7w0nder5/02-Nalmai/blob/main/scripts/demo.py)跑通绑定、上传、回读核验和 B50 绘图。服务端处理重复提交及多进程回传。
+
+| 使用场景 | 项目 |
+| :--- | :--- |
+| 追查一次超时 | [001 · LogLoom](https://github.com/7w0nder5/01-logloom) 对齐跨时区日志，按请求 ID 导出事件时间线。 |
+| 核对一条引文 | [004 · ClaimLineage](https://github.com/7w0nder5/04-claimlineage) 保存原文快照、UTF-8 字节位置和离线证据包。 |
+| 审查 npm 变更 | [003 · Lockfile Sentry](https://github.com/7w0nder5/03-lockfile-sentry) 对比锁文件与安装脚本。[009 · PackVow](https://github.com/7w0nder5/09-packvow) 检查实际打包路径。 |
+| 共享数据与部署 | [005 · FixtureMask](https://github.com/7w0nder5/05-fixturemask) 按 JSON Pointer 脱敏。[007 · EnvStencil](https://github.com/7w0nder5/07-envstencil) 核对环境变量名。 |
+| 跨平台交付 | [008 · PathDialect](https://github.com/7w0nder5/08-pathdialect) 扫描文件名冲突。[006 · PathRoster](https://github.com/7w0nder5/06-pathroster) 核对 SHA-256 清单。 |
