@@ -1,8 +1,20 @@
-[![DieGrid simulation at port 3. Two added capacitors push peak droop past the 80 mV budget.](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/#reversal)
+[![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](https://raw.githubusercontent.com/7w0nder5/019-lanescope/main/docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
-I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for chip design, measurement and imaging. [中文](README.md)
+I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for high-speed links, chip power delivery and imaging. [中文](README.md)
+
+### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 serial links
+
+**How many errors can a receiver recover on the same backplane?** On the simulated 370 mm link above, slicing the ADC output gives **1,405** errors in 8,192 bits. Feedforward equalization brings that down to **33**. Adding decision feedback leaves **11**.
+
+Across 131,072 simulated channels, feedback helped more channels than it hurt, yet the total error count rose. [Explore the results by rate and length ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#contrast)
+
+Six coefficient formats ran through the same SystemVerilog design for **4.25 billion simulated cycles**. [Why did two fewer fractional bits reduce errors?](https://7w0nder5.github.io/019-lanescope/?lang=en#precision)
+
+**[Inspect the eyes ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [Reproduce a trial](https://7w0nder5.github.io/019-lanescope/?lang=en#replay) · [Replay measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) · [Compare with RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) · [Audit the ten-hour study](https://github.com/7w0nder5/019-lanescope/blob/main/docs/results.md)
 
 ### [017 · DieGrid](https://github.com/7w0nder5/017-diegrid) · Chiplet power integrity and electrothermal feedback
+
+[![DieGrid simulation at port 3. Two added capacitors push peak droop past the 80 mV budget.](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
 The same load draws the same charge in both simulations. Two extra capacitors push the peak from **77.91 to 85.80 mV**. Changing the parts and their placement brings it down to **53.71 mV**. [Replay the transient](https://7w0nder5.github.io/017-diegrid/#reversal) · [Choose parts](https://7w0nder5.github.io/017-diegrid/#budget) · [Check the numerical evidence](https://github.com/7w0nder5/017-diegrid/blob/main/docs/validation.md)
 

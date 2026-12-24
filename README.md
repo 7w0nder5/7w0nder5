@@ -1,8 +1,20 @@
-[![DieGrid 仿真，端口 3 增加两颗去耦电容后，峰值压降从 77.91 mV 升到 85.80 mV，超过 80 mV 预算](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/#reversal)
+[![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](https://raw.githubusercontent.com/7w0nder5/019-lanescope/main/docs/overview.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把芯片、仪器和成像里的测量问题做成能在浏览器里复算的实验。 [English](README.en.md)
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把高速互连、芯片供电和成像里的测量问题做成能在浏览器里复算的实验。 [English](README.en.md)
+
+### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路
+
+**同一段背板，接收机能挽回多少误码？** 上图的 370 mm 仿真链路传了 8,192 位。直接判决错 **1,405** 位，加前馈均衡后错 **33** 位，再加判决反馈后错 **11** 位。
+
+换成 131,072 条模拟通道一起看，反馈让更多通道受益，总错误数却增加了。[按速率和线长拆开看 ↗](https://7w0nder5.github.io/019-lanescope/#contrast)
+
+同一份 SystemVerilog 跑完六种系数配置，共核对 **42.52 亿个仿真周期**。[为什么少留两位小数，误码反而更少？](https://7w0nder5.github.io/019-lanescope/#precision)
+
+**[打开眼图 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　[逐条复算](https://7w0nder5.github.io/019-lanescope/#replay)　[实测通道回放](https://7w0nder5.github.io/019-lanescope/#field)　[软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim)　[复核 10 小时实验](https://github.com/7w0nder5/019-lanescope/blob/main/docs/results.md)
 
 ### [017 · DieGrid](https://github.com/7w0nder5/017-diegrid) · 多芯粒供电与电热耦合
+
+[![DieGrid 仿真，端口 3 增加两颗去耦电容后，峰值压降从 77.91 mV 升到 85.80 mV，超过 80 mV 预算](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/#reversal)
 
 **多加两颗电容，为什么供电反而越限了？** 图中两次仿真使用相同的负载。青线是原设计，橙线在约 12.9 ns 时越过 80 mV。换用另一组器件和接入位置，峰值降至 **53.71 mV**。
 
