@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+labs/** -text linguist-generated=true
+labs/012-sample.csv whitespace=trailing-space,space-before-tab,cr-at-eol
+assets/** -text
+sources.json linguist-generated=true

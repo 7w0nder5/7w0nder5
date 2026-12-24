@@ -1,0 +1,213 @@
+{
+  "01-logloom": {
+    "commit": "04e9e5b1f94654d21d134499d10f37aa11a50b76",
+    "files": {
+      "labs/01-logloom/LICENSE": {
+        "source": "LICENSE",
+        "sha256": "e324168b1f55df837a93c6044aa296c8a881bd2ad29919695f667e95c4baf6cc",
+        "bytes": 1077
+      },
+      "labs/01-logloom/index.html": {
+        "source": "index.html",
+        "sha256": "9066af7f01a5412acebd99c165472b2925617137b6ce1cd517fa938cd91f3d57",
+        "bytes": 6233
+      },
+      "labs/01-logloom/examples/api.log": {
+        "source": "examples/api.log",
+        "sha256": "d1cc85add8f89121943c5882d8296a4ec9e8a1787ba258c30951bdb29f54f3d0",
+        "bytes": 260
+      },
+      "labs/01-logloom/examples/worker.log": {
+        "source": "examples/worker.log",
+        "sha256": "2857a5acf11fa9226421ce79cd3c362b378897dee07c26bedb345b9b97e89418",
+        "bytes": 177
+      },
+      "labs/01-logloom/src/app.js": {
+        "source": "src/app.js",
+        "sha256": "3844c26f73d6fd272d1374eb0a5efd5b6256b7d6aec4c47e4c5fb31143ee7791",
+        "bytes": 11027
+      },
+      "labs/01-logloom/src/export.js": {
+        "source": "src/export.js",
+        "sha256": "cfbf09fa30c9243e727db5f4515af01814bf1ae5442c14173a3c5cbce88d6d77",
+        "bytes": 1432
+      },
+      "labs/01-logloom/src/parser.js": {
+        "source": "src/parser.js",
+        "sha256": "931e95afc10dc1ae2078ff47dd114eeb430f5ca2063ebd95c98ecb63048f7030",
+        "bytes": 8374
+      },
+      "labs/01-logloom/styles.css": {
+        "source": "styles.css",
+        "sha256": "8dc5f83505be0dbeaff9ff2e2b1b23cb655f9b851526f80d861837d91728fe72",
+        "bytes": 9919
+      }
+    }
+  },
+  "02-Nalmai": {
+    "commit": "5b7a52d3ed775c54d2a803d9dbe21e772e690eed",
+    "files": {}
+  },
+  "03-lockfile-sentry": {
+    "commit": "95f2ab911c8a338336b7c49fd667e4547580932f",
+    "files": {}
+  },
+  "04-claimlineage": {
+    "commit": "1b98304bd9076a249852cea06a20394132ad1ec6",
+    "files": {}
+  },
+  "05-fixturemask": {
+    "commit": "07bda21240c0434e292d14ddba3dbdc7cb90ebd6",
+    "files": {}
+  },
+  "06-pathroster": {
+    "commit": "f058542131be93002c0527d6caf1a3b46d84ef62",
+    "files": {}
+  },
+  "07-envstencil": {
+    "commit": "44de25dfed4ec9d15a007e7014964d0af99bf0c8",
+    "files": {}
+  },
+  "08-pathdialect": {
+    "commit": "b1540a98f5cb21f6c89d21fc75ce880a62b132c1",
+    "files": {}
+  },
+  "09-packvow": {
+    "commit": "baca17deacd37f43f2ba43047a8efefb4f4441f2",
+    "files": {}
+  },
+  "10-intentclarify": {
+    "commit": "d05048a0afa47eb3de5738ed31e1f95bcc635779",
+    "files": {}
+  },
+  "011-toolscope-audit": {
+    "commit": "5a1bf83192cc9d1c562859b9560fd5679a677019",
+    "files": {
+      "labs/011-sample.md": {
+        "source": "toolscope_audit.py --catalog examples/catalog.json --trace examples/trace.json --policy examples/policy.json --format markdown",
+        "sha256": "0268c934c059886bb6cba14a03cdef35716ca69965d563eb6ec84f2ef164ea38",
+        "bytes": 1015
+      }
+    }
+  },
+  "012-load-envelope": {
+    "commit": "fe18c2a86c5e85062686e75945eef20b18e7b125",
+    "files": {
+      "labs/012-sample.csv": {
+        "source": "python -m load_envelope data/local/slots-study.json --gate-system slot-2 --gate-rate-mrps 8000 --format csv",
+        "sha256": "72a499c05b252955ce23d730f09344043dd6e9dd6afba8badc2f3b92b90ea332",
+        "bytes": 561
+      }
+    }
+  },
+  "013-ranklens": {
+    "commit": "591b213a205d467d0f2b5bf28ed64b5db8089eb1",
+    "files": {
+      "labs/013-LICENSE": {
+        "source": "LICENSE",
+        "sha256": "24f39ecdffdd3fd00e6cceb551fed683707c03069a04e9e47fd8788dcaec2a2f",
+        "bytes": 1065
+      },
+      "labs/013-ranklens.html": {
+        "source": "python -m checks.bundle",
+        "sha256": "18a10e442aeb5b4f85b731f96f6f7fa07751de5d44e0a44ed6f4adef64df7796",
+        "bytes": 56798
+      }
+    }
+  },
+  "014-wavebench": {
+    "commit": "aec8d23b546207a026b7295b5f8eb1d3adff7e75",
+    "files": {
+      "labs/014-wavebench.html": {
+        "source": "docs/index.html",
+        "sha256": "98de7817172a655481acc948b8f88b1377ce38c051498ca65067400330478fbb",
+        "bytes": 233043
+      },
+      "assets/014-wavebench.png": {
+        "source": "docs/dashboard.png",
+        "sha256": "848d39f400439be9877be85580db69ade0e6cea7a1a8c5fcfb0446df77987e4c",
+        "bytes": 158648
+      }
+    }
+  },
+  "015-lumastack": {
+    "commit": "3b58510f83580b53a502d0bcf0247bb4a92961d6",
+    "files": {
+      "labs/015-lumastack.html": {
+        "source": "docs/index.html",
+        "sha256": "a583d0d3ab511cc59796092c636e25296f6799f3e483cd8b942de60be5c3f783",
+        "bytes": 318890
+      },
+      "assets/015-lumastack.png": {
+        "source": "docs/audit.png",
+        "sha256": "59cbeda1987a702df4bfec73ff52e4bd809b4b02ef4d5cfad120d863bf33e713",
+        "bytes": 216959
+      }
+    }
+  },
+  "016-bitforge": {
+    "commit": "f659cde53f5d7ba6f29c38c0a7bc650eb9ed95ca",
+    "files": {
+      "labs/016-bitforge.html": {
+        "source": "docs/index.html",
+        "sha256": "c8cde07968dcfb24af0d8b0d6e2e1ac83b19f26653e253d845395be7a0854270",
+        "bytes": 246778
+      },
+      "assets/016-bitforge.png": {
+        "source": "docs/array.png",
+        "sha256": "a5d08169d11c045b85b3dee5d696cc3d3956fdd4c554e0267bca2a2940996745",
+        "bytes": 143988
+      }
+    }
+  },
+  "017-diegrid": {
+    "commit": "3d50ac2a54271d4be6ed227e55e7bae78bce9cb9",
+    "files": {
+      "labs/017-diegrid.html": {
+        "source": "docs/index.html",
+        "sha256": "0f5a63ef0cb0d80374f7f12781b8d5f08538603ab4e894e7e99710c3be514100",
+        "bytes": 397830
+      },
+      "assets/017-diegrid.png": {
+        "source": "docs/overview.png",
+        "sha256": "1317423f6d854a3b6f662c140093d64a2e8ba774939a017757c80623be54fe10",
+        "bytes": 222376
+      },
+      "labs/NOTICE-HotSpot.txt": {
+        "source": "NOTICE-HotSpot.txt",
+        "sha256": "4c81558b2698c637488a5fd508a14e2a09ce76851cb9ed214f649f09cdbdffd1",
+        "bytes": 2771
+      }
+    }
+  },
+  "018-echoloom": {
+    "commit": "c0ffdd7617f60183ca8b64f37d6ef967efab1a6c",
+    "files": {
+      "labs/018-echoloom.html": {
+        "source": "docs/index.html",
+        "sha256": "4775f523095453b2bad09f0bb7281dbe9352f1f5a54fec72474b99488012e5f2",
+        "bytes": 456128
+      },
+      "assets/018-echoloom.png": {
+        "source": "docs/overview.png",
+        "sha256": "81bac71bffcc48aec2b98612b4189b8f8ba81049e353aed7bfaf925229ecf32f",
+        "bytes": 239414
+      }
+    }
+  },
+  "019-lanescope": {
+    "commit": "11df7d1751a5ad069bda1a46c1aed963db535e46",
+    "files": {
+      "labs/019-lanescope.html": {
+        "source": "docs/index.html",
+        "sha256": "f6cda1c5b487b2b3a6c45977d1629350d346345d3476a9c63cf47125853797f7",
+        "bytes": 513993
+      },
+      "assets/019-lanescope.png": {
+        "source": "docs/overview.png",
+        "sha256": "238dbc088d47020b808153fc2d9b120db8056e26758397744f9cfbc40ae697d2",
+        "bytes": 606235
+      }
+    }
+  }
+}

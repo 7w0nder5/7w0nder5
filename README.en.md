@@ -1,6 +1,8 @@
-[![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](https://raw.githubusercontent.com/7w0nder5/019-lanescope/main/docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
+**[Open the PAM4 lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · **[Download portfolio ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)** · [Offline guide](OFFLINE.md#offline-portfolio) · [中文](README.md)
 
-I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for high-speed links, chip power delivery and imaging. [中文](README.md)
+[![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
+
+I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for high-speed links, chip power delivery and imaging. Extract the ZIP and open `index.html` to browse 19 projects and run eight offline.
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 serial links
 
@@ -8,30 +10,30 @@ I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao 
 
 Across 131,072 simulated channels, feedback helped more channels than it hurt, yet the total error count rose. [Explore the results by rate and length ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#contrast)
 
-Six coefficient formats ran through the same SystemVerilog design for **4.25 billion simulated cycles**. [Why did two fewer fractional bits reduce errors?](https://7w0nder5.github.io/019-lanescope/?lang=en#precision)
+I checked six fixed-point formats over [4.25 billion simulated RTL cycles](https://7w0nder5.github.io/019-lanescope/?lang=en#precision). Across 65,536 held-out channels, [12 fractional bits saved 1,355,408 bit errors over 14](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs). Against [10 fractional bits](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs?formatA=12&formatB=10), the difference fell to 157 and the paired 95% interval for the error-rate difference included zero.
 
-**[Inspect the eyes ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [Reproduce a trial](https://7w0nder5.github.io/019-lanescope/?lang=en#replay) · [Replay measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) · [Compare with RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) · [Audit the ten-hour study](https://github.com/7w0nder5/019-lanescope/blob/main/docs/results.md)
+**[Inspect the eyes ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [Replay channel 50895](https://7w0nder5.github.io/019-lanescope/?lang=en#replay?channel=50895&replica=0) · [Replay measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) · [Compare with RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) · [Audit the ten-hour study](https://github.com/7w0nder5/019-lanescope/blob/main/docs/results.md)
 
 ### [017 · DieGrid](https://github.com/7w0nder5/017-diegrid) · Chiplet power integrity and electrothermal feedback
 
-[![DieGrid simulation at port 3. Two added capacitors push peak droop past the 80 mV budget.](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/#reversal)
+[![DieGrid simulation at port 3. Two added capacitors push peak droop past the 80 mV budget.](assets/diegrid.svg)](https://7w0nder5.github.io/017-diegrid/?lang=en#reversal)
 
-The same load draws the same charge in both simulations. Two extra capacitors push the peak from **77.91 to 85.80 mV**. Changing the parts and their placement brings it down to **53.71 mV**. [Replay the transient](https://7w0nder5.github.io/017-diegrid/#reversal) · [Choose parts](https://7w0nder5.github.io/017-diegrid/#budget) · [Check the numerical evidence](https://github.com/7w0nder5/017-diegrid/blob/main/docs/validation.md)
+The same load draws the same charge in both simulations. Two extra capacitors push the peak from **77.91 to 85.80 mV**. Changing the parts and their placement brings it down to **53.71 mV**. [Replay the transient](https://7w0nder5.github.io/017-diegrid/?lang=en#reversal) · [Choose parts](https://7w0nder5.github.io/017-diegrid/?lang=en#budget) · [Check the numerical evidence](https://github.com/7w0nder5/017-diegrid/blob/main/docs/validation.md)
 
 | [018 · EchoLoom](https://github.com/7w0nder5/018-echoloom) · Ultrasonic imaging | [016 · BitForge](https://github.com/7w0nder5/016-bitforge) · SAR ADC design |
 | --- | --- |
-| [![EchoLoom](https://raw.githubusercontent.com/7w0nder5/018-echoloom/main/docs/overview.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](assets/bitforge.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
-| [Reconstruct the same echoes twice](https://7w0nder5.github.io/018-echoloom/#refraction). Correcting for refraction brings the brightest point back to the simulated reflector at (2, 18) mm. | [Step through a conversion](https://7w0nder5.github.io/016-bitforge/#gradient). Calibration raises simulated ENOB from 8.29 to 9.93 bits while six codes remain unreachable. |
+| [![EchoLoom](assets/018-echoloom.png)](https://7w0nder5.github.io/018-echoloom/?lang=en#refraction) | [![BitForge](assets/bitforge.png)](https://7w0nder5.github.io/016-bitforge/?lang=en#gradient) |
+| [Reconstruct the same echoes twice](https://7w0nder5.github.io/018-echoloom/?lang=en#refraction). Correcting for refraction brings the brightest point back to the simulated reflector at (2, 18) mm. | [Step through a conversion](https://7w0nder5.github.io/016-bitforge/?lang=en#gradient). Calibration raises simulated ENOB from 8.29 to 9.93 bits while six codes remain unreachable. |
 
 ### RF and optics
 
-- [014 · WaveBench](https://github.com/7w0nder5/014-wavebench) — [Check a fourth device](https://7w0nder5.github.io/014-wavebench/#kit) after a three-standard RF calibration. The residuals on the fitted standards can hide a large error.
-- [015 · LumaStack](https://github.com/7w0nder5/015-lumastack) — [Refine a filter spectrum](https://7w0nder5.github.io/015-lumastack/#audit) and find a transmission dip missed by all 54 initial samples.
+- [014 · WaveBench](https://github.com/7w0nder5/014-wavebench) — [Check a fourth device](https://7w0nder5.github.io/014-wavebench/?lang=en#kit) after a three-standard RF calibration. The residuals on the fitted standards can hide a large error.
+- [015 · LumaStack](https://github.com/7w0nder5/015-lumastack) — [Refine a filter spectrum](https://7w0nder5.github.io/015-lumastack/?lang=en#audit) and find a transmission dip missed by all 54 initial samples.
 
 ### Evaluation and applications
 
-- [013 · RankLens](https://github.com/7w0nder5/013-ranklens) identifies queries that lose their last relevant hit. [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) checks inference latency objectives across traffic mixes.
-- [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) compares MCP permissions with recorded tool calls. [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) provides 18 cases for reviewing clarification decisions.
+- [013 · RankLens](https://github.com/7w0nder5/013-ranklens) tracks [queries that gained their first hit or lost their last](https://github.com/7w0nder5/013-ranklens/blob/main/examples/demo.json). [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) checks latency targets [at each tested rate](labs/012-sample.csv).
+- [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) compares MCP permissions with [recorded tool calls](labs/011-sample.md). [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) provides 18 cases for reviewing clarification decisions.
 - [002 · Nalmai](https://github.com/7w0nder5/02-Nalmai) synchronizes maimai DX scores and renders B50 cards. [Replay the workflow offline](https://github.com/7w0nder5/02-Nalmai/blob/main/scripts/demo.py).
 - [004 · ClaimLineage](https://github.com/7w0nder5/04-claimlineage) saves quotes with exact source offsets. [001 · LogLoom](https://github.com/7w0nder5/01-logloom) merges logs across time zones.
 

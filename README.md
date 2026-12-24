@@ -1,6 +1,8 @@
-[![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](https://raw.githubusercontent.com/7w0nder5/019-lanescope/main/docs/overview.png)](https://7w0nder5.github.io/019-lanescope/#eye)
+**[打开 PAM4 实验 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　**[下载离线作品集 ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)**　[使用说明](OFFLINE.md)　[English](README.en.md)
 
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把高速互连、芯片供电和成像里的测量问题做成能在浏览器里复算的实验。 [English](README.en.md)
+[![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
+
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把高速互连、芯片供电和成像里的测量问题做成能在浏览器里复算的实验。解压作品集，打开 `index.html` 就能搜索 19 个项目，其中 8 个可离线运行。
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路
 
@@ -8,9 +10,9 @@
 
 换成 131,072 条模拟通道一起看，反馈让更多通道受益，总错误数却增加了。[按速率和线长拆开看 ↗](https://7w0nder5.github.io/019-lanescope/#contrast)
 
-同一份 SystemVerilog 跑完六种系数配置，共核对 **42.52 亿个仿真周期**。[为什么少留两位小数，误码反而更少？](https://7w0nder5.github.io/019-lanescope/#precision)
+同一份 SystemVerilog 跑完六种系数配置，共核对 [42.52 亿个仿真周期](https://7w0nder5.github.io/019-lanescope/#precision)。在 65,536 条留出通道上，[小数从 14 位减到 12 位](https://7w0nder5.github.io/019-lanescope/#pairs)，合计少错 **1,355,408 位**。再和 [10 位小数对照](https://7w0nder5.github.io/019-lanescope/#pairs?formatA=12&formatB=10)，只差 157 位，误码率差的配对 95% 区间跨过零。
 
-**[打开眼图 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　[逐条复算](https://7w0nder5.github.io/019-lanescope/#replay)　[实测通道回放](https://7w0nder5.github.io/019-lanescope/#field)　[软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim)　[复核 10 小时实验](https://github.com/7w0nder5/019-lanescope/blob/main/docs/results.md)
+**[打开眼图 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　[复算通道 50895](https://7w0nder5.github.io/019-lanescope/#replay?channel=50895&replica=0)　[实测通道回放](https://7w0nder5.github.io/019-lanescope/#field)　[软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim)　[复核 10 小时实验](https://github.com/7w0nder5/019-lanescope/blob/main/docs/results.md)
 
 ### [017 · DieGrid](https://github.com/7w0nder5/017-diegrid) · 多芯粒供电与电热耦合
 
@@ -22,9 +24,9 @@
 
 | [018 · EchoLoom](https://github.com/7w0nder5/018-echoloom) · 超声阵列成像 | [016 · BitForge](https://github.com/7w0nder5/016-bitforge) · SAR ADC 设计 |
 | :--- | :--- |
-| [![EchoLoom](https://raw.githubusercontent.com/7w0nder5/018-echoloom/main/docs/overview.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](assets/bitforge.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
+| [![EchoLoom](assets/018-echoloom.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](assets/bitforge.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
 | 同一组回波，直线模型把最亮点放在了空处。加入折射后，峰值回到预设的 **(2, 18) mm**。 | 一颗仿真的 10 位 ADC 有 **6 个缺码**。校准后有效位数从 8.29 升至 9.93，缺码仍然存在。 |
-| [对照两幅图 ↗](https://7w0nder5.github.io/018-echoloom/#refraction) · [钢件实测](https://7w0nder5.github.io/018-echoloom/#steel) · [独立复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/results.md) | [跟踪逐位判决 ↗](https://7w0nder5.github.io/016-bitforge/#gradient) · [数字校准](https://7w0nder5.github.io/016-bitforge/#fit) · [RTL 验证](https://github.com/7w0nder5/016-bitforge/blob/main/docs/rtl.md) |
+| [对照两幅图 ↗](https://7w0nder5.github.io/018-echoloom/#refraction) · [钢件实测](https://7w0nder5.github.io/018-echoloom/#steel) · [独立复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/results.md) | [跟踪逐位判决 ↗](https://7w0nder5.github.io/016-bitforge/#gradient) · [数字校准](https://7w0nder5.github.io/016-bitforge/#gradient/fit) · [RTL 验证](https://github.com/7w0nder5/016-bitforge/blob/main/docs/rtl.md) |
 
 ### 射频与光学测量
 
@@ -36,9 +38,9 @@
 
 | 项目 | 可以复查的问题 |
 | :--- | :--- |
-| [013 · RankLens](https://github.com/7w0nder5/013-ranklens) | 两套检索器各命中 10 条查询，哪两条丢了最后一个命中？[查看逐条对照](https://github.com/7w0nder5/013-ranklens/blob/main/examples/demo.json) |
-| [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) | 流量配比变化后，哪些实测速率仍满足延迟目标？[查看本机实验](https://github.com/7w0nder5/012-load-envelope/blob/main/docs/local-measurements.md) |
-| [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) | 从 OpenTelemetry 轨迹核对 MCP 工具权限，区分不同服务上的同名调用。 |
+| [013 · RankLens](https://github.com/7w0nder5/013-ranklens) | 两套检索器各命中 10 条查询，哪两条丢了最后一个命中？[查看样例数据](https://github.com/7w0nder5/013-ranklens/blob/main/examples/demo.json) |
+| [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) | 流量配比变化后，哪些实测速率仍满足延迟目标？[逐档 CSV](labs/012-sample.csv) · [查看本机实验](https://github.com/7w0nder5/012-load-envelope/blob/main/docs/local-measurements.md) |
+| [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) | 从 OpenTelemetry 轨迹核对 MCP 工具权限，区分不同服务上的同名调用。[查看审计报告](labs/011-sample.md) |
 | [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) | 用 18 个场景复核 Codex 何时该查证，何时需要追问。 |
 
 ### 应用与开发工具
