@@ -1,8 +1,8 @@
-**[打开 PAM4 实验 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　**[下载离线作品集 ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)**　[使用说明](OFFLINE.md)　[English](README.en.md)
+**[打开眼图 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　**[离线作品集 ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)**　[English](README.en.md)
 
 [![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把高速互连、芯片供电和成像里的测量问题做成能在浏览器里复算的实验。解压作品集，打开 `index.html` 就能搜索 19 个项目，其中 8 个可离线运行。
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把高速互连、芯片供电和成像里的测量问题做成能在浏览器里复算的实验。解压后打开 `index.html`，就能搜索 19 个项目，其中 8 个可离线运行。[作品集使用说明](OFFLINE.md)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路
 

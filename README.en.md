@@ -1,8 +1,8 @@
-**[Open the PAM4 lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · **[Download portfolio ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)** · [Offline guide](OFFLINE.md#offline-portfolio) · [中文](README.md)
+**[PAM4 lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)**　**[Portfolio ZIP ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)**　[中文](README.md)
 
 [![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
-I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for high-speed links, chip power delivery and imaging. Extract the ZIP and open `index.html` to browse 19 projects and run eight offline.
+I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for high-speed links, chip power delivery and imaging. Extract the ZIP and open `index.html` to browse 19 projects and run eight offline. [Offline guide](OFFLINE.md#offline-portfolio)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 serial links
 
