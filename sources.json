@@ -84,9 +84,10 @@
     "commit": "5a1bf83192cc9d1c562859b9560fd5679a677019",
     "files": {
       "labs/011-sample.md": {
-        "source": "toolscope_audit.py --catalog examples/catalog.json --trace examples/trace.json --policy examples/policy.json --format markdown",
+        "source": "python toolscope_audit.py --catalog examples/catalog.json --trace examples/trace.json --policy examples/policy.json --format markdown",
         "sha256": "0268c934c059886bb6cba14a03cdef35716ca69965d563eb6ec84f2ef164ea38",
-        "bytes": 1015
+        "bytes": 1015,
+        "output": "stdout"
       }
     }
   },
@@ -96,7 +97,8 @@
       "labs/012-sample.csv": {
         "source": "python -m load_envelope data/local/slots-study.json --gate-system slot-2 --gate-rate-mrps 8000 --format csv",
         "sha256": "72a499c05b252955ce23d730f09344043dd6e9dd6afba8badc2f3b92b90ea332",
-        "bytes": 561
+        "bytes": 561,
+        "output": "stdout"
       }
     }
   },
@@ -109,9 +111,10 @@
         "bytes": 1065
       },
       "labs/013-ranklens.html": {
-        "source": "python -m checks.bundle",
+        "source": "python -m checks.bundle dist",
         "sha256": "18a10e442aeb5b4f85b731f96f6f7fa07751de5d44e0a44ed6f4adef64df7796",
-        "bytes": 56798
+        "bytes": 56798,
+        "output": "dist/demo.html"
       }
     }
   },

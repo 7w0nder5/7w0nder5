@@ -1,11 +1,11 @@
-"""Check the bundled lab files offline with Python 3.9+."""
+"""Check the portfolio and lab files offline with Python 3.9+."""
 from hashlib import sha256
 import json
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST_SHA256 = "a1358c24dd080ae502a9130e34136c07bbbb9e47aeff3c16c6d9d1e6d1c90d7e"
+MANIFEST_SHA256 = "c59a6fc164af01cd53fb8cab7999dc6d5a077687b9dbf4f5fc1abf603d00ef67"
 
 
 def check():
@@ -13,22 +13,29 @@ def check():
     if sha256(manifest).hexdigest() != MANIFEST_SHA256:
         raise ValueError("sources.json does not match this snapshot")
     projects = json.loads(manifest)
-    count = 0
+    included = {name: item for project in projects.values() for name, item in project["files"].items()}
+    expected = {}
+    for line in (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        digest, name = line.split("  ", 1)
+        if name in expected or len(digest) != 64:
+            raise ValueError("Invalid or duplicate SHA256SUMS entry")
+        expected[name] = digest
+    if len(expected) != 38 or not included.keys() <= expected.keys():
+        raise ValueError("Incomplete SHA256SUMS index")
+
     problems = []
-    for record in projects.values():
-        for name, item in record["files"].items():
-            path = (ROOT / name).resolve()
-            if not path.is_relative_to(ROOT) or not path.is_file():
-                problems.append(f"{name} missing or outside this folder")
-            elif path.stat().st_size != item["bytes"]:
-                problems.append(f"{name} has an unexpected size")
-            elif sha256(path.read_bytes()).hexdigest() != item["sha256"]:
-                problems.append(f"{name} has an unexpected checksum")
-            else:
-                count += 1
+    for name, digest in expected.items():
+        path = (ROOT / name).resolve()
+        item = included.get(name)
+        if not path.is_relative_to(ROOT) or not path.is_file():
+            problems.append(f"{name} missing or outside this folder")
+        elif item and path.stat().st_size != item["bytes"]:
+            problems.append(f"{name} has an unexpected size")
+        elif (item and digest != item["sha256"]) or sha256(path.read_bytes()).hexdigest() != digest:
+            problems.append(f"{name} has an unexpected checksum")
     if problems:
         raise ValueError("\n".join(problems))
-    print(f"OK - {count} files verified - {len(projects)} source revisions recorded")
+    print(f"OK - {len(expected)} files verified - {len(projects)} source revisions recorded")
 
 
 if __name__ == "__main__":

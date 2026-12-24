@@ -11,7 +11,7 @@
 
 **离线范围**　目录收录 19 个项目。001、013 及 014–019 共 8 个项目可以直接在本机打开。另附 [011 审计报告](labs/011-sample.md) 和 [012 逐档数据](labs/012-sample.csv)。这两份样例保留了权限违规和未达标的记录。其他命令需要先取得相应项目源码并按项目说明准备依赖。在线实验、源码和外部记录链接需要网络。
 
-**复核来源**　[sources.json](sources.json) 记录 19 个仓库的提交，以及 25 份随附文件的原始路径或生成命令、长度和 SHA-256。可选用 Python 3.9 或更新版本，在解压目录运行 `python verify.py` 核对这些文件。复现实验时，请在对应仓库使用清单里的提交。目录只包含浏览器演示与选定的示例，完整验证数据和工具链见各仓库。
+**复核来源**　[sources.json](sources.json) 记录 19 个仓库的提交，以及 25 份随附文件的原始路径或生成命令、长度和 SHA-256。清单中 `output` 表示生成文件的路径，`stdout` 表示标准输出。使用 Python 3.9 或更新版本，在解压目录运行 `python verify.py`，即可按 [SHA256SUMS](SHA256SUMS) 核对 38 个文件，包括主页、图片、样式和脚本。复现实验时，请在对应仓库使用清单里的提交。目录只包含浏览器演示与选定的示例，完整验证数据和工具链见各仓库。
 
 ## Offline portfolio
 
@@ -26,4 +26,4 @@ Extract the entire archive and open the top-level `index.html` in a browser. Kee
 
 Eight projects run locally from this archive, including 001, 013 and the six electronics labs from 014 to 019. The [011 audit](labs/011-sample.md) and [012 rate table](labs/012-sample.csv) include a policy violation and failed checks. Run command examples from their respective source repositories with the documented dependencies. External links require a connection.
 
-[sources.json](sources.json) records all 19 revisions. For each of the 25 bundled files it lists the source path or build command, size and SHA-256. To check those files offline, run `python verify.py` with Python 3.9 or later from the extracted folder. For full datasets and reproduction tools, check out the recorded revision of each source repository.
+[sources.json](sources.json) records all 19 revisions. For each of the 25 bundled files it lists the source path or build command, size and SHA-256. The `output` field gives the generated path or `stdout` for standard output. Run `python verify.py` from the extracted folder with Python 3.9 or later to check all 38 files in [SHA256SUMS](SHA256SUMS), including the profile, images, styles and scripts. For full datasets and reproduction tools, check out the recorded revision of each source repository.
