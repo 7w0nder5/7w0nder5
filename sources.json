@@ -57,19 +57,19 @@
     "files": {}
   },
   "05-fixturemask": {
-    "commit": "07bda21240c0434e292d14ddba3dbdc7cb90ebd6",
+    "commit": "adf08d3344c304867e763fd6306fd9490731b256",
     "files": {}
   },
   "06-pathroster": {
-    "commit": "f058542131be93002c0527d6caf1a3b46d84ef62",
+    "commit": "0ea35a2989d858f9e04263945168efb0e59463b5",
     "files": {}
   },
   "07-envstencil": {
-    "commit": "44de25dfed4ec9d15a007e7014964d0af99bf0c8",
+    "commit": "fe53f72c0e523e5a96f7ec0a60195fda45f8786c",
     "files": {}
   },
   "08-pathdialect": {
-    "commit": "b1540a98f5cb21f6c89d21fc75ce880a62b132c1",
+    "commit": "a51d31f43e0a70ff243f235fbfb6865a4c3e2405",
     "files": {}
   },
   "09-packvow": {
@@ -81,7 +81,7 @@
     "files": {}
   },
   "011-toolscope-audit": {
-    "commit": "5a1bf83192cc9d1c562859b9560fd5679a677019",
+    "commit": "518523de6f31242657182d1389296c8e5b982a61",
     "files": {
       "labs/011-sample.md": {
         "source": "python toolscope_audit.py --catalog examples/catalog.json --trace examples/trace.json --policy examples/policy.json --format markdown",
@@ -92,7 +92,7 @@
     }
   },
   "012-load-envelope": {
-    "commit": "fe18c2a86c5e85062686e75945eef20b18e7b125",
+    "commit": "80278f400a494fa3c1a65b161d9648f4be763788",
     "files": {
       "labs/012-sample.csv": {
         "source": "python -m load_envelope data/local/slots-study.json --gate-system slot-2 --gate-rate-mrps 8000 --format csv",
@@ -103,7 +103,7 @@
     }
   },
   "013-ranklens": {
-    "commit": "591b213a205d467d0f2b5bf28ed64b5db8089eb1",
+    "commit": "bd4762199397ae5f70cab4163419e30a83f8a685",
     "files": {
       "labs/013-LICENSE": {
         "source": "LICENSE",
@@ -164,7 +164,7 @@
     }
   },
   "017-diegrid": {
-    "commit": "3d50ac2a54271d4be6ed227e55e7bae78bce9cb9",
+    "commit": "d00db53db4f3e4eb06b6f5c3f4ca076144dc7a26",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
