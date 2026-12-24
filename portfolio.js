@@ -2,8 +2,13 @@
 const copy = {
   skip: ['跳到项目目录', 'Skip to projects'],
   jump: ['全部项目 ↓', 'All projects ↓'],
-  discipline: ['电子科学与技术', 'Electronic Science & Technology'],
-  heading: ['电子实验与工程项目', 'Electronics and engineering projects'],
+  discipline: ['工程作品集', 'Engineering portfolio'],
+  school: ['上海交通大学 · 电子科学与技术', 'Shanghai Jiao Tong University · Electronic Science and Technology'],
+  heading: ['电子仿真与工程验证', 'Electronics simulation and validation'],
+  summary: ['从接收端的误码到芯片上的压降，改变一个条件，检查设计结论是否还成立。', 'From receiver errors to chip voltage droop, change one condition and check whether the design still holds.'],
+  sheet: ['一页项目选集 →', 'One-page overview →'],
+  share: ['复制项目链接', 'Copy project link'],
+  proof: ['复算脚本 ↗', 'Reproduce this result ↗'],
   labs: ['精选实验', 'Featured labs'],
   offline: ['六个实验台均可离线运行', 'All six labs run offline'],
   directory: ['项目目录', 'Project index'],
@@ -12,8 +17,8 @@ const copy = {
   empty: ['没有匹配的项目。', 'No matching projects.'],
   footer: ['目录在本机运行。在线实验与源码链接需要网络。', 'The index runs locally. Hosted labs and source links require a connection.'],
   source: ['来源与校验值', 'Sources and checksums'],
-  run: ['本机打开', 'Open offline'],
-  online: ['在线实验 ↗', 'Hosted lab ↗'],
+  run: ['打开实验', 'Run lab'],
+  online: ['独立站 ↗', 'Lab site ↗'],
   code: ['源码 ↗', 'Source ↗'],
   evidence: ['复核记录 ↗', 'Evidence ↗'],
   data: ['实验入口', 'Experiments'],
@@ -78,7 +83,8 @@ function markSelected(groupId, index) {
 function actionsFor(p, compact = false) {
   const row = node('div','actions')
   if (p.experiments) {
-    row.append(link(t('run')+' →',route(p,false),'cta'), link(t('online'),route(p,true)))
+    row.append(link(t('run')+' →',route(p,false),'cta'))
+    if (!compact || location.protocol === 'file:') row.append(link(t('online'),route(p,true)))
     if (!compact) row.append(link(t('evidence'),repository(p)+'/blob/main/'+p.evidence))
   } else if (p.local) {
     const local = link(localize(p.action),p.local,'cta')
@@ -117,7 +123,7 @@ function list() {
   const rows = projects.filter(p => {
     if (filter && group(p) !== filter) return false
     const text = [p.name,number(p),p.tags,p.repo,...p.subject,...p.finding,...p.note,...groups[group(p)],
-      ...(p.question || []),...(p.experiments || []).flat()].join(' ').toLowerCase()
+      ...(p.question || []),...(p.result || []),...(p.experiments || []).flat()].join(' ').toLowerCase()
     return words.every(q => text.includes(q))
   })
   byId('list').replaceChildren(...rows.map(p => {
@@ -132,7 +138,20 @@ function list() {
   byId('empty').hidden = rows.length !== 0
   markSelected('filters',filter)
 }
+const projectHash = p => '#project-' + number(p)
+const languageQuery = () => language ? '?lang=en' : ''
+
 function showProject(p) {
+  history.pushState({ fromList: true }, '', projectHash(p))
+  syncDetail()
+}
+function syncDetail() {
+  const p = projects.find(item => projectHash(item) === location.hash)
+  if (!p) {
+    if (dialog.open) dialog.close()
+    return
+  }
+  if (p.experiments) feature(p)
   const title = node('h2','',p.name)
   title.id = 'detail-name'
   const detail = byId('detail')
@@ -142,7 +161,9 @@ function showProject(p) {
   if (p.experiments) {
     const links = node('div','routes')
     for (const item of p.experiments) links.append(link(item[language+1]+' →',route(p,false,item)))
-    detail.append(node('h4','',t('data')),links)
+    const proof = node('div','proof',localize(p.result)+' ')
+    proof.append(link(t('proof'),repository(p)+'/blob/main/'+p.script))
+    detail.append(proof,node('h4','',t('data')),links)
   }
   if (p.command) {
     const code = node('pre','',p.command)
@@ -164,14 +185,29 @@ function showProject(p) {
     bar.append(node('h4','',t('example')),copyButton)
     detail.append(bar,code)
   }
-  detail.append(actionsFor(p))
-  dialog.showModal()
+  const address = 'https://7w0nder5.github.io/7w0nder5/' + languageQuery() + projectHash(p)
+  const share = button(t('share'), 'share', async () => {
+    try {
+      await navigator.clipboard.writeText(address)
+      share.textContent = t('copied')
+    } catch {
+      const field = node('input', 'share')
+      field.readOnly = true
+      field.value = address
+      field.setAttribute('aria-label', t('share'))
+      share.replaceWith(field)
+      field.select()
+    }
+  })
+  detail.append(actionsFor(p),share)
+  if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
 }
 function paint() {
   document.documentElement.lang = language ? 'en' : 'zh-CN'
   document.title = '7w0nder5 · '+t('heading')
   document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t(el.dataset.copy) })
+  byId('sheet').href = 'projects.html' + languageQuery()
   byId('language').textContent = language ? '中文' : 'EN'
   byId('language').setAttribute('aria-label',t('switch'))
   byId('tabs').setAttribute('aria-label',t('labs'))
@@ -202,7 +238,20 @@ byId('tabs').addEventListener('keydown',event => {
 })
 byId('clear').onclick = () => { query.value=''; filter=0; list(); query.focus() }
 query.addEventListener('input',list)
-byId('language').onclick = () => { language=1-language;paint() }
+byId('language').onclick = () => {
+  language = 1 - language
+  const url = new URL(location.href)
+  if (language) url.searchParams.set('lang','en')
+  else url.searchParams.delete('lang')
+  history.replaceState(history.state, '', url.href)
+  paint()
+}
+window.addEventListener('hashchange', syncDetail)
+dialog.addEventListener('close', () => {
+  if (dialog.open || !projects.some(p => projectHash(p) === location.hash)) return
+  if (history.state?.fromList) history.back()
+  else history.replaceState(null,'',location.href.split('#')[0])
+})
 byId('close').onclick = () => dialog.close()
 dialog.addEventListener('click',e => {
   if (e.target !== dialog) return
@@ -216,6 +265,10 @@ document.addEventListener('keydown',e => {
     query.focus()
     query.select()
   }
-  if (e.key==='Enter' && e.target===query) document.querySelector('.project')?.click()
+  if (e.key==='Enter' && e.target===query) {
+    e.preventDefault()
+    document.querySelector('.project')?.click()
+  }
 })
 paint()
+syncDetail()

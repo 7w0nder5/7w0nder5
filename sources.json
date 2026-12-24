@@ -1,6 +1,6 @@
 {
   "01-logloom": {
-    "commit": "04e9e5b1f94654d21d134499d10f37aa11a50b76",
+    "commit": "789f912f3757e5bcd927d95aca0315590a2489eb",
     "files": {
       "labs/01-logloom/LICENSE": {
         "source": "LICENSE",
@@ -45,43 +45,43 @@
     }
   },
   "02-Nalmai": {
-    "commit": "5b7a52d3ed775c54d2a803d9dbe21e772e690eed",
+    "commit": "02a58100438e8c61869ae16b3f06d21acc993f17",
     "files": {}
   },
   "03-lockfile-sentry": {
-    "commit": "95f2ab911c8a338336b7c49fd667e4547580932f",
+    "commit": "82d68b06069630bee88b0f2bdc3726d2a085fc31",
     "files": {}
   },
   "04-claimlineage": {
-    "commit": "1b98304bd9076a249852cea06a20394132ad1ec6",
+    "commit": "c355f9caa0ef5df375fb5a9342a89f0f384f6522",
     "files": {}
   },
   "05-fixturemask": {
-    "commit": "adf08d3344c304867e763fd6306fd9490731b256",
+    "commit": "d64da94a7bff0b974ab18bf7129394d45ed0d96c",
     "files": {}
   },
   "06-pathroster": {
-    "commit": "0ea35a2989d858f9e04263945168efb0e59463b5",
+    "commit": "1c65c25db1962683c88596622572a1445d94e8f4",
     "files": {}
   },
   "07-envstencil": {
-    "commit": "fe53f72c0e523e5a96f7ec0a60195fda45f8786c",
+    "commit": "3e6b013f90578df8f73587968c151a87f878091c",
     "files": {}
   },
   "08-pathdialect": {
-    "commit": "a51d31f43e0a70ff243f235fbfb6865a4c3e2405",
+    "commit": "66c56feabe492c28d94e6bccef9d1bb34c1a8a1b",
     "files": {}
   },
   "09-packvow": {
-    "commit": "baca17deacd37f43f2ba43047a8efefb4f4441f2",
+    "commit": "b539bc6af6a754158e3fc13704ac8418161e3274",
     "files": {}
   },
   "10-intentclarify": {
-    "commit": "d05048a0afa47eb3de5738ed31e1f95bcc635779",
+    "commit": "e837c4eb379ad0e35725e6b77bd81ee698f6f5af",
     "files": {}
   },
   "011-toolscope-audit": {
-    "commit": "518523de6f31242657182d1389296c8e5b982a61",
+    "commit": "287ebe61dea294c78531e2298a5cf1b4aacce4b2",
     "files": {
       "labs/011-sample.md": {
         "source": "python toolscope_audit.py --catalog examples/catalog.json --trace examples/trace.json --policy examples/policy.json --format markdown",
@@ -92,7 +92,7 @@
     }
   },
   "012-load-envelope": {
-    "commit": "80278f400a494fa3c1a65b161d9648f4be763788",
+    "commit": "9587d9c12846358639e419302cd7ca33597788cf",
     "files": {
       "labs/012-sample.csv": {
         "source": "python -m load_envelope data/local/slots-study.json --gate-system slot-2 --gate-rate-mrps 8000 --format csv",
@@ -103,7 +103,7 @@
     }
   },
   "013-ranklens": {
-    "commit": "bd4762199397ae5f70cab4163419e30a83f8a685",
+    "commit": "45965756a26cb3cde8e97f83c2ce4593ea0ca446",
     "files": {
       "labs/013-LICENSE": {
         "source": "LICENSE",
@@ -119,7 +119,7 @@
     }
   },
   "014-wavebench": {
-    "commit": "aec8d23b546207a026b7295b5f8eb1d3adff7e75",
+    "commit": "70029995e01874a2d42da73330b13a12b5993004",
     "files": {
       "labs/014-wavebench.html": {
         "source": "docs/index.html",
@@ -134,7 +134,7 @@
     }
   },
   "015-lumastack": {
-    "commit": "3b58510f83580b53a502d0bcf0247bb4a92961d6",
+    "commit": "4cf17a64bcb9db84fb4ded2e193df5ffa4677873",
     "files": {
       "labs/015-lumastack.html": {
         "source": "docs/index.html",
@@ -149,7 +149,7 @@
     }
   },
   "016-bitforge": {
-    "commit": "f659cde53f5d7ba6f29c38c0a7bc650eb9ed95ca",
+    "commit": "6aa17133ff9f34f7843345044e3bf774ce97ed6e",
     "files": {
       "labs/016-bitforge.html": {
         "source": "docs/index.html",
@@ -164,7 +164,7 @@
     }
   },
   "017-diegrid": {
-    "commit": "d00db53db4f3e4eb06b6f5c3f4ca076144dc7a26",
+    "commit": "547bd97e4b22bdce00069e296afa962d53b5aafc",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
@@ -184,7 +184,7 @@
     }
   },
   "018-echoloom": {
-    "commit": "c0ffdd7617f60183ca8b64f37d6ef967efab1a6c",
+    "commit": "7cf6a7ccf59d9eb35492b80c403b4a30600692a1",
     "files": {
       "labs/018-echoloom.html": {
         "source": "docs/index.html",
@@ -199,7 +199,7 @@
     }
   },
   "019-lanescope": {
-    "commit": "11df7d1751a5ad069bda1a46c1aed963db535e46",
+    "commit": "8a05e1009b25e5c323a9b75c4672cfc705e636ee",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",

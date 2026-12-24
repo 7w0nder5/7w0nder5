@@ -1,12 +1,16 @@
-**[PAM4 lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)**　**[Portfolio ZIP ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)**　[中文](README.md)
+I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. My browser labs explore how receiver design, power delivery and measurement assumptions affect a result.
+
+**[Explore 19 projects](https://7w0nder5.github.io/7w0nder5/?lang=en)** · **[One-page overview](https://7w0nder5.github.io/7w0nder5/projects.html?lang=en)** · [Offline ZIP](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip) · [中文](README.md)
+
+Start with [PAM4 equalization](https://7w0nder5.github.io/7w0nder5/?lang=en#project-019), [power delivery](https://7w0nder5.github.io/7w0nder5/?lang=en#project-017), [ADC calibration](https://7w0nder5.github.io/7w0nder5/?lang=en#project-016) or [ultrasound imaging](https://7w0nder5.github.io/7w0nder5/?lang=en#project-018). Each simulation links to its inputs and a runnable check. [Offline guide](OFFLINE.md#offline-portfolio)
 
 [![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
-
-I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao Tong University. I build browser labs for high-speed links, chip power delivery and imaging. Extract the ZIP and open `index.html` to browse 19 projects and run eight offline. [Offline guide](OFFLINE.md#offline-portfolio)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 serial links
 
 **How many errors can a receiver recover on the same backplane?** On the simulated 370 mm link above, slicing the ADC output gives **1,405** errors in 8,192 bits. Feedforward equalization brings that down to **33**. Adding decision feedback leaves **11**.
+
+At 600 mm on the same payload, feedback **adds 95 errors** compared with feedforward equalization alone. [Reproduce all six lengths](https://github.com/7w0nder5/019-lanescope/blob/main/tests/feedback-crossover.test.mjs).
 
 Across 131,072 simulated channels, feedback helped more channels than it hurt, yet the total error count rose. [Explore the results by rate and length ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#contrast)
 

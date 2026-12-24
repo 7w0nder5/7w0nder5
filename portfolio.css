@@ -20,7 +20,19 @@ nav a{padding-block:10px}
 .lang:hover{background:#e8f6f1}
 h1,h2,h3,h4,p,figure{margin:0}
 h2{font-size:22px;letter-spacing:-.5px;line-height:1.35}
-.deck-top{justify-content:space-between;margin:33px 0 15px}
+.intro{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:36px 0 28px;border-bottom:1px solid var(--line)}
+.intro h1{font-size:clamp(29px,3.2vw,42px);line-height:1.22;letter-spacing:-.04em;margin:9px 0}
+.summary{color:var(--muted);font-size:15px;max-width:48em}
+.intro .cta{white-space:nowrap;font-size:15px;font-weight:650}
+.deck-top{justify-content:space-between;margin:22px 0 15px}
+#detail .proof{display:block;background:#edf6f3;padding:13px 16px;border-radius:9px;font-size:14px}
+.proof a,.share{color:var(--teal);font-weight:650}
+.share{display:inline-block;font-size:13px;margin-top:14px;overflow-wrap:anywhere}
+@media(max-width:700px){
+ .intro{align-items:flex-start;flex-direction:column;padding:22px 0 18px;gap:12px}
+ .intro .cta{font-size:14px;min-height:40px;padding:8px 14px}
+ .summary{font-size:14px}
+}
 .status{font-size:13px;color:var(--muted)}
 .status:before{content:"";display:inline-block;background:#128168;border-radius:50%;width:7px;height:7px;vertical-align:2px;margin-right:9px;box-shadow:0 0 0 4px #e0f2eb}
 .deck{background:var(--dark);border-radius:20px;color:#f0faf9;overflow:hidden;box-shadow:0 10px 26px #0b33410d}

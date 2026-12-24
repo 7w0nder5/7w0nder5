@@ -1,12 +1,16 @@
-**[打开眼图 ↗](https://7w0nder5.github.io/019-lanescope/#eye)**　**[离线作品集 ↓](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)**　[English](README.en.md)
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我用浏览器里的仿真实验研究高速互连、芯片供电和测量误差。
+
+**[在线作品集 · 19 个项目](https://7w0nder5.github.io/7w0nder5/)**　**[一页项目选集](https://7w0nder5.github.io/7w0nder5/projects.html)**　[离线 ZIP](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)　[English](README.en.md)
+
+从 [PAM4 均衡](https://7w0nder5.github.io/7w0nder5/#project-019)、[芯片供电](https://7w0nder5.github.io/7w0nder5/#project-017)、[ADC 校准](https://7w0nder5.github.io/7w0nder5/#project-016) 或 [超声成像](https://7w0nder5.github.io/7w0nder5/#project-018) 进入实验。每项都附仿真条件和复算脚本。[离线使用说明](OFFLINE.md)
 
 [![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
-
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把高速互连、芯片供电和成像里的测量问题做成能在浏览器里复算的实验。解压后打开 `index.html`，就能搜索 19 个项目，其中 8 个可离线运行。[作品集使用说明](OFFLINE.md)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路
 
 **同一段背板，接收机能挽回多少误码？** 上图的 370 mm 仿真链路传了 8,192 位。直接判决错 **1,405** 位，加前馈均衡后错 **33** 位，再加判决反馈后错 **11** 位。
+
+同样的载荷换到 600 mm 链路，加入反馈后反而比单用前馈均衡**多错 95 位**。[复算六种线长](https://github.com/7w0nder5/019-lanescope/blob/main/tests/feedback-crossover.test.mjs)
 
 换成 131,072 条模拟通道一起看，反馈让更多通道受益，总错误数却增加了。[按速率和线长拆开看 ↗](https://7w0nder5.github.io/019-lanescope/#contrast)
 

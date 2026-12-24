@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST_SHA256 = "a4760493f13cffd7871714cb229c310180bb0a639a3b60ed5c1facd9b639d43e"
+MANIFEST_SHA256 = "2f5b25b0602b1dc8586c4a33c9bc93e90a8e26daea85a7c8fc49827bf36f6d1e"
 
 
 def check():
@@ -20,7 +20,7 @@ def check():
         if name in expected or len(digest) != 64:
             raise ValueError("Invalid or duplicate SHA256SUMS entry")
         expected[name] = digest
-    if len(expected) != 38 or not included.keys() <= expected.keys():
+    if len(expected) != 42 or not included.keys() <= expected.keys():
         raise ValueError("Incomplete SHA256SUMS index")
 
     problems = []
