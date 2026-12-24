@@ -247,16 +247,22 @@ byId('language').onclick = () => {
   paint()
 }
 window.addEventListener('hashchange', syncDetail)
-dialog.addEventListener('close', () => {
-  if (dialog.open || !projects.some(p => projectHash(p) === location.hash)) return
+// The native close event can arrive after Forward has restored another detail.
+function dismissProject() {
+  if (!dialog.open) return
+  dialog.close()
   if (history.state?.fromList) history.back()
   else history.replaceState(null,'',location.href.split('#')[0])
+}
+dialog.addEventListener('cancel', event => {
+  event.preventDefault()
+  dismissProject()
 })
-byId('close').onclick = () => dialog.close()
+byId('close').onclick = dismissProject
 dialog.addEventListener('click',e => {
   if (e.target !== dialog) return
   const b = dialog.getBoundingClientRect()
-  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dialog.close()
+  if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) dismissProject()
 })
 document.addEventListener('keydown',e => {
   if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || dialog.open) return
