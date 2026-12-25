@@ -27,8 +27,8 @@ const studies = [
     title: pick('PAM4 接收均衡器', 'PAM4 receiver equalizer'),
     body: pick('用一个乘法器分时计算 4 个前馈和 2 个反馈抽头，每符号用 10 拍。与原并行 RTL 逐项核对 2,048 个符号，全部一致。布线后估计频率从 7.51 提至 21.63 MHz。',
       'Shared one multiplier across four feedforward and two feedback taps in ten clocks per symbol. Matched the parallel RTL on 2,048 symbols. Estimated clock rose from 7.51 to 21.63 MHz.'),
-    comparison: pick('用公开 S 参数拟合 0.01–10 GHz 插损，在 10.01–20 GHz 检验。加入根号项后，16 条线缆的 RMSE 中位数下降，背板最大误差却增至 4.41 dB。',
-      'Fitted public S-parameter loss up to 10 GHz and tested at 10.01–20 GHz. Adding a square-root term cut median RMSE across 16 cables but raised peak backplane error.'),
+    comparison: pick('用公开 S 参数拟合 0.01–10 GHz 插损，在 10.01–20 GHz 检验。加入根号项后，16 条线缆直通路径的 RMSE 中位数下降，背板最大误差却增至 4.41 dB。',
+      'Fitted public S-parameter loss up to 10 GHz and tested at 10.01–20 GHz. Adding a square-root term cut median RMSE across 16 cable paths but raised peak backplane error.'),
     label: pick('留出频段误差 · dB', 'Held-out error · dB'),
     rows: [pick(['模型','线缆¹','背板²'],['Model','Cable¹','Board²']),['kf','3.648','3.420'],['a√f + bf','0.356','4.414']],
     note: pick('¹ RMSE 中位数　² 最大绝对误差','¹ Median RMSE · ² Peak absolute error')

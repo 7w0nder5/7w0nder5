@@ -2,7 +2,7 @@
 // built-in experiment. None of the links include an imported dataset.
 const projects = [
   {
-    fpga: ["FPGA · 单乘法器均衡器，布线估计 21.63 MHz，已生成位流，未上板。16 条线缆的留出频段 RMSE 中位数从 3.648 降至 0.356 dB，背板最大误差增至 4.414 dB。", "FPGA · Single-multiplier equalizer, 21.63 MHz estimated after routing. Bitstream built, board untested. Median held-out RMSE fell from 3.648 to 0.356 dB over 16 cables. Peak backplane error rose to 4.414 dB."],
+    fpga: ["FPGA · 单乘法器均衡器，布线估计 21.63 MHz，已生成位流，未上板。16 条线缆直通路径的留出频段 RMSE 中位数从 3.648 降至 0.356 dB，背板最大误差增至 4.414 dB。", "FPGA · Single-multiplier equalizer, 21.63 MHz estimated after routing. Bitstream built, board untested. Median held-out RMSE fell from 3.648 to 0.356 dB over 16 cable paths. Peak backplane error rose to 4.414 dB."],
     measurement: 'fpga/channels.json',
     id: 19, name: 'LaneScope', repo: '019-lanescope', tags: 'PAM4 · FFE / DFE · RTL',
     subject: ['高速串行链路', 'High-speed serial links'],
