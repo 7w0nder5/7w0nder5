@@ -4,6 +4,16 @@
 
 从 [PAM4 均衡](https://7w0nder5.github.io/7w0nder5/#project-019)、[芯片供电](https://7w0nder5.github.io/7w0nder5/#project-017)、[ADC 校准](https://7w0nder5.github.io/7w0nder5/#project-016) 或 [超声成像](https://7w0nder5.github.io/7w0nder5/#project-018) 进入实验。每项都附仿真条件和复算脚本。[离线使用说明](OFFLINE.md)
 
+### FPGA · iCEBreaker / iCE40UP5K
+
+三项设计均已生成位流，满足 12 MHz 时序目标。RTL 和综合后网表的串口仿真均与软件参考一致。频率为布线后估计，尚未上板。
+
+| 数字设计 | 估计频率 | 仿真核对范围 | 公开测量对照 |
+| --- | ---: | --- | --- |
+| [019 · 单乘法器均衡器](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/README.md) | 21.63 MHz | 1,024 个载荷符号 | [插损外推](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
+| [017 · 四路限流保护](https://github.com/7w0nder5/017-diegrid/blob/main/fpga/README.md) | 37.29 MHz | 128 拍 × 4 路 | [电容阻抗](https://github.com/7w0nder5/017-diegrid/blob/main/validation/public-capacitor.json) |
+| [016 · 10 位数字校正器](https://github.com/7w0nder5/016-bitforge/blob/main/fpga/README.md) | 17.99 MHz | 1,024 个输入码 | [进位误差](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) |
+
 [![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路

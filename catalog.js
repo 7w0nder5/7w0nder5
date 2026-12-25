@@ -2,6 +2,8 @@
 // built-in experiment. None of the links include an imported dataset.
 const projects = [
   {
+    fpga: ["FPGA · 单乘法器均衡器，布线估计 21.63 MHz，已生成位流，未上板。16 条线缆的留出频段 RMSE 中位数从 3.648 降至 0.356 dB，背板最大误差增至 4.414 dB。", "FPGA · Single-multiplier equalizer, 21.63 MHz estimated after routing. Bitstream built, board untested. Median held-out RMSE fell from 3.648 to 0.356 dB over 16 cables. Peak backplane error rose to 4.414 dB."],
+    measurement: 'fpga/channels.json',
     id: 19, name: 'LaneScope', repo: '019-lanescope', tags: 'PAM4 · FFE / DFE · RTL',
     subject: ['高速串行链路', 'High-speed serial links'],
     question: ['同一帧数据，均衡能挽回多少误码？', 'How many bit errors can equalization recover?'],
@@ -14,6 +16,8 @@ const projects = [
     command: "node --test tests/feedback-crossover.test.mjs"
   },
   {
+    fpga: ["FPGA · 四路限流保护，布线估计 37.29 MHz，已生成位流，未上板。公开电容扫频的串联 RLC 分频带拟合，10 kHz 与 8 MHz 上限的留出 MAPE 分别为 2.64% 和 93.99%。", "FPGA · Four-lane guard, 37.29 MHz estimated after routing. Bitstream built, board untested. Separate series RLC fits to a public capacitor sweep yielded 2.64% and 93.99% held-out MAPE for bands ending at 10 kHz and 8 MHz."],
+    measurement: 'validation/public-capacitor.json',
     id: 17, name: 'DieGrid', repo: '017-diegrid', tags: 'PDN · RLC · Chiplet',
     subject: ['多芯粒供电与电热耦合', 'Chiplet power integrity'],
     question: ['多接两颗电容，压降为何反而越限？', 'Why do two extra capacitors break the droop budget?'],
@@ -38,6 +42,8 @@ const projects = [
     command: "node --test tests/sound-speed.test.mjs"
   },
   {
+    fpga: ["FPGA · 10 位数字校正器，布线估计 17.99 MHz，已生成位流，未上板。以公开 RP2040 数据做四折验证。仅预测 B9 和使用全部进位组时，DNL 残差 RMS 分别为 0.24690 和 0.04332 LSB。", "FPGA · 10-bit corrector, 17.99 MHz estimated after routing. Bitstream built, board untested. Four-fold validation on published RP2040 data gave 0.24690 LSB RMS error using B9 alone and 0.04332 LSB with all carry groups."],
+    measurement: 'docs/carry.md',
     id: 16, name: 'BitForge', repo: '016-bitforge', tags: 'SAR ADC · FFT · Verilog',
     subject: ['混合信号与数据转换', 'Mixed-signal conversion'],
     question: ['有效位数提高了，缺失的码回来了吗？', 'Can a better ENOB still hide missing codes?'],

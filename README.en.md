@@ -4,6 +4,16 @@ I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao 
 
 Start with [PAM4 equalization](https://7w0nder5.github.io/7w0nder5/?lang=en#project-019), [power delivery](https://7w0nder5.github.io/7w0nder5/?lang=en#project-017), [ADC calibration](https://7w0nder5.github.io/7w0nder5/?lang=en#project-016) or [ultrasound imaging](https://7w0nder5.github.io/7w0nder5/?lang=en#project-018). Each simulation links to its inputs and a runnable check. [Offline guide](OFFLINE.md#offline-portfolio)
 
+### FPGA · iCEBreaker / iCE40UP5K
+
+Three bitstreams meet the 12 MHz timing target. RTL and synthesized UART simulations match the software references. Clock estimates come from routing. Physical board tests are pending.
+
+| Digital design | Est. clock | Checked in simulation | Public data |
+| --- | ---: | --- | --- |
+| [019 · Single-multiplier equalizer](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/README.md) | 21.63 MHz | 1,024 payload symbols | [Insertion loss](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
+| [017 · Four-lane guard](https://github.com/7w0nder5/017-diegrid/blob/main/fpga/README.md) | 37.29 MHz | 128 cycles × 4 lanes | [Impedance](https://github.com/7w0nder5/017-diegrid/blob/main/validation/public-capacitor.json) |
+| [016 · 10-bit corrector](https://github.com/7w0nder5/016-bitforge/blob/main/fpga/README.md) | 17.99 MHz | 1,024 input codes | [Carry errors](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) |
+
 [![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 serial links

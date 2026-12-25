@@ -149,7 +149,7 @@
     }
   },
   "016-bitforge": {
-    "commit": "6aa17133ff9f34f7843345044e3bf774ce97ed6e",
+    "commit": "da27dfdcbc40ae827abedd1e7b23915330547861",
     "files": {
       "labs/016-bitforge.html": {
         "source": "docs/index.html",
@@ -164,7 +164,7 @@
     }
   },
   "017-diegrid": {
-    "commit": "547bd97e4b22bdce00069e296afa962d53b5aafc",
+    "commit": "ac1cead2e2eb3730c25ca47d89480f3f8a0df3b0",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
@@ -199,7 +199,7 @@
     }
   },
   "019-lanescope": {
-    "commit": "8a05e1009b25e5c323a9b75c4672cfc705e636ee",
+    "commit": "1a690aafd3d3eee68db65421788ce9ebdf81f9b2",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",

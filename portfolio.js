@@ -5,7 +5,7 @@ const copy = {
   discipline: ['工程作品集', 'Engineering portfolio'],
   school: ['上海交通大学 · 电子科学与技术', 'Shanghai Jiao Tong University · Electronic Science and Technology'],
   heading: ['电子仿真与工程验证', 'Electronics simulation and validation'],
-  summary: ['从接收端的误码到芯片上的压降，改变一个条件，检查设计结论是否还成立。', 'From receiver errors to chip voltage droop, change one condition and check whether the design still holds.'],
+  summary: ['从高速互连、供电网络到 ADC 校准，用公开测量数据检验模型，用 FPGA 网表仿真核对数字逻辑。', 'I test link, power and ADC models against public measurements and check digital logic in FPGA netlist simulations.'],
   sheet: ['一页项目选集 →', 'One-page overview →'],
   share: ['复制项目链接', 'Copy project link'],
   proof: ['复算脚本 ↗', 'Reproduce this result ↗'],
@@ -123,7 +123,7 @@ function list() {
   const rows = projects.filter(p => {
     if (filter && group(p) !== filter) return false
     const text = [p.name,number(p),p.tags,p.repo,...p.subject,...p.finding,...p.note,...groups[group(p)],
-      ...(p.question || []),...(p.result || []),...(p.experiments || []).flat()].join(' ').toLowerCase()
+      ...(p.question || []),...(p.result || []),...(p.fpga || []),...(p.experiments || []).flat()].join(' ').toLowerCase()
     return words.every(q => text.includes(q))
   })
   byId('list').replaceChildren(...rows.map(p => {
@@ -163,7 +163,15 @@ function syncDetail() {
     for (const item of p.experiments) links.append(link(item[language+1]+' →',route(p,false,item)))
     const proof = node('div','proof',localize(p.result)+' ')
     proof.append(link(t('proof'),repository(p)+'/blob/main/'+p.script))
-    detail.append(proof,node('h4','',t('data')),links)
+    detail.append(proof)
+    if (p.fpga) {
+      const base = repository(p)+'/blob/main/'
+      const board = node('div','proof',localize(p.fpga)+' ')
+      board.append(link(localize(['实现与时序 ↗','Implementation ↗']),base+'fpga/README.md'),
+        ' · ',link(localize(['公开测量对照 ↗','Measured data ↗']),base+p.measurement))
+      detail.append(board)
+    }
+    detail.append(node('h4','',t('data')),links)
   }
   if (p.command) {
     const code = node('pre','',p.command)
