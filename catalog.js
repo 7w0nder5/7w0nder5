@@ -16,7 +16,7 @@ const projects = [
     command: "node --test tests/feedback-crossover.test.mjs"
   },
   {
-    fpga: ["FPGA · 四路限流保护，布线估计 37.29 MHz，已生成位流，未上板。公开电容扫频的串联 RLC 分频带拟合，10 kHz 与 8 MHz 上限的留出 MAPE 分别为 2.64% 和 93.99%。", "FPGA · Four-lane guard, 37.29 MHz estimated after routing. Bitstream built, board untested. Separate series RLC fits to a public capacitor sweep yielded 2.64% and 93.99% held-out MAPE for bands ending at 10 kHz and 8 MHz."],
+    fpga: ["FPGA · 四路限流保护，布线估计 37.29 MHz，已生成位流，未上板。用公开电容扫频数据分别拟合串联 RLC，4 Hz–10 kHz 与 4 Hz–8 MHz 的留出 MAPE 分别为 2.64% 和 93.99%。文件名与仪器记录的偏压冲突，未推断偏压效应。", "FPGA · Four-lane guard, 37.29 MHz estimated after routing. Bitstream built, board untested. Separate series RLC fits to a public capacitor sweep yielded 2.64% and 93.99% held-out MAPE for bands ending at 10 kHz and 8 MHz. File names and recorded bias disagree, so the study excludes bias effects."],
     measurement: 'validation/public-capacitor.json',
     id: 17, name: 'DieGrid', repo: '017-diegrid', tags: 'PDN · RLC · Chiplet',
     subject: ['多芯粒供电与电热耦合', 'Chiplet power integrity'],

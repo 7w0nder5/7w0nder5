@@ -164,7 +164,7 @@
     }
   },
   "017-diegrid": {
-    "commit": "ac1cead2e2eb3730c25ca47d89480f3f8a0df3b0",
+    "commit": "f5c142f70b293220a6d56ac27e8f3508f2e3cbdf",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
