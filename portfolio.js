@@ -9,6 +9,7 @@ const copy = {
   sheet: ['一页项目选集 →', 'One-page overview →'],
   share: ['复制项目链接', 'Copy project link'],
   proof: ['复算脚本 ↗', 'Reproduce this result ↗'],
+  compare: ['设计取舍', 'Design trade-offs'],
   labs: ['精选实验', 'Featured labs'],
   offline: ['六个实验台均可离线运行', 'All six labs run offline'],
   directory: ['项目目录', 'Project index'],
@@ -123,7 +124,9 @@ function list() {
   const rows = projects.filter(p => {
     if (filter && group(p) !== filter) return false
     const text = [p.name,number(p),p.tags,p.repo,...p.subject,...p.finding,...p.note,...groups[group(p)],
-      ...(p.question || []),...(p.result || []),...(p.fpga || []),...(p.experiments || []).flat()].join(' ').toLowerCase()
+      ...(p.question || []),...(p.result || []),...(p.fpga ? ['FPGA iCE40UP5K RTL',...p.fpga] : []),
+      ...(p.comparison ? [...p.comparison.title,...p.comparison.note,...p.comparison.unit] : []),
+      ...(p.experiments || []).flat()].join(' ').toLowerCase()
     return words.every(q => text.includes(q))
   })
   byId('list').replaceChildren(...rows.map(p => {
@@ -211,7 +214,31 @@ function syncDetail() {
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
 }
+const selections = new Map()
+function comparisonCard(p) {
+  const c = p.comparison
+  const card = node('article', 'study')
+  card.append(node('div','eyebrow',number(p)+' / '+p.name),node('h3','',localize(c.title)))
+  const options = node('div','options')
+  options.setAttribute('role','group')
+  options.setAttribute('aria-label',localize(c.title))
+  const stats = node('dl','stats')
+  stats.setAttribute('aria-live','polite')
+  function select(index) {
+    selections.set(p.id,index)
+    Array.from(options.children).forEach((b,i) => b.setAttribute('aria-pressed',String(i===index)))
+    stats.replaceChildren(...c.rows.flatMap((label,i)=>[
+      node('dt','',localize(label)),node('dd','',c.values[index][i+1])
+    ]))
+  }
+  c.values.forEach(([label],i)=>options.append(button(localize(label),'',()=>select(i))))
+  select(selections.get(p.id) ?? (p.id === 16 ? 1 : 0))
+  card.append(options,node('p','metric',localize(c.unit)),stats,node('p','explain',localize(c.note)),
+    link(localize(['核对数据 ↗','Check data ↗']),repository(p)+'/blob/main/'+p.measurement))
+  return card
+}
 function paint() {
+  byId('comparisons-list').replaceChildren(...projects.filter(p=>p.comparison).map(comparisonCard))
   document.documentElement.lang = language ? 'en' : 'zh-CN'
   document.title = '7w0nder5 · '+t('heading')
   document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t(el.dataset.copy) })

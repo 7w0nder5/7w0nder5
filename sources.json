@@ -149,7 +149,7 @@
     }
   },
   "016-bitforge": {
-    "commit": "da27dfdcbc40ae827abedd1e7b23915330547861",
+    "commit": "f0d99ca13da6ba4c51844ad8bdba186cfd18fb7d",
     "files": {
       "labs/016-bitforge.html": {
         "source": "docs/index.html",
@@ -164,12 +164,12 @@
     }
   },
   "017-diegrid": {
-    "commit": "f5c142f70b293220a6d56ac27e8f3508f2e3cbdf",
+    "commit": "c62441845bcf6ec2dabbcdacaf50206ef807081f",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
-        "sha256": "0f5a63ef0cb0d80374f7f12781b8d5f08538603ab4e894e7e99710c3be514100",
-        "bytes": 397830
+        "sha256": "c33253f00d70a99ea4e6e5ce2b6dc3b94fc41671cb8ea98b0d7e67bff34435ac",
+        "bytes": 398015
       },
       "assets/017-diegrid.png": {
         "source": "docs/overview.png",
@@ -199,7 +199,7 @@
     }
   },
   "019-lanescope": {
-    "commit": "ffd1df820fa6361d67fdcf5b840979afd271c898",
+    "commit": "ef9ff8136eb9dd93279ee9657674aeab66b332e0",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",

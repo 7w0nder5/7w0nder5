@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-EXljAREsDXu49I0uajN8J6RUMgDIMzNetZUhHmLnkVs='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-igdNQ3vb3sjPfxyQMae2xjNvWdMub11kRSgzR20epoY='; base-uri 'none'; form-action 'none'">
 <meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
 <title>DieGrid 017 · Chiplet Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
@@ -3231,9 +3231,9 @@ const evidence={
   "maximumEnergyResidualW": 1.9468870959826745e-12
  },
  "guard": {
-  "startUtc": "2026-12-22T08:30:14.926061+00:00",
-  "utc": "2026-12-22T08:30:25.825742+00:00",
-  "seconds": 10.899246599990875,
+  "startUtc": "2026-12-25T08:22:14.383550+00:00",
+  "utc": "2026-12-25T08:22:20.550796+00:00",
+  "seconds": 6.167428000015207,
   "node": "v24.22.0",
   "python": "3.12.12",
   "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
@@ -3246,18 +3246,32 @@ const evidence={
   "sources": {
    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
    "tools/guard.mjs": "b7ff0decd9a29b48d9baf4bf23edea7d408f501321afbd31a9bb709dcef5f85c",
-   "rtl/diegrid_guard.v": "ff2fb1e02656c4f64faaadaadce96fd2a6e794f64385b225fe09113ea24ff55e",
-   "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c",
+   "rtl/diegrid_guard.v": "1df25d1ea06a4e182649da5d30f4db4b3df3f8c00dc26a45fe7a9712098e3663",
+   "rtl/guard_tb.sv": "65720193a0f927d0a5306e20e1908bc419b51812c88a5de8a490f3f0d42d6e79",
    "rtl/guard_formal.sv": "650c38dcc3e69e3fdc43e021398fa4982e4acf0cb5f10a3426b5f347ce970223",
-   "tests/guard.test.mjs": "5eb9fc92ca22c140f4a2c044c00fa8623623112bb2fd6a9f379b5d0e3123ff86",
-   "validation/guard.py": "5fd8579dd90f4952762903cf20f107f13f1f730e0a18f199a3788170be67c6fc",
-   "docs/guard.md": "3698b2834e8a712ef6441f4edc679d07279e5895303bb2a5f7bc6da08a579621"
+   "tests/guard.test.mjs": "4385bd2b98d79f90c613bf5c2b776d699e1eb305bb49858bc7c4bb4fc6615d67",
+   "validation/guard.py": "f66ac8ff45a604669b5bca647fb2fe8f37f52390c591103185667bd4935cd7f2",
+   "docs/guard.md": "d12caa348f55ff874579e246e2d25f6f9ba98e798fb3fdfe5fd46ad06b0bce06"
   },
   "seed": 17017,
   "vectors": 4096,
   "cyclesCompared": 4096,
   "pythonMismatch": 0,
   "rtlMismatch": 0,
+  "parameterCoverage": {
+   "recoveryCycles": 6,
+   "cyclesCompared": 7,
+   "rtlMismatch": 0,
+   "limitQ8Lane0": [
+    128,
+    64,
+    128,
+    192,
+    224,
+    224,
+    255
+   ]
+  },
   "proof": {
    "engine": "yowasp-yosys sat",
    "bound": 12,
@@ -3300,12 +3314,12 @@ const evidence={
    "src/guard.mjs": "4d7bb7e33169ded7ab6f6b8ff52b6ccf15355ffd8b2252e65d74119cdc186027",
    "src/parts.mjs": "7d32fabf8b7d880b2e6b366669048779bbb08e68df791c4cd574dda5c103c2d9",
    "validation/device.mjs": "23e73a9ea6855b367d2cdcaa65b665b168a76830b27d13ab0334fb3f8b260287",
-   "rtl/diegrid_guard.v": "ff2fb1e02656c4f64faaadaadce96fd2a6e794f64385b225fe09113ea24ff55e",
-   "rtl/guard_tb.sv": "adb348b7c5855829d173797ae120e3525de1a4e382494b348b2d0a7bb4ba295c"
+   "rtl/diegrid_guard.v": "1df25d1ea06a4e182649da5d30f4db4b3df3f8c00dc26a45fe7a9712098e3663",
+   "rtl/guard_tb.sv": "65720193a0f927d0a5306e20e1908bc419b51812c88a5de8a490f3f0d42d6e79"
   },
-  "startUtc": "2026-12-22T08:30:42.817Z",
-  "utc": "2026-12-22T08:30:45.522Z",
-  "seconds": 2.7051431,
+  "startUtc": "2026-12-25T08:27:54.728Z",
+  "utc": "2026-12-25T08:27:56.234Z",
+  "seconds": 1.5059627,
   "node": "v24.22.0",
   "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
   "rows": [

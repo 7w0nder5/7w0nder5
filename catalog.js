@@ -2,8 +2,16 @@
 // built-in experiment. None of the links include an imported dataset.
 const projects = [
   {
-    fpga: ["FPGA · 单乘法器均衡器，布线估计 21.63 MHz，已生成位流，未上板。16 条线缆直通路径的留出频段 RMSE 中位数从 3.648 降至 0.356 dB，背板最大误差增至 4.414 dB。", "FPGA · Single-multiplier equalizer, 21.63 MHz estimated after routing. Bitstream built, board untested. Median held-out RMSE fell from 3.648 to 0.356 dB over 16 cable paths. Peak backplane error rose to 4.414 dB."],
-    measurement: 'fpga/channels.json',
+    fpga: ["单乘法器同时处理两个在途符号，启动间隔 6 拍，延迟 9 拍。布线估计 19.98 MHz。未上板。", "One multiplier overlaps two symbols. Initiation interval 6 clocks, latency 9 clocks. Routed estimate 19.98 MHz. Board untested."],
+    comparison: {
+      title: ["换一条路径，值得重训吗？", "Does retraining always help?"],
+      unit: ["载荷仿真误码数", "Simulated bit errors"],
+      rows: [["源路径抽头", "Transferred"], ["本地重训", "Retrained"]],
+      values: [[["全部", "All"], 682, 648], [["19019", "19019"], 172, 159], [["19020", "19020"], 136, 120], [["19021", "19021"], 240, 226], [["19022", "19022"], 134, 143]],
+      note: ["切换随机种子。每组用 15 条实测路径仿真 122,880 位。种子 19022 下，重训反而多错 9 位。", "Each seed covers 122,880 simulated bits on 15 measured paths. Retraining adds nine errors for seed 19022."],
+    },
+    measurement: 'fpga/transfer.json',
+    design: 'fpga/folded_equalizer.sv',
     id: 19, name: 'LaneScope', repo: '019-lanescope', tags: 'PAM4 · FFE / DFE · RTL',
     subject: ['高速串行链路', 'High-speed serial links'],
     question: ['同一帧数据，均衡能挽回多少误码？', 'How many bit errors can equalization recover?'],
@@ -16,8 +24,16 @@ const projects = [
     command: "node --test tests/feedback-crossover.test.mjs"
   },
   {
-    fpga: ["FPGA · 四路限流保护，布线估计 37.29 MHz，已生成位流，未上板。用公开电容扫频数据分别拟合串联 RLC，4 Hz–10 kHz 与 4 Hz–8 MHz 的留出 MAPE 分别为 2.64% 和 93.99%。文件名与仪器记录的偏压冲突，未推断偏压效应。", "FPGA · Four-lane guard, 37.29 MHz estimated after routing. Bitstream built, board untested. Separate series RLC fits to a public capacitor sweep yielded 2.64% and 93.99% held-out MAPE for bands ending at 10 kHz and 8 MHz. File names and recorded bias disagree, so the study excludes bias effects."],
+    fpga: ["修复长恢复计数下的 8 位限流回绕。254 组参数各检查 767 拍。布线估计 35.58 MHz。未上板。", "Fixed an 8-bit recovery overflow. Checked 767 cycles on each of 254 parameter pairs. Routed estimate 35.58 MHz. Board untested."],
+    comparison: {
+      title: ["低频拟合能外推多远？", "Does the fit extrapolate?"],
+      unit: ["电容阻抗幅值 MAPE", "Impedance magnitude MAPE"],
+      rows: [["原拟合", "Baseline"], ["仅加权 R", "Weight R"], ["加权 R、X", "Weight R and X"]],
+      values: [[["频点留出", "Interleaved"], "93.99%", "6.04%", "8.52%"], [["高频外推", "Above 200 kHz"], "7.75%", "7.73%", "16.01%"]],
+      note: ["公开扫频中，交错留出 2,140 点时差距明显。留出 200 kHz 以上全部 7,800 点时，单独加权电阻的优势缩小。", "Weighting resistance helps on 2,140 interleaved readings. Its benefit nearly vanishes on all 7,800 readings above 200 kHz."],
+    },
     measurement: 'validation/public-capacitor.json',
+    design: 'rtl/diegrid_guard.v',
     id: 17, name: 'DieGrid', repo: '017-diegrid', tags: 'PDN · RLC · Chiplet',
     subject: ['多芯粒供电与电热耦合', 'Chiplet power integrity'],
     question: ['多接两颗电容，压降为何反而越限？', 'Why do two extra capacitors break the droop budget?'],
@@ -42,8 +58,16 @@ const projects = [
     command: "node --test tests/sound-speed.test.mjs"
   },
   {
-    fpga: ["FPGA · 10 位数字校正器，布线估计 17.99 MHz，已生成位流，未上板。以公开 RP2040 数据做四折验证。仅预测 B9 和使用全部进位组时，DNL 残差 RMS 分别为 0.24690 和 0.04332 LSB。", "FPGA · 10-bit corrector, 17.99 MHz estimated after routing. Bitstream built, board untested. Four-fold validation on published RP2040 data gave 0.24690 LSB RMS error using B9 alone and 0.04332 LSB with all carry groups."],
+    fpga: ["10 位校正器布线估计 17.99 MHz，未上板。独立的 12 位 DNL 预测器跑完 245,760 次 RTL 对照，覆盖所有输入码。", "The 10-bit corrector routed at an estimated 17.99 MHz. Board untested. A separate 12-bit DNL predictor passed 245,760 RTL checks."],
+    comparison: {
+      title: ["多存几项，还是多留几位？", "More entries or more precision?"],
+      unit: ["DNL 残差 RMS / LSB", "DNL residual RMS / LSB"],
+      rows: [["2 槽", "2 slots"], ["8 槽", "8 slots"], ["12 槽", "12 slots"]],
+      values: [[["4 位小数", "4 frac."], "0.16580", "0.05174", "0.04304"], [["8 位小数", "8 frac."], "0.16576", "0.05155", "0.04333"], [["12 位小数", "12 frac."], "0.16577", "0.05157", "0.04332"]],
+      note: ["同一颗 RP2040 的 4,092 个留出码。增加表长比加小数位更有效。这个指标只衡量码宽预测。", "Across 4,092 held-out codes on one RP2040, adding entries matters more than adding fractional bits. This tests code-width prediction."],
+    },
     measurement: 'docs/carry.md',
+    design: 'rtl/carry_predictor.sv',
     id: 16, name: 'BitForge', repo: '016-bitforge', tags: 'SAR ADC · FFT · Verilog',
     subject: ['混合信号与数据转换', 'Mixed-signal conversion'],
     question: ['有效位数提高了，缺失的码回来了吗？', 'Can a better ENOB still hide missing codes?'],

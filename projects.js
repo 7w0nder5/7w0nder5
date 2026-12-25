@@ -17,43 +17,43 @@ if (en) {
   el('title').textContent = 'Selected electronics projects'
   document.title = '7w0nder5 · ' + el('title').textContent
   el('subtitle').textContent = 'All three iCE40UP5K designs met the 12 MHz target. RTL and netlist simulations matched software.'
-  el('limit').textContent = 'Third-party measurements · Estimated timing · No physical board tests'
+  el('limit').textContent = 'Public data and simulation · Estimated clocks · No board tests'
 }
 el('print').onclick = () => window.print()
 
 const studies = [
   {
     id: 19,
-    title: pick('PAM4 接收均衡器', 'PAM4 receiver equalizer'),
-    body: pick('用一个乘法器分时计算 4 个前馈和 2 个反馈抽头，每符号用 10 拍。与原并行 RTL 逐项核对 2,048 个符号，全部一致。布线后估计频率从 7.51 提至 21.63 MHz。',
-      'Shared one multiplier across four feedforward and two feedback taps in ten clocks per symbol. Matched the parallel RTL on 2,048 symbols. Estimated clock rose from 7.51 to 21.63 MHz.'),
-    comparison: pick('用公开 S 参数拟合 0.01–10 GHz 插损，在 10.01–20 GHz 检验。加入根号项后，16 条线缆直通路径的 RMSE 中位数下降，背板最大误差却增至 4.41 dB。',
-      'Fitted public S-parameter loss up to 10 GHz and tested at 10.01–20 GHz. Adding a square-root term cut median RMSE across 16 cable paths but raised peak backplane error.'),
-    label: pick('留出频段误差 · dB', 'Held-out error · dB'),
-    rows: [pick(['模型','线缆¹','背板²'],['Model','Cable¹','Board²']),['kf','3.648','3.420'],['a√f + bf','0.356','4.414']],
-    note: pick('¹ RMSE 中位数　² 最大绝对误差','¹ Median RMSE · ² Peak absolute error')
+    title: pick('PAM4 流式均衡器','Streaming PAM4 equalizer'),
+    body: pick('复用一个乘法器计算 4 个前馈和 2 个反馈抽头，将相邻符号的运算重叠。启动间隔从 10 拍缩至 6 拍，代价是增加 30 个逻辑单元。布线估计为 19.98 MHz，满足 12 MHz 目标。',
+      'Shared one multiplier across four forward and two feedback taps. Overlapping symbols cut the initiation interval from ten to six clocks at a cost of 30 logic cells. Estimated clock reached 19.98 MHz.'),
+    comparison: pick('在连续输入和随机暂停下各核对 167,963 个 RTL 输出。用公开 S 参数模拟 15 条目标路径，重训在 60 帧中共少错 34 位，其中 24 帧变差。',
+      'Checked 167,963 RTL results per run with and without stalls. On 15 paths simulated from measured S-parameters, retraining saved 34 bit errors overall but hurt 24 of 60 frames.'),
+    label: pick('仿真误码数 · 同载荷','Simulated bit errors'),
+    rows: [pick(['种子','迁移','重训'],['Seed','Reuse','Refit']),['19019','172','159'],['19020','136','120'],['19021','240','226'],['19022','134','143']],
+    note: pick('每种策略共 491,520 位','491,520 bits per strategy')
   },
   {
     id: 17,
-    title: pick('多芯粒供电与保护', 'Chiplet power and protection'),
-    body: pick('在等电荷负载下仿真去耦网络，复现新增电容使压降从 77.91 mV 增至 85.80 mV 的工况。实现四路欠压与过热保护，逐拍核对 128 拍的限流、锁存和恢复逻辑。布线后估计 37.29 MHz。',
-      'Simulated a rise in droop from 77.91 to 85.80 mV after adding decoupling at fixed charge. Checked limiting, latching and recovery over 128 cycles on four lanes. Estimated clock reached 37.29 MHz.'),
-    comparison: pick('按频率分组留出公开的 2,200 µF 铝电解电容扫频数据。分别拟合两个频带，量化单组串联 RLC 的宽带误差。该器件与封装去耦支路分开分析。',
-      'Grouped an independent 2,200 µF capacitor sweep by frequency. Fitted a series RLC separately in each band to test its bandwidth limits. The sweep covers a different part from the package network.'),
-    label: pick('阻抗幅值 · 分频带拟合', 'Impedance · separate fits'),
-    rows: [pick(['上限','留出点','MAPE'],['Upper','Held out','MAPE']),['10 kHz','200','2.64%'],['8 MHz','2,140','93.99%']],
-    note: pick('两组均从 4 Hz 起算','Both bands start at 4 Hz')
+    title: pick('多芯粒供电与限流保护','Chiplet power and protection'),
+    body: pick('定位四路保护逻辑的 8 位溢出。恢复期超过 4 拍时，限流指令会从 192 回绕到 0。改用 224 饱和上限，在 254 组计数参数下分别核对 767 拍。布线估计 35.58 MHz。',
+      'Fixed an 8-bit overflow in a four-lane guard. With long recovery, the command wrapped from 192 to zero. Clamped it at 224 and checked 767 cycles for each of 254 counter pairs. Estimated clock reached 35.58 MHz.'),
+    comparison: pick('用公开电容扫频检验串联 RLC 模型。仅对电阻估计加权，交错留出误差大幅下降。将 200 kHz 以上数据全部留出后，两种方法表现接近。',
+      'Tested a series RLC on a public capacitor sweep. Weighting resistance alone reduced error on interleaved points. The advantage nearly vanished above the training band.'),
+    label: pick('阻抗幅值 MAPE','Impedance MAPE'),
+    rows: [pick(['留出方式','基准','加权 R'],['Split','Base','Wt. R']),[pick('交错','Mixed'),'93.99%','6.04%'],[pick('高频','High'),'7.75%','7.73%']],
+    note: pick('交错 2,140 点 · 高频 7,800 点','2,140 mixed · 7,800 high-band')
   },
   {
     id: 16,
-    title: pick('SAR ADC 数字校正', 'SAR ADC digital correction'),
-    body: pick('将逐位加减改为有符号扩位后并行求和。相同布局种子下，逻辑单元从 989 减至 506，布线后估计频率从 9.21 提至 17.99 MHz。穷举 10 位输入的 1,024 个码，校正字与饱和标志全部匹配。',
-      'Sign-extended the weights before summing them in parallel. With the same seed, logic cells fell from 989 to 506 and the estimated clock rose from 9.21 to 17.99 MHz. Verified all 1,024 codes and saturation flags.'),
-    comparison: pick('另用公开 RP2040 码宽统计做四折验证。仅用训练集选择最强进位类，再比较单类和全类模型在留出码上的 DNL 预测误差。',
-      'Separately tested a DNL model on published RP2040 statistics. Selected the strongest carry class on training codes alone and scored four held-out folds.'),
-    label: pick('DNL 预测误差 · LSB', 'DNL prediction · LSB'),
-    rows: [pick(['模型','RMS'],['Model','RMS']),[pick('零预测','Zero'),'0.36371'],[pick('仅 B9','B9 only'),'0.24690'],[pick('全部进位类','All classes'),'0.04332']],
-    note: pick('共 4,092 个留出码','4,092 held-out codes')
+    title: pick('SAR ADC 校正与码宽诊断','SAR ADC correction and DNL'),
+    body: pick('先扩展符号位再并行求和，将 10 位校正器回放设计从 989 个逻辑单元减至 506 个。布线估计从 9.21 提至 17.99 MHz，穷举 1,024 个输入码核对校正值及饱和标志。',
+      'Sign-extended weights before parallel reduction. The 10-bit replay design fell from 989 to 506 logic cells. Estimated clock rose from 9.21 to 17.99 MHz. Checked all 1,024 codes and saturation flags.'),
+    comparison: pick('另用 RP2040 公开码宽数据做四折验证，只在训练段挑选进位组。对 15 种表长和位宽组合做 245,760 次 RTL 对照，逐码验证查表逻辑。',
+      'Built a separate DNL predictor using four-fold validation on RP2040 data. Selected carry classes only on training codes. Ran 245,760 RTL checks over 15 table formats.'),
+    label: pick('DNL 残差 RMS · LSB','DNL error · LSB RMS'),
+    rows: [pick(['槽位','4 位小数','8 位小数'],['Slots','4 frac.','8 frac.']),['2','0.16580','0.16576'],['8','0.05174','0.05155'],['12','0.04304','0.04333']],
+    note: pick('同一器件的 4,092 个留出码','4,092 held-out codes · one device')
   }
 ]
 
@@ -73,7 +73,7 @@ for (const study of studies) {
   info.append(node('h2', p.name + ' · ' + study.title),node('p', study.body), node('p', study.comparison))
   const links = document.createElement('div')
   links.className = 'links'
-  links.append(node('a',pick('在线实验','Lab'),lab), node('a',pick('源码','Source'),repo),
+  links.append(node('a',pick('在线实验','Lab'),lab), node('a','RTL',repo+'/blob/main/'+p.design),
     node('a','FPGA',repo + '/blob/main/fpga/README.md'),
     node('a',pick('数据对照','Data check'),repo + '/blob/main/' + p.measurement))
   info.append(links)
