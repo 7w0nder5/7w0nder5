@@ -73,7 +73,7 @@
     "files": {}
   },
   "09-packvow": {
-    "commit": "ae9701379ead0cf477b001e9074e0b1a344d0286",
+    "commit": "c650b44da217310bbc0e4433480b5e778ef69978",
     "files": {}
   },
   "10-intentclarify": {
@@ -134,7 +134,7 @@
     }
   },
   "015-lumastack": {
-    "commit": "00ce6d4486bda3af4dc958edd2bc9366ec9cf672",
+    "commit": "3bc14411fb03931cabcf1afad1272ee288e53f4d",
     "files": {
       "labs/015-lumastack.html": {
         "source": "docs/index.html",
