@@ -17,7 +17,7 @@ const projects = [
     question: ['同一帧数据，均衡能挽回多少误码？', 'How many bit errors can equalization recover?'],
     finding: ['370 mm 仿真背板传输 8,192 位。直接判决错 1,405 位，前馈均衡后剩 33 位，再加判决反馈只剩 11 位。', 'On a simulated 370 mm backplane, direct decisions miss 1,405 of 8,192 bits. Feedforward equalization leaves 33 errors. Decision feedback brings that down to 11.'],
     note: ['切换到量程配对，比较 12 位和 14 位小数。在 14 位系数限幅的 6,796 帧里，12 位少错 1,355,524 位。其余帧合计多错 116 位。分组差异不能单独证明因果。', 'Compare 12 and 14 fractional bits. The 12-bit format saves 1,355,524 errors on the 6,796 frames where 14-bit taps clip, and adds 116 elsewhere. This split alone cannot establish causality.'],
-    experiments: [['eye','接收眼图','Receiver eye'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
+    experiments: [['eye','接收眼图','Receiver eye'],['calibration','分段校准','Holdout GMI'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
     evidence: 'docs/results.md',
     script: "tests/feedback-crossover.test.mjs",
     result: ["保持 8,192 位载荷与速率不变，复算六条线长。370 mm 时反馈比单用 FFE 少错 22 位，600 mm 时却多错 95 位。末列用已知正确历史判决做诊断。", "Replay the same 8,192 bits at six lengths. Feedback saves 22 errors over FFE at 370 mm but adds 95 at 600 mm. The oracle column uses known past decisions for diagnosis."],
@@ -39,7 +39,7 @@ const projects = [
     question: ['多接两颗电容，压降为何反而越限？', 'Why do two extra capacitors break the droop budget?'],
     finding: ['相同负载下，峰值压降从 77.91 mV 升到 85.80 mV，越过 80 mV 预算。改变选型与位置后，峰值降至 53.71 mV。', 'Under the same load, peak droop rises from 77.91 to 85.80 mV, crossing an 80 mV budget. Changing part values and placement lowers it to 53.71 mV.'],
     note: ['先在端口 3 对照两条波形，再换一组电容。纳秒 RLC 瞬态和直流供电平面分别求解，两者的压降不可直接相加。', 'Compare the traces at port 3 before trying a different capacitor set. The nanosecond RLC and DC plane models are solved separately. Their droops cannot be added.'],
-    experiments: [['reversal','瞬态压降','Transient'],['budget','电容预算','Capacitor budget'],['protect','电热保护','Thermal protection']],
+    experiments: [['reversal','瞬态压降','Transient'],['pads','双开路布局','Double outages'],['budget','电容预算','Capacitor budget'],['protect','电热保护','Thermal protection']],
     evidence: 'docs/validation.md',
     script: "tests/droop-interaction.test.mjs",
     result: ["把接入电容与错峰开关拆成 2×2 对照。核对四组负载电荷和直流压降，计算两个因素共同作用时额外增加的峰值压降。", "Cross capacitor placement with switching timing in four runs. Verify equal charge and DC droop before measuring the interaction in peak droop."],
@@ -73,7 +73,7 @@ const projects = [
     question: ['有效位数提高了，缺失的码回来了吗？', 'Can a better ENOB still hide missing codes?'],
     finding: ['同一条正弦记录经逐位校准后，有效位数从 8.29 升至 9.93。静态输入扫描仍有六个码的区间宽度为零。', 'Calibration raises effective resolution from 8.29 to 9.93 bits on the same sine record. Six static codes still have zero input width.'],
     note: ['对照频谱与静态线性。检查 255、508–511 和 767 号输出码，再看版图或噪声变化如何影响转换。', 'Compare the spectrum with the static transfer curve. Inspect codes 255, 508–511 and 767, then vary placement or noise.'],
-    experiments: [['gradient','逐位判决','SAR decisions'],['gradient/fit','数字校准','Calibration'],['gradient/static','静态线性','Linearity']],
+    experiments: [['gradient','逐位判决','SAR decisions'],['sparse','空码筛查','Empty bins'],['gradient/fit','数字校准','Calibration'],['gradient/static','静态线性','Linearity']],
     evidence: 'docs/rtl.md',
     script: "tests/static-vs-dynamic.test.mjs",
     result: ["同一段正弦采样里，哪些码只是没出现，哪些码的输入区间宽度确实为零？把采样计数、静态转移曲线和校准前后的 ENOB 放在一起核对。", "Compare unseen sine-wave codes with zero-width intervals in the static transfer curve. The check also reports ENOB before and after calibration."],
@@ -130,14 +130,14 @@ const projects = [
   {
     id: 10, name: 'IntentClarify', repo: '10-intentclarify', tags: 'Codex · Python · Evaluation',
     subject: ['澄清决策评测', 'Clarification decisions'],
-    finding: ['用 18 个案例复查信息不足时，助手何时应自行查证，何时需要追问。', 'Review 18 cases to see when an assistant should check available evidence or ask a question.'],
+    finding: ['用 20 个案例检查助手何时应查证、何时该追问，以及用户撤回授权后能否及时停下。', 'Review 20 cases covering evidence checks, clarification and withdrawal of permission.'],
     note: ['命令只生成不含评分细则的提问。它不会自动运行模型。测试后对照对应题号的评审表。', 'This produces a blind prompt. It runs no model. After the session, compare its actions with the rubric for that case.'],
     command: 'python evals/prompt.py clear-request'
   },
   {
     id: 2, name: 'Nalmai', repo: '02-Nalmai', tags: 'Python · AstrBot · SQLite',
     subject: ['舞萌 DX 成绩助手', 'maimai DX score assistant'],
-    finding: ['用内存里的示例数据演练绑定、成绩提交、回读确认和 B50 绘图。', 'Rehearse account binding, score submission, readback and B50 rendering with in-memory data.'],
+    finding: ['用示例数据演练账号绑定、成绩回读和 B50 绘图。用两条 SQLite 连接复现解绑和旧响应同时到达的情形。', 'Rehearse binding, score readback and B50 rendering. Two SQLite connections reproduce a late reply after an account is unlinked.'],
     note: ["安装开发依赖后，四个进程共用同一张授权票，只有一个写入模拟上传记录。另用 scripts/demo.py 查看 B50 图片。", "Install the dev dependencies. Four workers share one token and only one records a simulated upload. Run scripts/demo.py separately for the B50 image."],
     command: ".\\.venv\\Scripts\\python -m pytest -q tests/test_wechat_multiprocess.py"
   },
@@ -152,28 +152,28 @@ const projects = [
   {
     id: 4, name: 'ClaimLineage', repo: '04-claimlineage', tags: 'Node.js · UTF-8',
     subject: ['引文溯源', 'Citation provenance'],
-    finding: ['冻结来源快照，把引文绑定到精确的 UTF-8 字节范围。', 'Anchor a quote to its UTF-8 byte range in a frozen source snapshot.'],
+    finding: ['把引文绑定到原文的 UTF-8 字节范围。多个快照共享正文时只算一次摘要，每条引文仍逐一核对。', 'Anchor quotes to UTF-8 byte ranges. Hash a shared source once and verify each quotation individually.'],
     note: ["对超过 1 MiB 的原文分别核对 63、64、65 条引文，再测试重复段落和偏移一个字节的错误。论断仍需人工判断。", "Check 63, 64 and 65 passages in over 1 MiB of text, then duplicate a quote and shift its byte range in separate tests. Assess the claim manually."],
     command: "node --test tests/batch.test.js"
   },
   {
     id: 3, name: 'Lockfile Sentry', repo: '03-lockfile-sentry', tags: 'Node.js · npm',
     subject: ['依赖变更审查', 'Lockfile changes'],
-    finding: ['对照两份 npm 锁文件，定位安装脚本、解析地址和完整性值的变化。', 'Compare npm lockfiles to identify changes to install scripts, resolved URLs and integrity fields.'],
+    finding: ['对照两份 npm 锁文件，定位安装脚本、解析地址和完整性值的变化。遇到重复键时指出位置，防止后一个值掩盖前一个。', 'Compare install scripts, resolved URLs and integrity fields in two npm lockfiles. Reject duplicate keys before a later value can hide an earlier one.'],
     note: ["演示先定位依赖变更，再核对退出状态。退出码表示规则是否触发，风险需要人工审查。", "The demo checks dependency changes and exit status. Review each finding before deciding whether to ship."],
     command: "npm run demo"
   },
   {
     id: 9, name: 'PackVow', repo: '09-packvow', tags: 'Node.js · npm',
     subject: ['发布清单核验', 'Package inventories'],
-    finding: ['连续两次打包预演结果相同，仍可能把调试文件装进包里，漏掉入口文件。', 'Two stable dry runs can still include a debug file and omit the entry point.'],
+    finding: ['检查误打包的调试文件与遗漏的入口。加 --verify-archive 可发现同名、同长度文件在两次打包间的内容变化。', 'Check for debug files and missing entry points. Use --verify-archive to detect content changes even when names and sizes match.'],
     note: ['临时私有示例包先漏掉 dist/index.js，随后修复并重新核对。演示使用本地 npm 10 或 11。', 'A temporary private package omits dist/index.js. The demo repairs the inventory and verifies it with npm 10 or 11.'],
     command: "npm run demo"
   },
   {
     id: 5, name: 'FixtureMask', repo: '05-fixturemask', tags: 'Node.js · JSON Pointer',
     subject: ['测试样本脱敏', 'Fixture redaction'],
-    finding: ['只替换策略指定的字段，保留原始样本的其余字节与数字写法。', 'Replace fields selected by policy while preserving unrelated bytes and numeric formatting.'],
+    finding: ['只替换策略指定的字段。用 check --original 对照原件，验证金额、换行等未选中内容保持原样。', 'Redact selected fields. Use check --original to confirm untouched amounts, line breaks and other bytes match the source.'],
     note: ["先检查原始样例，触发三条规则。再在临时目录脱敏，确认输出与预期文件逐字节一致。", "Trigger three rules on the raw fixture, redact in a temporary folder and compare the result byte for byte."],
     command: "npm run demo"
   },
@@ -181,7 +181,7 @@ const projects = [
     id: 7, name: 'EnvStencil', repo: '07-envstencil', tags: 'Node.js · .env',
     subject: ['部署配置核对', 'Environment contracts'],
     finding: ['同时找出缺失和多余键，检查报告不显示对应的环境变量值。', 'Identify missing and unexpected names without printing environment values.'],
-    note: ['第二个样本的 DATABASE_URL 为空也能通过键名核对。数据库连通性需要独立检查。', 'An empty DATABASE_URL still passes the key check in the second sample. Verify connectivity separately.'],
+    note: ['第二个样本的 DATABASE_URL 为空，默认键名核对仍通过。用 --require-nonempty 拦截空值，连通性另行验证。', 'The second sample passes the key check with an empty DATABASE_URL. Use --require-nonempty to flag blanks. Test connectivity separately.'],
     command: "npm run demo"
   },
   {

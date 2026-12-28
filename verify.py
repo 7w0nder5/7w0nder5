@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST_SHA256 = "e06390657d99fa027f944d3e22d0655ee46ef437ba20d113f65c29136e21a374"
+MANIFEST_SHA256 = "639199f17e1e9fd38edd73af8555bba28518dc462e7a35de49aaa460de4a3f4b"
 
 
 def check():

@@ -4,6 +4,12 @@
 
 从 [PAM4 均衡](https://7w0nder5.github.io/7w0nder5/#project-019)、[芯片供电](https://7w0nder5.github.io/7w0nder5/#project-017)、[ADC 校准](https://7w0nder5.github.io/7w0nder5/#project-016) 或 [超声成像](https://7w0nder5.github.io/7w0nder5/#project-018) 进入实验。每项都附仿真条件和复算脚本。[离线使用说明](OFFLINE.md)
 
+| 设计问题 | 打开实验后看什么 |
+| --- | --- |
+| [019 · 校准能改善下一段数据吗](https://7w0nder5.github.io/019-lanescope/#calibration) | 前段选出的 1.414 倍让后段 GMI 从 1.99076 降到 1.99046 bit/UI。试试更换种子。 |
+| [017 · 如果两个供电焊点同时开路](https://7w0nder5.github.io/017-diegrid/#pads) | 对照 12,870 个八焊点布局。双开路最坏压降减少 1.583 mV，完好压降却增加 3.726 mV。 |
+| [016 · 有空码就能判缺码吗](https://7w0nder5.github.io/016-bitforge/#sparse) | 改变独立采样数，对照空码总数和全码筛查后需要复查的数量。 |
+
 ### FPGA · iCEBreaker / iCE40UP5K
 
 [切换三组设计对照](https://7w0nder5.github.io/7w0nder5/#comparisons)，试着改随机种子、留出整段高频，或减少定点权重的小数位。
@@ -61,11 +67,11 @@
 | [013 · RankLens](https://github.com/7w0nder5/013-ranklens) | 两套检索器各命中 10 条查询，哪两条丢了最后一个命中？[查看样例数据](https://github.com/7w0nder5/013-ranklens/blob/main/examples/demo.json) |
 | [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) | 流量配比变化后，哪些实测速率仍满足延迟目标？[逐档 CSV](labs/012-sample.csv) · [查看本机实验](https://github.com/7w0nder5/012-load-envelope/blob/main/docs/local-measurements.md) |
 | [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) | 从 OpenTelemetry 轨迹核对 MCP 工具权限，区分不同服务上的同名调用。[查看审计报告](labs/011-sample.md) |
-| [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) | 用 18 个场景复核 Codex 何时该查证，何时需要追问。 |
+| [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) | 用 20 个场景复核何时查证、何时追问，以及用户撤回授权后是否及时停下。 |
 
 ### 应用与开发工具
 
-**[002 · Nalmai](https://github.com/7w0nder5/02-Nalmai)**　QQ 与 AstrBot 舞萌 DX 成绩助手。用[离线演示](https://github.com/7w0nder5/02-Nalmai/blob/main/scripts/demo.py)跑通绑定、上传、回读核验和 B50 绘图。服务端处理重复提交及多进程回传。
+**[002 · Nalmai](https://github.com/7w0nder5/02-Nalmai)**　QQ 与 AstrBot 舞萌 DX 成绩助手。用[离线演示](https://github.com/7w0nder5/02-Nalmai/blob/main/scripts/demo.py)跑通绑定、上传、回读核验和 B50 绘图。用[双连接测试](https://github.com/7w0nder5/02-Nalmai/blob/main/tests/test_wechat_storage.py)检查解绑后迟到的响应能否写回旧资料。
 
 | 使用场景 | 项目 |
 | :--- | :--- |

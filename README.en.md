@@ -4,6 +4,12 @@ I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao 
 
 Start with [PAM4 equalization](https://7w0nder5.github.io/7w0nder5/?lang=en#project-019), [power delivery](https://7w0nder5.github.io/7w0nder5/?lang=en#project-017), [ADC calibration](https://7w0nder5.github.io/7w0nder5/?lang=en#project-016) or [ultrasound imaging](https://7w0nder5.github.io/7w0nder5/?lang=en#project-018). Each simulation links to its inputs and a runnable check. [Offline guide](OFFLINE.md#offline-portfolio)
 
+| Design question | What to inspect |
+| --- | --- |
+| [019 · Does calibration transfer?](https://7w0nder5.github.io/019-lanescope/?lang=en#calibration) | A scale of 1.414 chosen on the prefix lowers suffix GMI from 1.99076 to 1.99046 bit/UI. Try another seed. |
+| [017 · What if two contacts open?](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) | Across 12,870 eight-pad layouts, optimizing for two opens saves 1.583 mV in the worst case and costs 3.726 mV with all pads intact. |
+| [016 · Does an empty bin prove a missing code?](https://7w0nder5.github.io/016-bitforge/?lang=en#sparse) | Change the sample count. Compare empty bins with the number flagged after screening the whole converter. |
+
 ### FPGA · iCEBreaker / iCE40UP5K
 
 [Compare three design decisions](https://7w0nder5.github.io/7w0nder5/?lang=en#comparisons) by changing a random seed, holding out an entire frequency band or reducing the weight precision.
@@ -53,7 +59,7 @@ The same load draws the same charge in both simulations. Two extra capacitors pu
 ### Evaluation and applications
 
 - [013 · RankLens](https://github.com/7w0nder5/013-ranklens) tracks [queries that gained their first hit or lost their last](https://github.com/7w0nder5/013-ranklens/blob/main/examples/demo.json). [012 · Load Envelope](https://github.com/7w0nder5/012-load-envelope) checks latency targets [at each tested rate](labs/012-sample.csv).
-- [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) compares MCP permissions with [recorded tool calls](labs/011-sample.md). [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) provides 18 cases for reviewing clarification decisions.
+- [011 · ToolScope Audit](https://github.com/7w0nder5/011-toolscope-audit) compares MCP permissions with [recorded tool calls](labs/011-sample.md). [010 · IntentClarify](https://github.com/7w0nder5/10-intentclarify) provides 20 cases for reviewing clarification decisions and changes of permission.
 - [002 · Nalmai](https://github.com/7w0nder5/02-Nalmai) synchronizes maimai DX scores and renders B50 cards. [Replay the workflow offline](https://github.com/7w0nder5/02-Nalmai/blob/main/scripts/demo.py).
 - [004 · ClaimLineage](https://github.com/7w0nder5/04-claimlineage) saves quotes with exact source offsets. [001 · LogLoom](https://github.com/7w0nder5/01-logloom) merges logs across time zones.
 
