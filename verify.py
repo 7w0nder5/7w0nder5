@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST_SHA256 = "a736a037ab7cf2fafcbaa396f98d662a7c1526b9c04ff24824944669c6e9c4ca"
+MANIFEST_SHA256 = "393e51710c15db553af7cfa91cb0dcad5f7ef0600ef26160b954ff581435f756"
 
 
 def check():
@@ -21,7 +21,7 @@ def check():
             if name in included:
                 raise ValueError(f"Duplicate source for {name}")
             included[name] = item
-    if len(included) != 27:
+    if len(included) != 28 or "labs/020-rate.html" not in included:
         raise ValueError("Incomplete set of bundled project files")
     expected = {}
     for line in (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
@@ -30,7 +30,7 @@ def check():
             raise ValueError("Invalid or duplicate SHA256SUMS entry")
         expected[name] = digest
     required = {"assets/7w0nder5-projects.pdf", "assets/7w0nder5-projects-en.pdf"}
-    if len(expected) != 46 or not (required | included.keys()) <= expected.keys():
+    if len(expected) != 49 or not (required | included.keys()) <= expected.keys():
         raise ValueError("Incomplete SHA256SUMS index")
 
     problems = []

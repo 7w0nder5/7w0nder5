@@ -5,7 +5,7 @@ const copy = {
   discipline: ['工程作品集', 'Engineering portfolio'],
   school: ['上海交通大学 · 电子科学与技术', 'Shanghai Jiao Tong University · Electronic Science and Technology'],
   heading: ['电子仿真与工程验证', 'Electronics simulation and validation'],
-  summary: ['从高速互连、供电网络到 ADC 校准，用公开测量数据检验模型，用 FPGA 网表仿真核对数字逻辑。', 'I test link, power and ADC models against public measurements and check digital logic in FPGA netlist simulations.'],
+  summary: ['从 MEMS 截止时序到超声阵列标定，用公开实测数据检验模型，用 RTL 和网表仿真核对数字逻辑。', 'I use public measurements, RTL and netlist simulation to test designs from MEMS cutoff logic to ultrasonic array calibration.'],
   resume: ['下载 PDF ↓','Download PDF ↓'],
   sheet: ['一页项目选集 →', 'One-page overview →'],
   share: ['复制项目链接', 'Copy project link'],
@@ -53,10 +53,8 @@ const number = p => String(p.id).padStart(3, '0')
 const group = p => p.experiments ? 1 : p.id >= 10 ? 2 : 3
 const repository = p => 'https://github.com/7w0nder5/' + p.repo
 const preview = p => 'assets/' + p.repo + '.png'
-const route = (p, online, experiment = p.experiments[0]) => {
-  const path = online ? (p.site || 'https://7w0nder5.github.io/' + p.repo + '/') : 'labs/' + p.repo + '.html'
-  return path + (language ? '?lang=en' : '') + '#' + experiment[0]
-}
+const route = (p, online, experiment = p.experiments[0]) =>
+  experimentUrl(p, experiment[0], languageQuery(), online)
 
 function node(tag, cls, text) {
   const element = document.createElement(tag)
@@ -175,7 +173,7 @@ function syncDetail() {
     if (p.fpga) {
       const base = repository(p)+'/blob/main/'
       const board = node('div','proof',localize(p.fpga)+' ')
-      board.append(link(localize(['实现与时序 ↗','Implementation ↗']),base+'fpga/README.md'),
+      board.append(link(localize(['实现与时序 ↗','Implementation ↗']),base+(p.implementation || 'fpga/README.md')),
         ' · ',link(localize(['公开测量对照 ↗','Measured data ↗']),base+p.measurement))
       detail.append(board)
     }
@@ -223,6 +221,7 @@ const selections = new Map()
 function comparisonCard(p) {
   const c = p.comparison
   const card = node('article', 'study')
+  card.id = 'comparison-' + number(p)
   card.append(node('div','eyebrow',number(p)+' / '+p.name),node('h3','',localize(c.title)))
   const options = node('div','options')
   options.setAttribute('role','group')

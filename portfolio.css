@@ -64,6 +64,7 @@ h2{font-size:22px;letter-spacing:-.5px;line-height:1.35}
 .comparisons{margin-top:40px;scroll-margin-top:16px}
 #comparisons-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,42px);margin-top:14px}
 .study{display:flex;flex-direction:column;border-top:2px solid var(--teal);padding:17px 0 0}
+.study:target{scroll-margin-top:32px;outline:2px solid var(--teal);outline-offset:8px}
 .study h3{font-size:19px;margin:6px 0 12px;line-height:1.4}
 .options{display:flex;flex-wrap:wrap;gap:4px}
 .options button{padding:6px 7px;font:600 13px/1.5 var(--mono);color:#345561;background:#e3edec;border-radius:5px}

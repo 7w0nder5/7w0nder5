@@ -4,30 +4,30 @@ I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao 
 
 | Open a lab | What to check |
 | --- | --- |
-| [019 · Does calibration transfer to the next frame?](https://7w0nder5.github.io/019-lanescope/?lang=en#transfer?channel=705) | Using known first-frame payloads, scaling gained 0.004847 bit/UI in mean GMI versus no scaling on 512 held-out simulated channels. It hurt 111. On channel 705 five wrong bits offset the gains on all the others. [Method](https://github.com/7w0nder5/019-lanescope/blob/main/docs/transfer.md) |
-| [017 · Can a layout survive two open contacts?](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) | Only one of 12,870 layouts met all three droop budgets of 40, 50 and 61 mV at 68 A and a uniform 35 °C. At 37 °C none passed. [DC checks](https://github.com/7w0nder5/017-diegrid/blob/main/tests/placement.test.mjs) |
-| [016 · Does an empty bin mean a missing code?](https://7w0nder5.github.io/016-bitforge/?lang=en#ideal/phases) | Changing from 1,376 to 1,377 sine cycles in 32,768 samples filled all 593 empty bins on the ideal ADC. The [mismatched array](https://7w0nder5.github.io/016-bitforge/?lang=en#gradient/phases) retained six zero-width codes. |
-| [018 · Does a fit transfer across an array?](https://7w0nder5.github.io/018-echoloom/?lang=en#steel) | On one public steel scan, fitting the outer elements reduced training error. Arrival RMS error on 100 inner pairs rose from 57.23 to 207.71 ns. [Gates and splits](https://github.com/7w0nder5/018-echoloom/blob/main/docs/formats.md) |
-| [020 · How much error lies between samples?](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html?lang=en#experiment) | For a synthetic MEMS trace, sample RMSE is 5.00 nm. Integrating the linear interpolants over 8.125 µs yields 7.53 nm RMS. Tighten the gap limit to see how coverage changes. [Method](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/measurement.en.md) |
+| [020 · Can cutoff miss a deadline?](https://7w0nder5.github.io/7w0nder5/labs/020-rate.html?lang=en) | Case 23248 has 10.053 ns to spare on the ideal grid and 2.675 ns after rounding to clock edges. Try adding 3 ns. [Clock and replay checks](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/rate/README.en.md) |
+| [018 · Does a probe calibration transfer?](https://7w0nder5.github.io/018-echoloom/?lang=en#steel) | On two public immersion specimens, reusing pose A on B gives 843.34 ns front-wall RMS error. Fitting 64 pulse echoes on B cuts this to 19.86 ns on 2,080 disjoint pairs. [Both directions](https://github.com/7w0nder5/018-echoloom/blob/main/validation/pose-transfer.json) |
+| [019 · What slows down self-test?](https://7w0nder5.github.io/7w0nder5/?lang=en#comparison-019) | During training, send a 24-byte summary. The simulated TX period falls from 42.2352 to 1.0244 ms at 12 MHz. Keep the full trace for individual decisions. [UART design](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
+| [017 · Can we move 2 A without changing the layout?](https://7w0nder5.github.io/017-diegrid/?lang=en#pads) | At 68 A and 35 °C, moving 2 A to another compute region leaves no layout meeting 40/50/61 mV under both loads. Moving it to I/O preserves one. [DC checks](https://github.com/7w0nder5/017-diegrid/blob/main/tests/placement.test.mjs) |
+| [016 · Why do 593 bins stay empty?](https://7w0nder5.github.io/016-bitforge/?lang=en#ideal/phases) | Four repeats at 0° miss 593 ideal codes. At the same frequency and sample count, stepping by 0.087890625° covers all 1,024. [Mismatch case](https://7w0nder5.github.io/016-bitforge/?lang=en#gradient/phases) |
 
 ### FPGA · iCEBreaker / iCE40UP5K
 
-[Compare five design decisions](https://7w0nder5.github.io/7w0nder5/?lang=en#comparisons) by changing a random seed, holding out an entire frequency band, reducing weight precision, changing the peak gate or tightening the gap limit.
+[Try five comparisons](https://7w0nder5.github.io/7w0nder5/?lang=en#comparisons) covering UART traffic, regional current shifts, probe pose, trigger phase and cutoff delay.
 
 - **LaneScope** · [Overlap two symbols](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/folded_equalizer.sv) to launch one every six clocks. Retraining hurts 24 of 60 simulated frames.
 - **DieGrid** · [Reproduce an 8-bit overflow](https://github.com/7w0nder5/017-diegrid/blob/main/rtl/counter_tb.sv) and check the fix on 254 counter pairs.
 - **BitForge** · [Compare lookup tables](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) on held-out RP2040 data. More entries matter more than extra fractional bits in this experiment.
 
-Four designs meet the 12 MHz timing target. RTL and synthesized UART simulations match the software references. Clock estimates come from routing. Physical board tests are pending.
+The first three designs target 12 MHz. PullInLab uses a 54 MHz PLL. The table reports estimated limits after routing and functional simulation coverage. No physical board was tested.
 
 | Digital design | Est. clock | Checked in simulation | Public data |
 | --- | ---: | --- | --- |
-| [019 · Single-multiplier equalizer](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/README.md) | 19.98 MHz | 1,024 payload symbols | [Insertion loss](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
+| [019 · Equalizer diagnostics](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) | 25.01–25.22 MHz | 1,024 payload symbols | [Insertion loss](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
 | [017 · Four-lane guard](https://github.com/7w0nder5/017-diegrid/blob/main/fpga/README.md) | 35.58 MHz | 128 cycles × 4 lanes | [Impedance](https://github.com/7w0nder5/017-diegrid/blob/main/validation/public-capacitor.json) |
 | [016 · 10-bit corrector](https://github.com/7w0nder5/016-bitforge/blob/main/fpga/README.md) | 17.99 MHz | 1,024 input codes | [Carry errors](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) |
-| [020 · Cutoff replay](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/README.md) | 44.31–45.79 MHz | 5,120 records | [Static pull-in](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/beam.en.md) |
+| [020 · Cutoff replay](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/rate/README.en.md) | 56.85–58.53 MHz | 5,120 records | [Static pull-in](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/beam.en.md) |
 
-The 12 MHz clock in 020 drives offline replay. All three routing estimates fall below the 51.2 MHz needed to run every model step in real time.
+Within each 020 replay window, 128 steps in 135 clocks average **51.2 million model steps/s**. Steps are one or two clocks apart. Input codes come from ROM. The UART can stall the next window. [Explore the MEMS model](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html?lang=en#experiment)
 
 [![LaneScope simulated PAM4 eyes. Equalization reduces the error count from 1,405 to 11 on the same 8,192 bits.](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 

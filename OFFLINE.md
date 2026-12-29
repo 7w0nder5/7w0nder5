@@ -6,6 +6,7 @@
 
 完整解压后，用浏览器打开顶层的 `index.html`，保留同目录下的脚本、样式和子文件夹。初次打开也可断网。按 `/` 搜索，回车打开第一项，`Esc` 关闭详情。点右上角的 **EN** 切换目录语言。
 
+- 打开 [020 的时钟余量实验](labs/020-rate.html)。在工况 23248 上输入 3 ns 附加延迟，检查切断指令是否赶得上。
 - 在 [020](labs/020-pullinlab.html#experiment) 的外部波形区载入合成示例。将最大间隔改为 0.5 µs，检查时间统计为何停用。对照 [016 的两组正弦采样](labs/016-bitforge.html#ideal/phases)，观察空码是否随激励消失。
 - 搜索 `019`，打开「量程配对」，在同一批留出通道上比较两组定点系数。把 14 位小数改为 10 位，观察误码差和区间怎样变化。
 - 搜索 `017`，查看增加去耦电容前后的电压波形。再到 `018`，用同一组回波对照两种传播模型。
@@ -14,7 +15,7 @@
 
 **离线范围**　目录收录 20 个项目。001、013 及 014–020 共 9 个项目可以直接在本机打开。另附 [011 审计报告](labs/011-sample.md) 和 [012 逐档数据](labs/012-sample.csv)。这两份样例保留了权限违规和未达标的记录。其他命令需要先取得相应项目源码并按项目说明准备依赖。在线实验、源码和外部记录链接需要网络。
 
-**复核来源**　[sources.json](sources.json) 记录 20 个仓库的提交，以及 27 份随附文件的原始路径或生成命令、长度和 SHA-256。清单中 `output` 表示生成文件的路径，`stdout` 表示标准输出。使用 Python 3.9 或更新版本，在解压目录运行 `python verify.py`，即可按 [SHA256SUMS](SHA256SUMS) 核对 46 个文件，包括主页、图片、样式和脚本。复现实验时，请在对应仓库使用清单里的提交。目录只包含浏览器演示与选定的示例，完整验证数据和工具链见各仓库。
+**复核来源**　[sources.json](sources.json) 记录 20 个仓库的提交，以及 28 份随附文件的原始路径或生成命令、长度和 SHA-256。清单中 `output` 表示生成文件的路径，`stdout` 表示标准输出。使用 Python 3.9 或更新版本，在解压目录运行 `python verify.py`，即可按 [SHA256SUMS](SHA256SUMS) 核对 49 个文件，包括主页、图片、样式和脚本。复现实验时，请在对应仓库使用清单里的提交。如需核对实验入口，再用 Node.js 22 运行 `node --test portfolio.test.mjs`。目录只包含浏览器演示与选定的示例，完整验证数据和工具链见各仓库。
 
 ## Offline portfolio
 
@@ -24,6 +25,7 @@
 
 Extract the entire archive and open the top-level `index.html` in a browser. Keep the scripts, styles and subfolders together. Select **EN** to change the index language. Press `/` to search, Enter to open the first result and Esc to close it.
 
+- In the [020 timing lab](labs/020-rate.html?lang=en), add 3 ns in case 23248 and check the deadline.
 - In [020](labs/020-pullinlab.html#experiment), load the synthetic CSV overlay and lower the gap limit to 0.5 µs. Check why the time metric disappears. In [016](labs/016-bitforge.html#ideal/phases), compare two coherent sine records.
 - In **019**, compare two coefficient formats on the same held-out channels. Switch the reference from 14 to 10 fractional bits and check the interval around the error difference.
 - In **017**, inspect the voltage transient after adding two capacitors. In **018**, reconstruct the same echoes with two propagation models.
@@ -32,4 +34,4 @@ Extract the entire archive and open the top-level `index.html` in a browser. Kee
 
 Nine projects run locally from this archive, including 001, 013 and the seven electronics labs from 014 to 020. The [011 audit](labs/011-sample.md) and [012 rate table](labs/012-sample.csv) include a policy violation and failed checks. Run command examples from their respective source repositories with the documented dependencies. External links require a connection.
 
-[sources.json](sources.json) records all 20 revisions. For each of the 27 bundled files it lists the source path or build command, size and SHA-256. The `output` field gives the generated path or `stdout` for standard output. Run `python verify.py` from the extracted folder with Python 3.9 or later to check all 46 files in [SHA256SUMS](SHA256SUMS), including the profile, images, styles and scripts. For full datasets and reproduction tools, check out the recorded revision of each source repository.
+[sources.json](sources.json) records all 20 revisions. For each of the 28 bundled files it lists the source path or build command, size and SHA-256. The `output` field gives the generated path or `stdout` for standard output. Run `python verify.py` from the extracted folder with Python 3.9 or later to check all 49 files in [SHA256SUMS](SHA256SUMS), including the profile, images, styles and scripts. With Node.js 22 run `node --test portfolio.test.mjs` to check experiment links in both languages. For full datasets and reproduction tools, check out the recorded revision of each source repository.

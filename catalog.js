@@ -2,36 +2,39 @@
 // built-in experiment. None of the links include an imported dataset.
 const projects = [
   {
-    fpga: ["单乘法器同时处理两个在途符号，启动间隔 6 拍，延迟 9 拍。布线估计 19.98 MHz。未上板。", "One multiplier overlaps two symbols. Initiation interval 6 clocks, latency 9 clocks. Routed estimate 19.98 MHz. Board untested."],
+    implementation: 'fpga/summary.md',
+    fpga: ['单乘法器每 6 拍接收一个符号。诊断模式省 8 块 RAM，多用 190 个逻辑单元，布线估计 25.01–25.22 MHz。未上板。','One multiplier accepts a symbol every six cycles. Diagnostics save eight RAM blocks at a cost of 190 logic cells. Estimated limits of 25.01–25.22 MHz. Board untested.'],
     comparison: {
-      title: ["换一条路径，值得重训吗？", "Does retraining always help?"],
-      unit: ["载荷仿真误码数", "Simulated bit errors"],
-      rows: [["源路径抽头", "Transferred"], ["本地重训", "Retrained"]],
-      values: [[["全部", "All"], 682, 648], [["19019", "19019"], 172, 159], [["19020", "19020"], 136, 120], [["19021", "19021"], 240, 226], [["19022", "19022"], 134, 143]],
-      note: ["切换随机种子。每组用 15 条实测路径仿真 122,880 位。种子 19022 下，重训反而多错 9 位。", "Each seed covers 122,880 simulated bits on 15 measured paths. Retraining adds nine errors for seed 19022."],
+      source: 'fpga/summary.md',
+      title: ['串口一定要回传每个符号吗？','Do we need every symbol over UART?'],
+      unit: ['12 MHz · 1 Mbaud · TX 仿真','12 MHz · 1 Mbaud · TX simulation'],
+      rows: [['帧长','Bytes'],['帧起点间隔','Frame period'],['RAM 块','RAM blocks']],
+      values: [[['逐码','Full trace'],'4,104 B','42.2352 ms','17'],[['诊断','Diagnostic'],'24 B','1.0244 ms','9']],
+      note: ['在下一帧训练期间发送校验值、错误统计和首个异常。均衡器速度不变，逐符号排查仍需完整回放。','Send the CRC, counts and first fault during training of the next frame. Equalizer speed stays fixed. Per-symbol debugging still needs the full trace.']
     },
     measurement: 'fpga/transfer.json',
-    design: 'fpga/folded_equalizer.sv',
+    design: 'fpga/summary_board.sv',
     id: 19, name: 'LaneScope', repo: '019-lanescope', tags: 'PAM4 · FFE / DFE · RTL',
     subject: ['高速串行链路', 'High-speed serial links'],
     question: ['同一帧数据，均衡能挽回多少误码？', 'How many bit errors can equalization recover?'],
     finding: ['370 mm 仿真背板传输 8,192 位。直接判决错 1,405 位，前馈均衡后剩 33 位，再加判决反馈只剩 11 位。', 'On a simulated 370 mm backplane, direct decisions miss 1,405 of 8,192 bits. Feedforward equalization leaves 33 errors. Decision feedback brings that down to 11.'],
     note: ['切换到量程配对，比较 12 位和 14 位小数。在 14 位系数限幅的 6,796 帧里，12 位少错 1,355,524 位。其余帧合计多错 116 位。分组差异不能单独证明因果。', 'Compare 12 and 14 fractional bits. The 12-bit format saves 1,355,524 errors on the 6,796 frames where 14-bit taps clip, and adds 116 elsewhere. This split alone cannot establish causality.'],
-    experiments: [['eye','接收眼图','Receiver eye'],['transfer','跨帧校准','Next-frame calibration'],['transfer?channel=705','通道 705 反例','Channel 705'],['calibration','分段校准','Holdout GMI'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
-    probe: 'transfer?channel=705',
-    evidence: 'docs/transfer.md',
-    script: 'tests/transfer.test.mjs',
-    result: ['前一帧的置信度校准能沿用吗？用 256 条模拟通道选定缩放规则。其余 512 条各用已知首帧载荷定倍率，在次帧上检验 BCJR 软输出。硬判决不变。相对不缩放，GMI 平均增加 0.004847 bit/UI，仍有 111 条退步。打开通道 705，检查 5 个误判比特为何抵消其余 4,091 位的收益。轮换 15 种分组后，有 1 种选了直接沿用倍率。', 'Does calibration transfer to another frame? After choosing a rule on 256 simulated channels, calibrate each held-out BCJR channel on its known first payload. Hard decisions stay fixed. Mean next-frame GMI rose by 0.004847 bit/UI over no scaling on 512 held-out channels. It fell on 111 of them. Inspect channel 705 to see five wrong bits outweigh gains on 4,091 correct ones. One of 15 balanced splits selected direct reuse.'],
-    command: 'node tools/lab.mjs transfer 705'
+    experiments: [['eye','接收眼图','Receiver eye'],['comparison','串口诊断','UART diagnostics'],['transfer','跨帧校准','Next-frame calibration'],['transfer?channel=705','通道 705 反例','Channel 705'],['calibration','分段校准','Holdout GMI'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
+    probe: 'comparison',
+    evidence: 'fpga/summary.json',
+    script: 'fpga/summary.py',
+    result: ['通道 705 上，5 个误判比特抵消其余 4,091 位的校准收益。排查这种问题需要逐码数据。固定 ROM 自检只传 24 字节摘要，在训练期间完成发送。TX 仿真的相邻帧间隔从 506,822 缩至 12,293 拍。','On channel 705, five wrong bits outweigh GMI gains on 4,091 correct bits. Debugging needs the full trace. For a fixed ROM self-test, sending just 24 bytes during training cuts the simulated TX frame period from 506,822 clocks to 12,293.'],
+    command: 'python -B fpga/summary.py'
   },
   {
     fpga: ["修复长恢复计数下的 8 位限流回绕。254 组参数各检查 767 拍。布线估计 35.58 MHz。未上板。", "Fixed an 8-bit recovery overflow. Checked 767 cycles on each of 254 parameter pairs. Routed estimate 35.58 MHz. Board untested."],
     comparison: {
-      title: ["低频拟合能外推多远？", "Does the fit extrapolate?"],
-      unit: ["电容阻抗幅值 MAPE", "Impedance magnitude MAPE"],
-      rows: [["原拟合", "Baseline"], ["仅加权 R", "Weight R"], ["加权 R、X", "Weight R and X"]],
-      values: [[["频点留出", "Interleaved"], "93.99%", "6.04%", "8.52%"], [["高频外推", "Above 200 kHz"], "7.75%", "7.73%", "16.01%"]],
-      note: ["公开扫频中，交错留出 2,140 点时差距明显。留出 200 kHz 以上全部 7,800 点时，单独加权电阻的优势缩小。", "Weighting resistance helps on 2,140 interleaved readings. Its benefit nearly vanishes on all 7,800 readings above 200 kHz."],
+      source: 'docs/manual.md',
+      title: ['总电流不变，布局还能用吗？','Does the layout survive a load shift?'],
+      unit: ['35 °C · 68 A · 达标布局数','35 °C · 68 A · feasible layouts'],
+      rows: [['原负载','Original'],['调整后','Shifted'],['两者同时满足','Both']],
+      values: [[['2 A 到计算区','2 A to compute'],'1','5','0'],[['2 A 到 I/O','2 A to I/O'],'1','5','1']],
+      note: ['从第一路移走 2 A。逐一检查完好、单开路和双开路的 40、50、61 mV 限值。均温直流模型共枚举 12,870 种布局。','Move 2 A off the first rail. Check 12,870 layouts for intact, single and double outages at 40, 50 and 61 mV in a uniform-temperature DC model.']
     },
     measurement: 'validation/public-capacitor.json',
     design: 'rtl/diegrid_guard.v',
@@ -44,8 +47,8 @@ const projects = [
     probe: 'pads',
     evidence: 'docs/manual.md',
     script: 'tests/placement.test.mjs',
-    result: ['把完好、单开路和双开路的示例上限设为 40、50、61 mV。均温 35 °C、总负载 68 A 下，12,870 个布局只有一个达标。升到 37 °C 后，最坏双开路压降超过 61 mV。这个温度只用于直流模型。', 'Set the three example budgets to 40, 50 and 61 mV. At 68 A and a uniform 35 °C only one of 12,870 layouts passes. At 37 °C its worst double outage exceeds 61 mV. The temperature applies to the DC model.'],
-    command: 'node cli.mjs place-limit pads 40 50 61'
+    result: ['把四路电流从 24、21、14、9 A 改到 22、23、14、9 A。分别有 1 个和 5 个布局满足全部三档预算，却没有共同解。把这 2 A 转给 I/O 则保留原布局。按导通焊点和负载缓存，两个端点的 952,380 个工况只需求解 64,636 个系统。','Change the four currents from 24, 21, 14, 9 A to 22, 23, 14, 9 A. One and five layouts meet all limits respectively, with none in common. Moving 2 A to I/O preserves the original layout. Caching by contacts and load reduces 952,380 cases to 64,636 solves.'],
+    command: 'node cli.mjs place-pair pads 40 50 61 22 23 14 9'
   },
   {
     id: 18, name: 'EchoLoom', repo: '018-echoloom', tags: 'FMC · TFM · RTL',
@@ -56,27 +59,28 @@ const projects = [
     experiments: [['refraction','折射聚焦','Refraction'],['steel','钢件实测','Steel replay'],['refraction/cloud','三维点云','3D cloud']],
     probe: 'steel',
     comparison: {
-      source: 'docs/formats.md',
-      title: ['换取峰窗，标定还能用吗？','Does the gate affect calibration?'],
-      unit: ['钢件内侧 100 对 · 到时 RMS 误差','100 inner pairs · arrival RMS error'],
-      rows: [['名义模型','Nominal'],['用外侧阵元拟合','Fit on outer elements']],
-      values: [[['宽门','Wide'],'57.23 ns','207.71 ns'],[['跟踪门','Tracked'],'57.23 ns','89.82 ns']],
-      note: ['宽门为 7.5–10.5 µs。跟踪门以名义到时为中心，前后各取 0.35 µs。训练组只改变 3 个峰，拟合声速就从搜索下限跳到上限。两组均来自同一帧公开回波。','The wide gate spans 7.5–10.5 µs. Tracking within 0.35 µs of nominal arrival changes just three training picks and moves speed from one search bound to the other. Both use the same public scan.']
+      source: 'validation/pose-transfer.json',
+      title: ['换一件样品，探头位置要重估吗？','Should we refit the probe pose?'],
+      unit: ['前壁到时 RMS 误差 · 2,080 对留出','Front-wall RMS error · 2,080 held-out pairs'],
+      rows: [['沿用原姿态','Reuse pose'],['只调截距','Refit offset'],['重估高度与倾角','Refit height and tilt']],
+      values: [[['A → B','A → B'],'843.34 ns','437.01 ns','19.86 ns'],[['B → A','B → A'],'843.05 ns','440.65 ns','57.34 ns']],
+      note: ['两件水浸样品均使用 128 阵元。固定水速与取峰规则，用目标件的 64 条偶数阵元自收信号拟合。评分只看奇数阵元。','Both immersion scans use 128 elements. Hold water speed and peak picking fixed. Fit 64 even-element pulse echoes on the destination scan and score odd elements only.']
     },
     design: 'rtl/echoloom_delay_sum.sv',
-    evidence: 'docs/formats.md',
-    script: 'tests/steel-check.test.mjs',
-    result: ['这组公开钢件回波的名义孔深为 25 mm。在外侧 64 对收发路径上联合拟合横向位置、声速与时零，到时 RMS 误差从 284.18 降至 259.84 ns。在同一帧内侧 100 对未参与拟合的路径上，误差从 57.23 增至 207.71 ns。试着改变取峰时间窗。', 'At a fixed 25 mm depth in one public steel scan, fitting lateral position, sound speed and time zero cut arrival RMS error from 284.18 to 259.84 ns on 64 outer pairs. It rose from 57.23 to 207.71 ns on 100 disjoint inner pairs. Change the peak gate to test sensitivity.'],
-    command: 'node cli.mjs steel-check'
+    evidence: 'docs/immersion.md',
+    script: 'validation/pose-transfer.py',
+    result: ['水浸前壁回波能分辨探头的高度和倾角。直接把 A 的姿态用于 B，前壁到时 RMS 误差为 843.34 ns。仅重估截距后为 437.01 ns，同时重估高度和倾角后为 19.86 ns。此处只验证前壁传播时间。孔槽定位使用另一组公开铝件回波。','Reusing the probe pose from A on B gives 843.34 ns RMS error for front-wall arrivals. Adjusting only the offset gives 437.01 ns. Refitting height and tilt gives 19.86 ns. This tests front-wall timing. Reflector localization uses a separate public aluminium scan.'],
+    command: 'python -B validation/pose-transfer.py DATA_DIR'
   },
   {
     fpga: ["10 位校正器布线估计 17.99 MHz，未上板。独立的 12 位 DNL 预测器跑完 245,760 次 RTL 对照，覆盖所有输入码。", "The 10-bit corrector routed at an estimated 17.99 MHz. Board untested. A separate 12-bit DNL predictor passed 245,760 RTL checks."],
     comparison: {
-      title: ["多存几项，还是多留几位？", "More entries or more precision?"],
-      unit: ["DNL 残差 RMS / LSB", "DNL residual RMS / LSB"],
-      rows: [["2 槽", "2 slots"], ["8 槽", "8 slots"], ["12 槽", "12 slots"]],
-      values: [[["4 位小数", "4 frac."], "0.16580", "0.05174", "0.04304"], [["8 位小数", "8 frac."], "0.16576", "0.05155", "0.04333"], [["12 位小数", "12 frac."], "0.16577", "0.05157", "0.04332"]],
-      note: ["同一颗 RP2040 的 4,092 个留出码。增加表长比加小数位更有效。这个指标只衡量码宽预测。", "Across 4,092 held-out codes on one RP2040, adding entries matters more than adding fractional bits. This tests code-width prediction."],
+      source: 'docs/density.md',
+      title: ['固定频率，多录几次就够吗？','Does repeating a scan fill the gaps?'],
+      unit: ['理想 ADC · 4 条记录共 131,072 点','Ideal ADC · 131,072 samples in four records'],
+      rows: [['本次空码','Empty bins this run'],['平均空码','Expected empty bins']],
+      values: [[['同一起相','Same phase'],'593','373.479'],[['独立随机','Random'],'0','41.135'],[['等间隔','Equally spaced'],'0','0']],
+      note: ['本次从 0° 开始，随机试验用种子 62017。平均值按均匀起相计算。固定频率时，每次递增 0.087890625° 可覆盖全部理想码。','Start at 0° or draw phases with seed 62017. Expectations use uniform initial phase. At fixed frequency, increments of 0.087890625° cover all ideal codes.']
     },
     measurement: 'docs/carry.md',
     design: 'rtl/carry_predictor.sv',
@@ -89,33 +93,35 @@ const projects = [
     probe: 'ideal/phases',
     evidence: 'docs/density.md',
     script: 'tests/phases.test.mjs',
-    result: ['固定 32,768 个采样点、0° 起相。把正弦周期数从 1,376 改为 1,377，理想 ADC 的空码从 593 个降至 0。失配阵列仍有 6 个空码，与静态零码宽位置一致。', 'Keep 32,768 samples and zero starting phase. Increasing sine cycles from 1,376 to 1,377 clears all 593 empty bins in the ideal ADC. The mismatched converter keeps six, exactly at the independently verified zero-width codes.'],
-    command: 'node --test tests/phases.test.mjs'
+    result: ['每条记录固定 32,768 点、1,376 个正弦周期。四次等间隔起相时，理想 ADC 只要每次起相误差绝对值小于 0.0110684°，就能覆盖所有码。失配阵列四次仍漏掉码 575，五次只剩 6 个零宽度码。','Fix each record at 32,768 samples and 1,376 sine cycles. Four equally spaced starts cover all ideal codes with absolute phase errors below 0.0110684°. With mismatch, four miss code 575. Five leave only the six zero-width codes empty.'],
+    command: 'node cli.mjs triggers examples/ideal.json 32768 1376 0 4'
   },
   {
+    implementation: 'fpga/rate/README.md',
+    pages: {rate: 'labs/020-rate.html'},
     id: 20, name: 'PullInLab', repo: '020-pullinlab', tags: 'MEMS · ADC · RTL',
     site: 'https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html',
     subject: ['静电吸合与电容读出','MEMS pull-in and capacitive readout'],
     question: ['同样升到 4.967 V，为什么只有阶跃触限？','Why does only the step reach the stop at 4.967 V?'],
     finding: ['在默认平行板模型下，阶跃驱动使极板在 8.46 µs 触限。改成四周期斜坡后，120 µs 内最大位移只有初始间隙的 28.25%。', 'In the default parallel-plate model the step reaches the stop at 8.46 µs. With a four-cycle ramp, displacement peaks at 28.25% of the initial gap over 120 µs.'],
     note: ['第 01 区打开外部波形，载入合成示例。最大间隔先填 0.625，再改为 0.5 µs，14 个采样点仍然可用，13 个区间全部被排除。动态波形来自仿真，公开梁测量只用于静态对照。', 'Open CSV overlay in section 01 and load the synthetic data. Set Max gap to 0.625 µs, then lower it to 0.5 µs. All 14 readings remain, but no interval qualifies. Dynamics are simulated. Published beam readings cover static tests only.'],
-    experiments: [['experiment','极板响应与 CSV','Response and CSV'],['phaseLab','采样时钟','Clock phase'],['supply','断后触限','After cutoff'],['beam','梁的静态对照','Static beam data'],['ratioLab','整数判定','Integer test']],
-    probe: 'supply',
+    experiments: [['experiment','极板响应与 CSV','Response and CSV'],['rate','切断余量','Cutoff margin'],['phaseLab','采样时钟','Clock phase'],['supply','断后触限','After cutoff'],['beam','梁的静态对照','Static beam data'],['ratioLab','整数判定','Integer test']],
+    probe: 'rate',
     comparison: {
-      source: 'docs/measurement.md',
-      title: ['采样点之间有多少误差？','How much error lies between readings?'],
-      unit: ['14 个合成点 · 切换最大允许间隔','14 synthetic samples · select the gap limit'],
-      rows: [['逐点 RMSE','Sample RMSE'],['可用时长','Valid duration'],['时间 RMSE','Time RMSE']],
-      values: [[['0.625 µs','0.625 µs'],'5.00 nm','8.125 µs','7.53 nm'],[['0.5 µs','0.5 µs'],'5.00 nm','0 µs','—']],
-      note: ['样表每 0.625 µs 取一点。允许线性插值时，折线会略过模型曲率。把上限改为 0.5 µs 后，13 段全被排除。横线表示缺少可用区间。','Readings are 0.625 µs apart. Linear interpolation misses the curvature of the simulation. A 0.5 µs limit excludes all 13 intervals. The dash means there is no supported duration.']
+      source: 'fpga/rate/README.md',
+      title: ['提速后还能及时切断吗？','Will the command arrive in time?'],
+      unit: ['工况 23248 · 相对原轨迹触限时刻','Case 23248 · time before the original stop'],
+      rows: [['理想指令','Ideal grid'],['按实际时钟取整','Rounded to clock'],['计入附加延迟','After extra delay']],
+      values: [[['加 0 ns','Add 0 ns'],'10.053 ns','2.675 ns','2.675 ns'],[['加 3 ns','Add 3 ns'],'10.053 ns','2.675 ns','−0.325 ns']],
+      note: ['固定输入码。第 779 步落在第 822 拍。负值表示指令晚到。3 ns 是假设值，未计开关动作和断电后的运动。','With codes fixed, step 779 lands on clock 822. A negative margin means a late command. The extra 3 ns is hypothetical. Switching and subsequent motion are excluded.']
     },
-    design: 'fpga/experiment.sv',
-    fpga: ['回放 5,120 条记录。三次布线估计 44.31–45.79 MHz，满足 12 MHz 离线回放，低于模型按原速逐格运行所需的 51.2 MHz。未上板。','Replayed 5,120 records offline. Three place-and-route runs estimated 44.31–45.79 MHz. These meet the 12 MHz replay target and fall below the 51.2 MHz needed for real-time model steps. No board test.'],
+    design: 'fpga/rate/rate_board.sv',
+    fpga: ['12 MHz 输入经 PLL 升至 54 MHz。三次布线估计 56.85–58.53 MHz。逐拍对照 2,583,040 步，RTL 与通用网表各核对 81,928 字节。未上板。','A PLL takes 12 MHz to 54 MHz. Estimated limits across three routes are 56.85–58.53 MHz. Checked 2,583,040 steps and 81,928 bytes each in RTL and a generic netlist. Board untested.'],
     measurement: 'docs/beam.md',
-    evidence: 'docs/measurement.md',
-    script: 'tests/measurement.test.mjs',
-    result: ['合成样表的逐点 RMSE 为 5.00 nm。合并两条折线的全部拐点，在有数据支持的 8.125 µs 上逐段积分，时间 RMSE 为 7.53 nm。采样间的峰值取决于插值假设。', 'Sample RMSE is 5.00 nm on the synthetic trace. Splitting at every knot of both traces and integrating over 8.125 µs gives 7.53 nm RMS. Between-sample peaks depend on interpolation.'],
-    command: 'node tools/measurement.mjs examples/synthetic-displacement.csv'
+    evidence: 'fpga/rate/results.json',
+    script: 'fpga/rate/deadlines.mjs',
+    result: ['读存储器、选路和阈值比较分级执行。每 135 拍推进 128 步，窗口内平均 51.2 M 步/s，步间隔为一拍或两拍。串口发送每条记录至少要 160 µs，窗口之间会等待。试着加 3 ns 延迟，检查四个工况的时间余量。','Pipelining the read, selection and threshold test lets 135 clocks advance 128 steps. Within each window this averages 51.2 M steps/s at intervals of one or two clocks. UART needs at least 160 µs per record, so windows can stall between runs. Add 3 ns and compare all four deadlines.'],
+    command: 'node fpga/rate/deadlines.mjs'
   },
   {
     id: 14, name: 'WaveBench', repo: '014-wavebench', tags: 'RF · S11 · OSL',
@@ -237,3 +243,14 @@ const projects = [
     command: "npm run demo"
   }
 ]
+
+function experimentUrl(project, slug, query, online) {
+  const home = online ? 'https://7w0nder5.github.io/7w0nder5/' : ''
+  if (slug === 'comparison') {
+    return home + (online ? '' : 'index.html') + query + '#comparison-' + String(project.id).padStart(3, '0')
+  }
+  const page = project.pages?.[slug]
+  if (page) return home + page + query
+  const site = project.site || 'https://7w0nder5.github.io/' + project.repo + '/'
+  return (online ? site : 'labs/' + project.repo + '.html') + query + '#' + slug
+}

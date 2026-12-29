@@ -24,49 +24,49 @@ el('print').onclick = () => window.print()
 
 const studies = [
   {
-    id: 19, lab: 'transfer?channel=705', title: pick('PAM4 链路与均衡器','PAM4 equalizer'),
-    body: pick('复用一个乘法器处理 4 个前馈和 2 个反馈抽头，将启动间隔从 10 拍缩至 6 拍，增加 30 个逻辑单元。', 'Shared a multiplier across six taps. Overlapping symbols cut the initiation interval from 10 to 6 cycles for 30 extra logic cells.'),
-    comparison: pick('另用 256 条仿真通道选规则，512 条留出通道各用首帧已知数据校准 BCJR。次帧 GMI 比不缩放平均高 0.004847 bit/UI，111 条退步。', 'Tuned on 256 simulations. Scaled BCJR scores from known first frames on 512 held-out channels. Next-frame GMI gained 0.004847 bit/UI on average over no scaling. It fell on 111.'),
-    label: pick('次帧 GMI · bit/UI','Next-frame GMI · bit/UI'),
-    rows: [pick(['通道','原始','缩放'],['Channel','Raw','Scaled']),['705','1.95373','1.85919'],['628','1.80087','1.88326']],
-    note: pick('留出组最大降幅与升幅','Largest drop and gain on holdout'),
-    evidence: 'docs/transfer.md'
+    id: 20, lab: 'rate', title: pick('MEMS 截止逻辑与时序验证','MEMS cutoff timing'),
+    body: pick('将读码、选路与比较拆成流水级。iCE40 三次布线均满足 54 MHz 约束。每 135 拍推进 128 步，窗口内平均 51.2 M 步/s，步距不均匀。','Pipelined ROM reads, selection and comparison. Three iCE40 routes met 54 MHz. Advancing 128 steps per 135 clocks averages 51.2 M steps/s within a window, with uneven spacing.'),
+    comparison: pick('用 5,120 帧核对切断逻辑。工况 23248 的第 779 步落在第 822 拍，若再加 3 ns 延迟，指令就会晚到。','Checked 5,120 frames. Step 779 lands on clock 822 in case 23248. Adding 3 ns makes the command late.'),
+    label: pick('指令提前量 · ns','Command lead · ns'),
+    rows: [pick(['理想','调度后','再加 3 ns'],['Ideal','Clocked','+3 ns']),['10.053','2.675','−0.325']],
+    note: pick('相对仿真中未切断的触限时刻','Relative to the simulated uncut stop'),
+    evidence: 'fpga/rate/results.json'
   },
   {
-    id: 17, lab: 'pads', title: pick('芯片供电网络与容错布局','Power grid fault tolerance'),
-    body: pick('用位掩码标记导通焊点，复用相同拓扑的求解结果。遍历 12,870 种八焊点布局，476,190 个工况只需求解 32,318 个系统。', 'Keyed nodal solves by surviving contacts. Testing 12,870 eight-pad layouts required 32,318 distinct solves across 476,190 operating cases.'),
-    comparison: pick('在 68 A 均温直流模型中联合检查三档压降。35 °C 仅一个布局达标，升至 37 °C 后无解。', 'Applied three voltage budgets together at 68 A. The uniform-temperature DC model admits one layout at 35 °C and none at 37 °C.'),
-    label: pick('35 °C · 压降预算','35 °C · droop budgets'),
-    rows: [pick(['开路数','上限 mV','剩余布局'],['Opens','mV','Layouts']),['0','40','1,471'],['≤ 1','50','282'],['≤ 2','61','1']],
-    note: pick('按表中顺序累计筛选','Survivors after each constraint'),
+    id: 18, lab: 'steel', title: pick('超声阵列跨工件标定','Ultrasonic array calibration'),
+    body: pick('在两件公开水浸试样上固定水速和取峰方法，用目标件 64 个偶数阵元自收回波重估探头有效高度和倾角。','Kept water speed and peak picking fixed across two public immersion scans. Fitted probe height and tilt on 64 even-element pulse echoes per target.'),
+    comparison: pick('用奇数阵元的 2,080 对通道检验前壁到时。A 到 B 只平移时间基准仍有 437.01 ns 误差，重估倾角后降至 19.86 ns。','Tested 2,080 odd-element pairs. On B, adjusting only the offset left 437.01 ns RMS error. Refitting tilt as well cut it to 19.86 ns.'),
+    label: pick('前壁到时 RMS 误差 · ns','Front-wall RMS error · ns'),
+    rows: [pick(['方向','沿用','重估'],['Transfer','Frozen','Refit']),['A → B','843.34','19.86'],['B → A','843.05','57.34']],
+    note: pick('每件一帧 · 128 阵元','One frame per specimen · 128 elements'),
+    evidence: 'docs/immersion.md'
+  },
+  {
+    id: 19, lab: 'comparison', title: pick('PAM4 均衡器与串口自检','PAM4 equalizer and self-test'),
+    body: pick('复用一个乘法器实现六抽头均衡，每 6 拍接收一个符号。利用下一帧训练时间发送 CRC、错误计数和首个异常记录。','Shared a multiplier across six taps. Accepted a symbol every six clocks. Sent a CRC, counts and the first fault during training of the next frame.'),
+    comparison: pick('固定输入下，诊断模式节省 8 个 RAM 块，多用 190 个逻辑单元。排查单个符号时仍可切回完整回放。','The diagnostic design saves eight RAM blocks for 190 extra logic cells. The full trace remains available for debugging individual decisions.'),
+    label: pick('串口帧间隔 · 12 MHz','TX period · 12 MHz'),
+    rows: [pick(['模式','字节','ms'],['Mode','Bytes','ms']),[pick('逐码','Trace'),'4,104','42.2352'],[pick('诊断','Summary'),'24','1.0244']],
+    note: pick('TX 仿真 · 1 Mbaud','TX simulation · 1 Mbaud'),
+    evidence: 'fpga/summary.json'
+  },
+  {
+    id: 17, lab: 'pads', title: pick('芯片供电与容错布局','Power grid fault tolerance'),
+    body: pick('按导通焊点与负载缓存节点解。枚举 12,870 种布局及双开路以内故障，两个负载共 952,380 个工况只需求解 64,636 次。','Cached nodal solves by active contacts and load. Tested 12,870 layouts with up to two opens, reducing 952,380 cases to 64,636 solves.'),
+    comparison: pick('保持总电流 68 A，向另一计算区转移 2 A 后无共同布局。原布局在两个焊点开路时最多允许转移约 0.329 A。','At 68 A, shifting 2 A to another compute region left no common layout. Under a double outage the original layout tolerates just 0.329 A of shift.'),
+    label: pick('共同达标布局数','Feasible layouts'),
+    rows: [pick(['去向','调整后','共同'],['Shift to','New','Both']),[pick('计算区','Compute'),'5','0'],['I/O','5','1']],
+    note: pick('35 °C 直流 · 40 / 50 / 61 mV','35 °C DC · 40 / 50 / 61 mV'),
     evidence: 'docs/manual.md'
   },
   {
-    id: 16, lab: 'ideal/phases', title: pick('10 位 SAR ADC 与采样诊断','10-bit SAR ADC and sampling'),
-    body: pick('对权重先做符号扩展再并行累加。校正器回放设计由 989 个逻辑单元减至 506 个，穷举 1,024 个码核对输出与饱和标志。', 'Sign extension and a parallel adder tree cut the replay design from 989 to 506 logic cells. Verified all 1,024 codes and saturation flags.'),
-    comparison: pick('固定采样点数，只换正弦周期数。理想 ADC 的 593 个空码全部消失，失配阵列剩余 6 个与静态零宽码一致。', 'One extra sine cycle filled 593 empty bins on the ideal ADC. With mismatch, six remained. All six had zero static width.'),
-    label: pick('仿真 · 空码数','Simulation · empty bins'),
-    rows: [pick(['周期数','理想','失配'],['Cycles','Ideal','Mismatch']),['1,376','593','593'],['1,377','0','6']],
-    note: pick('32,768 点 · 0° 起相','32,768 samples · 0° initial phase'),
+    id: 16, lab: 'ideal/phases', title: pick('10 位 SAR ADC 与采样诊断','10-bit SAR ADC sampling'),
+    body: pick('固定正弦频率和 131,072 点预算，设计四次等间隔触发。每次起相递增 0.087890625°，理想 ADC 的 593 个空码全部消失。','At fixed frequency and 131,072 samples, spaced four starts by 0.087890625°. All 593 empty bins filled on the ideal ADC.'),
+    comparison: pick('失配阵列改用五次触发，仅剩 6 个静态零宽度码。用按时间顺序模拟的 924,057 次转换独立核对覆盖算法。','With mismatch, five starts left six zero-width codes empty. Cross-checked the coverage algorithm against 924,057 time-ordered conversions.'),
+    label: pick('理想 ADC · 平均空码数','Ideal ADC · mean empty bins'),
+    rows: [pick(['同一起相','随机','等间隔'],['Repeated','Random','Spaced']),['373.479','41.135','0']],
+    note: pick('按均匀起相分布计算','Uniform starting phase'),
     evidence: 'docs/density.md'
-  },
-  {
-    id: 18, lab: 'steel', title: pick('超声阵列成像与标定','Ultrasonic array calibration'),
-    body: pick('重建公开钢件回波。固定名义孔深 25 mm，用外侧 8 个阵元拟合横向位置、声速与时零，用内侧 10 个阵元检验。', 'Fixed the nominal depth at 25 mm in a public steel scan. Fitted position, speed and time zero on eight outer elements. Tested on ten inner elements.'),
-    comparison: pick('联合拟合降低训练误差，却放大留出误差。改变取峰窗后，估计声速从搜索下限跳到上限，无法据此确定材料声速。', 'The fit worsened holdout error. A gate change moved the speed estimate to the opposite search bound.'),
-    label: pick('到达时间 RMS 误差 · ns','Arrival RMS error · ns'),
-    rows: [pick(['收发对','名义','拟合'],['Pairs','Nominal','Fitted']),[pick('外侧 64','64 outer'),'284.18','259.84'],[pick('内侧 100','100 inner'),'57.23','207.71']],
-    note: pick('同一钢件 · 7.5–10.5 µs 取峰','One specimen · 7.5–10.5 µs gate'),
-    evidence: 'tests/steel-check.test.mjs'
-  },
-  {
-    id: 20, lab: 'experiment', title: pick('MEMS 静电吸合与电容读出','MEMS pull-in and readout'),
-    body: pick('模拟极板受力、运动和电容报警。终值同为 4.967 V，阶跃在 8.46 µs 触限，四周期斜坡在 120 µs 内仅走过 28.25% 的间隙。', 'At 4.967 V a simulated step hit the stop in 8.46 µs. A four-cycle ramp to the same voltage peaked at 28.25% of the gap over 120 µs.'),
-    comparison: pick('合并两条波形的时间节点，逐段积分并排除过长采样间隔。用独立高斯求积核对偏差和均方根误差。', 'Integrated residuals on a shared time grid, excluded long gaps and verified the result with Gaussian quadrature.'),
-    label: pick('合成波形 · RMSE','Synthetic trace · RMSE'),
-    rows: [pick(['权重','范围','nm'],['Weight','Support','nm']),[pick('逐点','Sample'),pick('14 点','14 pts'),'5.00'],[pick('时间','Time'),'8.125 µs','7.53']],
-    note: pick('时间统计基于线性插值','Time metrics use linear interpolation'),
-    evidence: 'docs/measurement.md'
   }
 ]
 
@@ -81,7 +81,7 @@ for (const study of studies) {
   const section = document.createElement('section')
   const info = document.createElement('div')
   const repo = 'https://github.com/7w0nder5/' + p.repo
-  const lab = (p.site || 'https://7w0nder5.github.io/' + p.repo + '/') + query + '#' + study.lab
+  const lab = experimentUrl(p, study.lab, query, true)
   info.append(node('small', String(p.id).padStart(3, '0') + '   /   ' + p.tags))
   info.append(node('h2', p.name + ' · ' + study.title),node('p', study.body), node('p', study.comparison))
   const links = document.createElement('div')
@@ -90,7 +90,7 @@ for (const study of studies) {
     node('a',pick('核对结果','Evidence'),repo + '/blob/main/' + study.evidence),
     node('a',pick('源码','Source'),repo))
   if (p.design) links.append(node('a','RTL',repo+'/blob/main/'+p.design))
-  if (p.fpga) links.append(node('a','FPGA',repo + '/blob/main/fpga/README.md'))
+  if (p.fpga) links.append(node('a','FPGA',repo + '/blob/main/' + (p.implementation || 'fpga/README.md')))
   info.append(links)
   const table = document.createElement('table')
   table.createCaption().textContent = study.label

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-O8UndbYA1+Roh8j5PypS/EEHJHgdNEzkGY+hpJF/mKE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-tORxRwJEkecc5MBZ1qs+clZEM4mwP4XJqjNR3iWTpCE='; base-uri 'none'; form-action 'none'">
 <meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
 <title>DieGrid 017 · Chiplet Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
@@ -2449,24 +2449,48 @@ function screenPlacements(study,values) {
   const openings=[[],best.singleMissing===null?[]:[best.singleMissing],best.opened]
   const stages=peaks.map((peakMv,i)=>({
     upTo:i,limitMv:limitsMv[i],remaining:remaining[i],peakMv,marginMv:limitsMv[i]-peakMv,
-    opened:openings[i],binding:utilization>0 && peakMv/limitsMv[i]===utilization
+    opened:openings[i].slice(),binding:utilization>0 && peakMv/limitsMv[i]===utilization,
+    ...(best.endpoints?{endpoint:best.endpoints[i]}:{})
   }))
   const factor=1/utilization
-  return {limitsMv,remaining,feasible:remaining[2]>0,pads:best.pads,stages,
+  return {limitsMv,remaining,feasible:remaining[2]>0,pads:best.pads.slice(),stages,
     utilization,loadFactor:Number.isFinite(factor)?factor:null}
 }
 
+// Ranking order changes with the load. Match by the connected contacts,
+// keeping the endpoint responsible for each maximum and its actual outage.
+function pairedRanking(a,b) {
+  check(a.budget===b.budget && a.opens===2 && b.opens===2,'Incompatible placement searches')
+  const mask=r=>r.pads.reduce((m,k)=>m|(1<<k),0)
+  const byPads=new Map(b.ranking.map(row=>[mask(row),row]))
+  const ranking=a.ranking.map(x=>{
+    const y=byPads.get(mask(x))
+    const one=x.singleWorst>=y.singleWorst?x:y,two=x.worst>=y.worst?x:y
+    return {pads:x.pads,peak:Math.max(x.peak,y.peak),singleWorst:one.singleWorst,
+      singleMissing:one.singleMissing,worst:two.worst,opened:two.opened,
+      endpoints:[x.peak>=y.peak?'A':'B',one===x?'A':'B',two===x?'A':'B']}
+  })
+  // Deterministic tie break even if the two loads are swapped.
+  ranking.sort((x,y)=>x.peak-y.peak||x.worst-y.worst||mask(x)-mask(y))
+  return {opens:2,ranking}
+}
+
+function eachOutage(pads,run) {
+  run([])
+  for(const pad of pads) run([pad])
+  for(let i=0;i<pads.length;i++) for(let j=i+1;j<pads.length;j++) run([pads[i],pads[j]])
+}
+function record(r) {
+  return {peakMv:r.peak,site:r.site,kclA:r.kcl,powerResidual:r.powerResidual}
+}
 // Rebuild the full conductance matrix for each outage of the chosen layout.
 // This path does not use the floating-sheet basis or the surviving-set cache.
 function replayPlacement(sheet,decision) {
   const {pads,stages}=decision,rows=[]
-  function run(opened) {
+  eachOutage(pads,opened=>{
     const r=solveMesh(sheet,pads.filter(k=>!opened.includes(k)))
-    rows.push({opened,peakMv:r.peak,site:r.site,kclA:r.kcl,powerResidual:r.powerResidual})
-  }
-  run([])
-  for(const pad of pads) run([pad])
-  for(let i=0;i<pads.length;i++) for(let j=i+1;j<pads.length;j++) run([pads[i],pads[j]])
+    rows.push({opened,...record(r)})
+  })
   let maxErrorMv=0
   for(const {upTo,peakMv,opened} of stages) {
     const peak=Math.max(...rows.filter(r=>r.opened.length<=upTo).map(r=>r.peakMv))
@@ -2477,7 +2501,60 @@ function replayPlacement(sheet,decision) {
   return {maxErrorMv,rows}
 }
 
-return {rankPlacements,placementLimits,screenPlacements,replayPlacement}
+// If retaining the design optimized under A, how far can we move toward B?
+// The peak node can change. Clip the interval separately at every node.
+function transferLimit(a,b,decision,joint) {
+  if(!decision.feasible) return null
+  const {pads,limitsMv}=decision
+  // Preserve inclusive endpoint decisions even at floating-point ties.
+  const row=joint.ranking.find(r=>r.pads.every((k,i)=>pads[i]===k))
+  if(row.peak<=limitsMv[0] && row.singleWorst<=limitsMv[1] && row.worst<=limitsMv[2])
+    return {pads:pads.slice(),fractionB:1,witness:null}
+  let fractionB=1,witness=null
+  eachOutage(pads,opened=>{
+    const active=pads.filter(k=>!opened.includes(k))
+    const x=solveMesh(a,active),y=solveMesh(b,active)
+    // "Up to two" applies to the intact and one-open states too.
+    const limitMv=Math.min(...limitsMv.slice(opened.length))
+    for(let site=0;site<a.n;site++) {
+      const fromMv=x.drop[site],toMv=y.drop[site]
+      if(toMv<=limitMv) continue
+      const t=fromMv>=limitMv?0:(limitMv-fromMv)/(toMv-fromMv)
+      if(t<fractionB) {
+        fractionB=t
+        witness={opened,site,limitMv,fromMv,toMv}
+      }
+    }
+  })
+  return {pads:pads.slice(),fractionB,witness}
+}
+
+// With a fixed sheet and outage, each node's drop is affine in the B
+// fraction. The maximum across these nodes is convex, not generally affine.
+function replayPair(a,b,midpoint,decision) {
+  const {pads,stages}=decision,rows=[]
+  let maxErrorMv=0,midpointErrorMv=0
+  eachOutage(pads,opened=>{
+    const active=pads.filter(k=>!opened.includes(k))
+    const [x,y,m]=[a,b,midpoint].map(sheet=>solveMesh(sheet,active))
+    for(let i=0;i<a.n;i++) {
+      const u=x.drop[i],v=y.drop[i]
+      midpointErrorMv=Math.max(midpointErrorMv,Math.abs(m.drop[i]-(u+v)/2))
+    }
+    rows.push({opened,A:record(x),B:record(y),midpoint:record(m)})
+  })
+  for(const stage of stages) {
+    const {upTo,opened,peakMv,endpoint}=stage
+    const worst=Math.max(...rows.filter(r=>r.opened.length<=upTo).map(r=>Math.max(r.A.peakMv,r.B.peakMv)))
+    const witness=rows.find(r=>r.opened.join(',')===opened.join(','))[endpoint]
+    stage.site=witness.site
+    maxErrorMv=Math.max(maxErrorMv,Math.abs(worst-peakMv),Math.abs(witness.peakMv-peakMv))
+  }
+  check(maxErrorMv<1e-7 && midpointErrorMv<1e-7,'Paired replay disagrees with search or interpolation')
+  return {maxErrorMv,midpointErrorMv,rows}
+}
+
+return {rankPlacements,placementLimits,screenPlacements,pairedRanking,replayPlacement,transferLimit,replayPair}
 })()
 
 const module17=(()=>{
@@ -2485,8 +2562,8 @@ const { pulseRun, pulseNetwork, strategies }=module5
 const { refinePeak }=module13
 const { spectrum, impedance, phasors }=module14
 const { searchSchedule, maxGap }=module15
-const { plate, solveMesh, sheetBasis, analyzePads }=module6
-const { rankPlacements, screenPlacements, replayPlacement }=module16
+const { plate, solveMesh, sheetBasis, analyzePads, fourValues }=module6
+const { rankPlacements, screenPlacements, replayPlacement, pairedRanking, replayPair, transferLimit }=module16
 const { feedback, equilibrium }=module10
 const { switches, validateProject }=module12
 
@@ -2516,9 +2593,29 @@ function placementStudy(project) {
     const replay=replayPlacement(sheet,decision)
     const {count,cases,solves}=search
     const uniformAmbient=ambientRange(source.plant,decision.utilization)
-    return {schema:'diegrid-placement/1',source,count,cases,solves,decision,uniformAmbient,replay}
+    return {schema:'diegrid-placement/1',source:structuredClone(source),count,cases,solves,decision,uniformAmbient,replay}
   }
-  return {search,assess}
+  // Retain just the last load pair so budget edits need no new enumeration.
+  let pair
+  function across(limits,alternate) {
+    const currents=fourValues(alternate,0,80,'Regional currents (A)')
+    const A=screenPlacements(search,limits)
+    const same=other=>currents.every((v,i)=>v===other[i])
+    if(!pair || !same(pair.currents)) {
+      const second=meshFor({...source.plant,currents})
+      const b=same(source.plant.currents)?search:rankPlacements(second,sheet.pads.length,2)
+      const midpoint=meshFor({...source.plant,currents:currents.map((v,i)=>(v+source.plant.currents[i])/2)})
+      pair={currents,second,midpoint,b,joint:pairedRanking(search,b)}
+    }
+    const B=screenPlacements(pair.b,limits)
+    const decision=screenPlacements(pair.joint,limits)
+    const replay=replayPair(sheet,pair.second,pair.midpoint,decision)
+    const retainA=transferLimit(sheet,pair.second,A,pair.joint)
+    return {schema:'diegrid-placement-pair/1',source:structuredClone(source),alternateCurrents:currents.slice(),
+      count:search.count,cases:2*search.cases,solves:search.solves+(pair.b===search?0:pair.b.solves),
+      endpoints:{A,B},decision,replay,retainA}
+  }
+  return {search,assess,across}
 }
 function railSummary(draw) {
   return strategies.map(strategy=>{
@@ -3156,6 +3253,34 @@ function padReport(c) {
   const {intactLimit,singleLimit,doubleLimit}=c.ui
   return padStudy(c).assess([intactLimit,singleLimit,doubleLimit])
 }
+function pairReport(c) {
+  const {intactLimit,singleLimit,doubleLimit}=c.ui
+  return padStudy(c).across([intactLimit,singleLimit,doubleLimit],lanes.map(i=>c.ui['alt'+i]))
+}
+function pairCard(c) {
+  const {decision:d,endpoints:{A,B},replay,retainA,alternateCurrents:b}=pairReport(c)
+  const {currents:a,scale}=c.p.plant
+  const amps=v=>F(v.reduce((s,x)=>s+x,0)*scale,3)+' A'
+  const fields=controls(...b.map((v,i)=>number('alt'+i,'B · '+port(i)+' · A',v,0,80)))
+  const presets=button('pair-compute','B = [22, 23, 14, 9]','mini')+' '+button('pair-io','B = [22, 21, 14, 11]','mini')
+  const mark=d.feasible?button('pads-'+d.pads.join('_'),L('应用联合布局','Apply joint layout'),'mini'):''
+  const text=d.feasible?L('同一布局覆盖所有混合负载','One layout covers every mixture'):
+    L('没有共同布局。下表列出最大占用率最低的方案','No shared layout. The table shows the smallest worst-case utilization')
+  const cases=table([L('最多开路数','Max opens'),L('仅 A','A only'),L('仅 B','B only'),L('共同达标','Both'),
+    L('最坏负载','Worst load'),L('断点','Open'),L('节点','Cell'),'mV',L('预算占用率','Budget used')],
+    d.stages.map((s,i)=>[i,N(A.remaining[i]),N(B.remaining[i]),N(s.remaining),s.endpoint,
+      s.opened.map(k=>'P'+k).join(' + ')||'—',s.site,F(s.peakMv,4),
+      badge(percent(s.peakMv/s.limitMv,4),s.marginMv<0?'fail':'pass')+(s.binding?' '+L('瓶颈','Binding'):'')]))
+  const transfer=retainA?L('保留 A 最优布局，B 的占比可从 0 提高到 ','Keep the A optimum and increase the B share from 0 to ')+percent(retainA.fractionB,4):
+    L('负载 A 已无解。','No layout passes load A.')
+  return card(L('负载改变后还能用同一布局吗？','Can both loads share one layout?'),
+    caption('A = ['+a.join(', ')+'] · '+L('两组区域电流共用负载倍数 ','Both use the same activity factor ')+scale+
+      ' · A → '+amps(a)+' · B → '+amps(b))+fields+presets+
+    note(text+' · '+d.pads.join(' · ')+' '+mark,d.feasible?'':'warn')+cases+caption(transfer)+
+    caption(L('混合负载 (1−t)A + tB。固定温度、电阻、热点占比和断点时，节点压降随 t 线性变化，峰值受两个端点约束。选中布局逐个断点重算，中点节点最大误差 ',
+      'Mix (1−t)A + tB. With temperature, resistances, hotspot fractions and outages fixed, each node varies linearly. The endpoints bound the peak. Direct midpoint checks across all outages give a maximum nodal error of ')+replay.midpointErrorMv.toExponential(2)+' mV.'),
+    12,button('save-pair',L('两组负载与复核','Load pair and replay')+' JSON','mini'))
+}
 function budgetCard(c) {
   const {count,decision:d,replay,uniformAmbient:t,source:{plant}}=padReport(c)
   const labels=L(['正常','至多一处开路','至多两处开路'],['Intact','Up to one open','Up to two opens'])
@@ -3231,7 +3356,7 @@ function assemblyView(c) {
         caption(L('两种方案都复核完好、单开路和双开路。相同剩余焊点共用一次求解。','Both designs face intact, single and double outages. Each surviving set is solved once.'))+
         caption(N(two.cases)+L(' 个工况，',' cases, ')+N(two.solves)+L(' 次求解',' solves')):
         note(L('比较双开路需要至少三个焊点。','Use at least three contacts for double outages.'))
-      return grid(two?budgetCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
+      return grid(two?budgetCard(c)+pairCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
         caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
         card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
           note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),
@@ -3317,7 +3442,7 @@ function assemblyView(c) {
       '<div class="buttons">'+button('save-vectors',L('导出 RTL 输入','RTL input'))+button('save-expected',L('导出预期输出','RTL output'))+'</div>',12,badge(F(h.time,3)+' s')),combo(plant))
 }
 
-return {padReport,assemblyView}
+return {padReport,pairReport,assemblyView}
 })()
 
 const module23=(()=>{
@@ -3646,18 +3771,18 @@ const evidence={
   "mismatches": 0
  },
  "decimal": {
-  "startUtc": "2026-12-29T12:22:09.272+00:00",
-  "python": "3.12.12",
+  "startUtc": "2026-12-29T13:25:26.628+00:00",
+  "python": "3.14.2",
   "inputs": {
    "validation/decimal_peak.py": "b61616f270e315a1cc48a5dfb847ba467819199b768ed849bb8f74755dff3d0e",
    "validation/threshold/summary.json": "43407270e9c4faccc0a699f663215c35cebc2ef08e20a6f79ae8988e807c1ff8",
    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
    "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
-   "cli.mjs": "47429d4e998550ac6ae058b373eb958ef06eb6f20051c3548256dc4b1833f2e3"
+   "cli.mjs": "e5a1db5bd2dd94d1eec3ca70d99dd7dadf01240d7b8180e4a6891f6894cee421"
   },
-  "seconds": 9.020942400005879,
-  "utc": "2026-12-29T12:22:18.294+00:00",
+  "seconds": 9.627711000008276,
+  "utc": "2026-12-29T13:25:36.255+00:00",
   "rows": [
    {
     "seed": 17049347,
@@ -14442,7 +14567,7 @@ const { bindFinder, findButton, labEnglish, rememberLanguage }=module0
 const { L, language, F, E, icon, rail, button, controls, select, radio, caption, badge }=module1
 const { clearPlots, bindPlots }=module3
 const { railView }=module21
-const { assemblyView, padReport }=module22
+const { assemblyView, padReport, pairReport }=module22
 const { projectEditor, reportPage, evidencePage }=module25
 const { cases, preset, switches, readProject, writeProject, validateProject }=module12
 const { pulseDesign, pulseNetwork, pulseRun, strategies }=module5
@@ -14482,7 +14607,7 @@ const seeds=cases.map(q=>q.id)
 const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
 const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0,
-  intactLimit:40,singleLimit:50,doubleLimit:61})
+  intactLimit:40,singleLimit:50,doubleLimit:61,alt0:22,alt1:23,alt2:14,alt3:9})
 let en=labEnglish(),id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
 let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
@@ -14667,6 +14792,7 @@ function save(key) {
     case 'sensors':return download('sensors.csv',sensorCsv(context()))
     case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
     case 'placement':return download('placement.json',JSON.stringify(padReport(context()),null,2)+'\n')
+    case 'pair':return download('placement-pair.json',JSON.stringify(pairReport(context()),null,2)+'\n')
     case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
     case 'trace':return download('midpoint.csv',waveformCsv(samples()))
     case 'input':return download('current.csv',currentText||currentCsv(samples()))
@@ -14692,6 +14818,10 @@ function save(key) {
   }
 }
 function action(key) {
+  if(key==='pair-compute'||key==='pair-io') {
+    Object.assign(ui,{alt0:22,alt1:key==='pair-compute'?23:21,alt2:14,alt3:key==='pair-compute'?9:11})
+    return render()
+  }
   if(key.startsWith('page-')) return go(key.slice(5))
   if(key.startsWith('save-')) return save(key.slice(5))
   if(key.startsWith('set-')) {
