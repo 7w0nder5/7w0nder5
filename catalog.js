@@ -17,11 +17,12 @@ const projects = [
     question: ['同一帧数据，均衡能挽回多少误码？', 'How many bit errors can equalization recover?'],
     finding: ['370 mm 仿真背板传输 8,192 位。直接判决错 1,405 位，前馈均衡后剩 33 位，再加判决反馈只剩 11 位。', 'On a simulated 370 mm backplane, direct decisions miss 1,405 of 8,192 bits. Feedforward equalization leaves 33 errors. Decision feedback brings that down to 11.'],
     note: ['切换到量程配对，比较 12 位和 14 位小数。在 14 位系数限幅的 6,796 帧里，12 位少错 1,355,524 位。其余帧合计多错 116 位。分组差异不能单独证明因果。', 'Compare 12 and 14 fractional bits. The 12-bit format saves 1,355,524 errors on the 6,796 frames where 14-bit taps clip, and adds 116 elsewhere. This split alone cannot establish causality.'],
-    experiments: [['eye','接收眼图','Receiver eye'],['calibration','分段校准','Holdout GMI'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
-    evidence: 'docs/results.md',
-    script: "tests/feedback-crossover.test.mjs",
-    result: ["保持 8,192 位载荷与速率不变，复算六条线长。370 mm 时反馈比单用 FFE 少错 22 位，600 mm 时却多错 95 位。末列用已知正确历史判决做诊断。", "Replay the same 8,192 bits at six lengths. Feedback saves 22 errors over FFE at 370 mm but adds 95 at 600 mm. The oracle column uses known past decisions for diagnosis."],
-    command: "node --test tests/feedback-crossover.test.mjs"
+    experiments: [['eye','接收眼图','Receiver eye'],['transfer','跨帧校准','Next-frame calibration'],['transfer?channel=705','通道 705 反例','Channel 705'],['calibration','分段校准','Holdout GMI'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
+    probe: 'transfer?channel=705',
+    evidence: 'docs/transfer.md',
+    script: 'tests/transfer.test.mjs',
+    result: ['前一帧的置信度校准能沿用吗？用 256 条模拟通道选定缩放规则。其余 512 条各用已知首帧载荷定倍率，在次帧上检验 BCJR 软输出。硬判决不变。相对不缩放，GMI 平均增加 0.004847 bit/UI，仍有 111 条退步。打开通道 705，检查 5 个误判比特为何抵消其余 4,091 位的收益。', 'Does calibration transfer to another frame? After choosing a rule on 256 simulated channels, calibrate each held-out BCJR channel on its known first payload. Hard decisions stay fixed. Mean next-frame GMI rose by 0.004847 bit/UI over no scaling on 512 held-out channels. It fell on 111 of them. Inspect channel 705 to see five wrong bits outweigh gains on 4,091 correct ones.'],
+    command: 'node tools/lab.mjs transfer 705'
   },
   {
     fpga: ["修复长恢复计数下的 8 位限流回绕。254 组参数各检查 767 拍。布线估计 35.58 MHz。未上板。", "Fixed an 8-bit recovery overflow. Checked 767 cycles on each of 254 parameter pairs. Routed estimate 35.58 MHz. Board untested."],
@@ -39,11 +40,12 @@ const projects = [
     question: ['多接两颗电容，压降为何反而越限？', 'Why do two extra capacitors break the droop budget?'],
     finding: ['相同负载下，峰值压降从 77.91 mV 升到 85.80 mV，越过 80 mV 预算。改变选型与位置后，峰值降至 53.71 mV。', 'Under the same load, peak droop rises from 77.91 to 85.80 mV, crossing an 80 mV budget. Changing part values and placement lowers it to 53.71 mV.'],
     note: ['先在端口 3 对照两条波形，再换一组电容。纳秒 RLC 瞬态和直流供电平面分别求解，两者的压降不可直接相加。', 'Compare the traces at port 3 before trying a different capacitor set. The nanosecond RLC and DC plane models are solved separately. Their droops cannot be added.'],
-    experiments: [['reversal','瞬态压降','Transient'],['pads','双开路布局','Double outages'],['budget','电容预算','Capacitor budget'],['protect','电热保护','Thermal protection']],
-    evidence: 'docs/validation.md',
-    script: "tests/droop-interaction.test.mjs",
-    result: ["把接入电容与错峰开关拆成 2×2 对照。核对四组负载电荷和直流压降，计算两个因素共同作用时额外增加的峰值压降。", "Cross capacitor placement with switching timing in four runs. Verify equal charge and DC droop before measuring the interaction in peak droop."],
-    command: "node --test tests/droop-interaction.test.mjs"
+    experiments: [['reversal','瞬态压降','Transient'],['pads','三档压降预算','Contact budgets'],['budget','电容预算','Capacitor budget'],['protect','电热保护','Thermal protection']],
+    probe: 'pads',
+    evidence: 'docs/manual.md',
+    script: 'tests/placement.test.mjs',
+    result: ['把完好、单开路和双开路的示例上限设为 40、50、61 mV。均温 35 °C、总负载 68 A 下，12,870 个布局只有一个达标。升到 37 °C 后，最坏双开路压降超过 61 mV。这个温度只用于直流模型。', 'Set the three example budgets to 40, 50 and 61 mV. At 68 A and a uniform 35 °C only one of 12,870 layouts passes. At 37 °C its worst double outage exceeds 61 mV. The temperature applies to the DC model.'],
+    command: 'node cli.mjs place-limit pads 40 50 61'
   },
   {
     id: 18, name: 'EchoLoom', repo: '018-echoloom', tags: 'FMC · TFM · RTL',
@@ -52,10 +54,20 @@ const projects = [
     finding: ['对同一组 20 × 20 通道回波，直线声路把峰值放在了空处。逐阵元考虑折射后，峰位回到预设的 (2, 18) mm。', 'Straight paths place the brightest peak in empty space. Correcting for refraction moves it to the simulated reflector at (2, 18) mm on the same 20 × 20 channels.'],
     note: ['点击热图同步移动两个游标，打开工程标记检查三个反射体的位置。再看钢件回放，区分合成输入和实测信号。', 'Click a map to probe both reconstructions, then show the simulated positions. Open the steel replay to compare the synthetic exercise with measured echoes.'],
     experiments: [['refraction','折射聚焦','Refraction'],['steel','钢件实测','Steel replay'],['refraction/cloud','三维点云','3D cloud']],
-    evidence: 'docs/results.md',
-    script: "tests/sound-speed.test.mjs",
-    result: ["固定同一帧 20×20 通道回波，只把重建所用的下层声速改动 ±5%。观察最强峰的深度从 18 mm 移到 17 或 19 mm。", "Reuse one 20×20 capture and vary the assumed lower-layer speed by ±5%. The strongest peak moves from 18 mm to 17 or 19 mm."],
-    command: "node --test tests/sound-speed.test.mjs"
+    probe: 'steel',
+    comparison: {
+      source: 'docs/formats.md',
+      title: ['换取峰窗，标定还能用吗？','Does the gate affect calibration?'],
+      unit: ['钢件内侧 100 对 · 到时 RMS 误差','100 inner pairs · arrival RMS error'],
+      rows: [['名义模型','Nominal'],['用外侧阵元拟合','Fit on outer elements']],
+      values: [[['宽门','Wide'],'57.23 ns','207.71 ns'],[['跟踪门','Tracked'],'57.23 ns','89.82 ns']],
+      note: ['宽门为 7.5–10.5 µs。跟踪门以名义到时为中心，前后各取 0.35 µs。训练组只改变 3 个峰，拟合声速就从搜索下限跳到上限。两组均来自同一帧公开回波。','The wide gate spans 7.5–10.5 µs. Tracking within 0.35 µs of nominal arrival changes just three training picks and moves speed from one search bound to the other. Both use the same public scan.']
+    },
+    design: 'rtl/echoloom_delay_sum.sv',
+    evidence: 'docs/formats.md',
+    script: 'tests/steel-check.test.mjs',
+    result: ['这组公开钢件回波的名义孔深为 25 mm。在外侧 64 对收发路径上联合拟合横向位置、声速与时零，到时 RMS 误差从 284.18 降至 259.84 ns。在同一帧内侧 100 对未参与拟合的路径上，误差从 57.23 增至 207.71 ns。试着改变取峰时间窗。', 'At a fixed 25 mm depth in one public steel scan, fitting lateral position, sound speed and time zero cut arrival RMS error from 284.18 to 259.84 ns on 64 outer pairs. It rose from 57.23 to 207.71 ns on 100 disjoint inner pairs. Change the peak gate to test sensitivity.'],
+    command: 'node cli.mjs steel-check'
   },
   {
     fpga: ["10 位校正器布线估计 17.99 MHz，未上板。独立的 12 位 DNL 预测器跑完 245,760 次 RTL 对照，覆盖所有输入码。", "The 10-bit corrector routed at an estimated 17.99 MHz. Board untested. A separate 12-bit DNL predictor passed 245,760 RTL checks."],
@@ -73,11 +85,37 @@ const projects = [
     question: ['有效位数提高了，缺失的码回来了吗？', 'Can a better ENOB still hide missing codes?'],
     finding: ['同一条正弦记录经逐位校准后，有效位数从 8.29 升至 9.93。静态输入扫描仍有六个码的区间宽度为零。', 'Calibration raises effective resolution from 8.29 to 9.93 bits on the same sine record. Six static codes still have zero input width.'],
     note: ['对照频谱与静态线性。检查 255、508–511 和 767 号输出码，再看版图或噪声变化如何影响转换。', 'Compare the spectrum with the static transfer curve. Inspect codes 255, 508–511 and 767, then vary placement or noise.'],
-    experiments: [['gradient','逐位判决','SAR decisions'],['sparse','空码筛查','Empty bins'],['gradient/fit','数字校准','Calibration'],['gradient/static','静态线性','Linearity']],
-    evidence: 'docs/rtl.md',
-    script: "tests/static-vs-dynamic.test.mjs",
-    result: ["同一段正弦采样里，哪些码只是没出现，哪些码的输入区间宽度确实为零？把采样计数、静态转移曲线和校准前后的 ENOB 放在一起核对。", "Compare unseen sine-wave codes with zero-width intervals in the static transfer curve. The check also reports ENOB before and after calibration."],
-    command: "node --test tests/static-vs-dynamic.test.mjs"
+    experiments: [['gradient','逐位判决','SAR decisions'],['ideal/phases','理想 ADC 空码','Ideal ADC sampling'],['gradient/phases','失配对照','Mismatch case'],['sparse','空码筛查','Empty bins'],['gradient/fit','数字校准','Calibration'],['gradient/static','静态线性','Linearity']],
+    probe: 'ideal/phases',
+    evidence: 'docs/density.md',
+    script: 'tests/phases.test.mjs',
+    result: ['固定 32,768 个采样点、0° 起相。把正弦周期数从 1,376 改为 1,377，理想 ADC 的空码从 593 个降至 0。失配阵列仍有 6 个空码，与静态零码宽位置一致。', 'Keep 32,768 samples and zero starting phase. Increasing sine cycles from 1,376 to 1,377 clears all 593 empty bins in the ideal ADC. The mismatched converter keeps six, exactly at the independently verified zero-width codes.'],
+    command: 'node --test tests/phases.test.mjs'
+  },
+  {
+    id: 20, name: 'PullInLab', repo: '020-pullinlab', tags: 'MEMS · ADC · RTL',
+    site: 'https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html',
+    subject: ['静电吸合与电容读出','MEMS pull-in and capacitive readout'],
+    question: ['同样升到 4.967 V，为什么只有阶跃触限？','Why does only the step reach the stop at 4.967 V?'],
+    finding: ['在默认平行板模型下，阶跃驱动使极板在 8.46 µs 触限。改成四周期斜坡后，120 µs 内最大位移只有初始间隙的 28.25%。', 'In the default parallel-plate model the step reaches the stop at 8.46 µs. With a four-cycle ramp, displacement peaks at 28.25% of the initial gap over 120 µs.'],
+    note: ['第 01 区打开外部波形，载入合成示例。最大间隔先填 0.625，再改为 0.5 µs，14 个采样点仍然可用，13 个区间全部被排除。动态波形来自仿真，公开梁测量只用于静态对照。', 'Open CSV overlay in section 01 and load the synthetic data. Set Max gap to 0.625 µs, then lower it to 0.5 µs. All 14 readings remain, but no interval qualifies. Dynamics are simulated. Published beam readings cover static tests only.'],
+    experiments: [['experiment','极板响应与 CSV','Response and CSV'],['phaseLab','采样时钟','Clock phase'],['supply','断后触限','After cutoff'],['beam','梁的静态对照','Static beam data'],['ratioLab','整数判定','Integer test']],
+    probe: 'supply',
+    comparison: {
+      source: 'docs/measurement.md',
+      title: ['采样点之间有多少误差？','How much error lies between readings?'],
+      unit: ['14 个合成点 · 切换最大允许间隔','14 synthetic samples · select the gap limit'],
+      rows: [['逐点 RMSE','Sample RMSE'],['可用时长','Valid duration'],['时间 RMSE','Time RMSE']],
+      values: [[['0.625 µs','0.625 µs'],'5.00 nm','8.125 µs','7.53 nm'],[['0.5 µs','0.5 µs'],'5.00 nm','0 µs','—']],
+      note: ['样表每 0.625 µs 取一点。允许线性插值时，折线会略过模型曲率。把上限改为 0.5 µs 后，13 段全被排除。横线表示缺少可用区间。','Readings are 0.625 µs apart. Linear interpolation misses the curvature of the simulation. A 0.5 µs limit excludes all 13 intervals. The dash means there is no supported duration.']
+    },
+    design: 'fpga/experiment.sv',
+    fpga: ['回放 5,120 条记录。三次布线估计 44.31–45.79 MHz，满足 12 MHz 离线回放，低于模型按原速逐格运行所需的 51.2 MHz。未上板。','Replayed 5,120 records offline. Three place-and-route runs estimated 44.31–45.79 MHz. These meet the 12 MHz replay target and fall below the 51.2 MHz needed for real-time model steps. No board test.'],
+    measurement: 'docs/beam.md',
+    evidence: 'docs/measurement.md',
+    script: 'tests/measurement.test.mjs',
+    result: ['合成样表的逐点 RMSE 为 5.00 nm。合并两条折线的全部拐点，在有数据支持的 8.125 µs 上逐段积分，时间 RMSE 为 7.53 nm。采样间的峰值取决于插值假设。', 'Sample RMSE is 5.00 nm on the synthetic trace. Splitting at every knot of both traces and integrating over 8.125 µs gives 7.53 nm RMS. Between-sample peaks depend on interpolation.'],
+    command: 'node tools/measurement.mjs examples/synthetic-displacement.csv'
   },
   {
     id: 14, name: 'WaveBench', repo: '014-wavebench', tags: 'RF · S11 · OSL',

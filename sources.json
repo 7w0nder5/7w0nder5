@@ -149,12 +149,12 @@
     }
   },
   "016-bitforge": {
-    "commit": "fb97554b20eb32bfd8210bd5090a1e47b1a5331f",
+    "commit": "2bc563f5bbea4a48402164d7b6e87801eef19ced",
     "files": {
       "labs/016-bitforge.html": {
         "source": "docs/index.html",
-        "sha256": "eba917f52d582091d4f2a08572ab7cb328da9a9cbad8b2f287072df2e01d8c59",
-        "bytes": 249190
+        "sha256": "098a4327df88884f3d98bff13d66c0349894b237d4db2c5571ed31d33cb9f704",
+        "bytes": 257751
       },
       "assets/016-bitforge.png": {
         "source": "docs/array.png",
@@ -164,12 +164,12 @@
     }
   },
   "017-diegrid": {
-    "commit": "efa15b948c3291cfb87905b7d458992ef652fea3",
+    "commit": "f77fb876bc976dd9e4d2db6485c9447191dc853c",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
-        "sha256": "88d21128b49a911e7184e99e764d47af95d324dbed09358f71ebed1f02eedee4",
-        "bytes": 401581
+        "sha256": "f5b5d5167c7bcc783e708bd9fd314499f7fdc9e13da8b2a38e89ceebae89f655",
+        "bytes": 409314
       },
       "assets/017-diegrid.png": {
         "source": "docs/overview.png",
@@ -184,12 +184,12 @@
     }
   },
   "018-echoloom": {
-    "commit": "deab0804aba12a241b1706ad4efb5c9bd951fee5",
+    "commit": "c41cf047a90fad83e0263168ae83562bd02e6c63",
     "files": {
       "labs/018-echoloom.html": {
         "source": "docs/index.html",
-        "sha256": "ae0bf59df838f8184a5907d5d763dddc0d6140c76b7df97a8695bd3921643638",
-        "bytes": 457903
+        "sha256": "c1f0a60be68d9b7b2fae26e586de5135b291c972ef82cceeffdeab0069103134",
+        "bytes": 471149
       },
       "assets/018-echoloom.png": {
         "source": "docs/overview.png",
@@ -199,17 +199,32 @@
     }
   },
   "019-lanescope": {
-    "commit": "ac957d22902cc347c9fe8cdb7ef8fffdbe59d1ed",
+    "commit": "3debbfc242d7a1d4517a26453c371f44b6400688",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",
-        "sha256": "44d48967c538a469c7ecf440262d193eb4426e641fbf627d671fb456c3ce3d56",
-        "bytes": 520566
+        "sha256": "9b0881ae07bafe9d9a46ff2bc7731bcb1259a8975909ff4fa6ab8b5b69c8a206",
+        "bytes": 533998
       },
       "assets/019-lanescope.png": {
         "source": "docs/overview.png",
         "sha256": "238dbc088d47020b808153fc2d9b120db8056e26758397744f9cfbc40ae697d2",
         "bytes": 606235
+      }
+    }
+  },
+  "020-pullinlab": {
+    "commit": "edc4bfbf457f80a1e1a4694f9dadd60099a9b06d",
+    "files": {
+      "labs/020-pullinlab.html": {
+        "source": "docs/index.html",
+        "sha256": "bbb8dd2781d3beb43ad93eb3df27adf077e8cdea5118eb2c3e539c03105b672f",
+        "bytes": 8379166
+      },
+      "assets/020-pullinlab.png": {
+        "source": "docs/overview.png",
+        "sha256": "10f5092a997b40cfe791830c8718cc16126860177d36123cb76964a09eb78b89",
+        "bytes": 214207
       }
     }
   }

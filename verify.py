@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MANIFEST_SHA256 = "1acf463b61df8c5e29e1152534b6773f2a9f55aeb69603cd1dac96194895940b"
+MANIFEST_SHA256 = "7f40bb9f0e8490230cc0b5a80757635d74831a8f14d55b06d08751a7a1b70fa0"
 
 
 def check():
@@ -13,14 +13,24 @@ def check():
     if sha256(manifest).hexdigest() != MANIFEST_SHA256:
         raise ValueError("sources.json does not match this snapshot")
     projects = json.loads(manifest)
-    included = {name: item for project in projects.values() for name, item in project["files"].items()}
+    if len(projects) != 20:
+        raise ValueError("Expected exactly 20 source revisions")
+    included = {}
+    for project in projects.values():
+        for name, item in project["files"].items():
+            if name in included:
+                raise ValueError(f"Duplicate source for {name}")
+            included[name] = item
+    if len(included) != 27:
+        raise ValueError("Incomplete set of bundled project files")
     expected = {}
     for line in (ROOT / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
         digest, name = line.split("  ", 1)
         if name in expected or len(digest) != 64:
             raise ValueError("Invalid or duplicate SHA256SUMS entry")
         expected[name] = digest
-    if len(expected) != 42 or not included.keys() <= expected.keys():
+    required = {"assets/7w0nder5-projects.pdf", "assets/7w0nder5-projects-en.pdf"}
+    if len(expected) != 46 or not (required | included.keys()) <= expected.keys():
         raise ValueError("Incomplete SHA256SUMS index")
 
     problems = []

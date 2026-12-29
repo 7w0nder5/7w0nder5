@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-qtQBxB+8ylXsqC8yXMWGujakcjmqGNaBz0x7J8HP4YI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-O8UndbYA1+Roh8j5PypS/EEHJHgdNEzkGY+hpJF/mKE='; base-uri 'none'; form-action 'none'">
 <meta name="description" content="DieGrid · 多芯粒封装供电完整性、热扩散与闭环保护实验台。Offline power integrity and electrothermal design lab for chiplet packages.">
 <title>DieGrid 017 · Chiplet Lab</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310303e'/%3E%3Cpath fill='%237be4c1' d='M5 5h10v10H5zM17 5h10v10H17zM5 17h10v10H5z'/%3E%3Cpath fill='%23efad5b' d='M17 17h10v10H17z'/%3E%3C/svg%3E">
@@ -2341,17 +2341,184 @@ return {orders,maxGap,replaySchedule,responseBasis,scoreOrder,searchSchedule}
 })()
 
 const module16=(()=>{
+const { check, limit }=module2
+const { sheetBasis, analyzePads, solveMesh }=module6
+
+// Fixed loads and temperature: opening contacts changes only the set left
+// connected. Canonical masks share those solves across different layouts.
+// The table belongs to this invocation, never to a previous sheet.
+function rankPlacements(p,budget,opens=1) {
+  limit(opens,1,2,'Open contacts',true)
+  limit(budget,opens+1,16,'Pad count',true)
+  const basis=sheetBasis(p)
+  const peaks=new Float64Array(1<<16).fill(NaN)
+  const ranking=[],single=[],pads=[]
+  let solves=0
+  function peak(mask) {
+    if(Number.isNaN(peaks[mask])) {
+      const active=[]
+      for(let bits=mask;bits;bits&=bits-1) active.push(31-Math.clz32(bits&-bits))
+      peaks[mask]=analyzePads(basis,active,{outages:false}).peak
+      solves++
+    }
+    return peaks[mask]
+  }
+  function score(mask) {
+    const intact=peak(mask)
+    let worst=intact,missing=null,pair=null
+    for(const pad of pads) {
+      const high=peak(mask^(1<<pad))
+      if(high>worst) {worst=high;missing=pad}
+    }
+    const layout=pads.slice(),singleWorst=worst
+    if(opens===2) single.push({pads:layout,peak:intact,worst,missing})
+    if(opens===2) for(let i=0;i<budget;i++) for(let j=i+1;j<budget;j++) {
+      const high=peak(mask^(1<<pads[i])^(1<<pads[j]))
+      if(high>worst) {worst=high;pair=[pads[i],pads[j]]}
+    }
+    const row={pads:layout,peak:intact,worst}
+    if(opens===1) row.missing=missing
+    else {
+      row.singleWorst=singleWorst
+      row.singleMissing=missing
+      row.opened=pair??(missing===null?[]:[missing])
+    }
+    ranking.push(row)
+  }
+  function visit(first,mask) {
+    if(pads.length===budget) return score(mask)
+    for(let i=first;i<=16-budget+pads.length;i++) {
+      pads.push(i)
+      visit(i+1,mask|(1<<i))
+      pads.pop()
+    }
+  }
+  visit(0,0)
+  const result=summarize(ranking,budget,opens,solves)
+  if(opens===2) {
+    // Keep the single-open reference for UI comparisons without a second
+    // enumeration. Each (budget-1) subset belongs to 17-budget layouts.
+    const intact=ranking.length
+    result.single=summarize(single,budget,1,intact+intact*budget/(17-budget))
+  }
+  return result
+}
+
+function summarize(ranking,budget,opens,solves) {
+  ranking.sort((a,b)=>a.peak-b.peak||a.worst-b.worst)
+  let best=Infinity
+  const frontier=ranking.filter(r=>{
+    if(r.worst>=best) return false
+    best=r.worst
+    return true
+  })
+  const cases=ranking.length*(1+budget+(opens===2?budget*(budget-1)/2:0))
+  return {budget,opens,count:ranking.length,cases,solves,nominal:ranking[0],robust:frontier.at(-1),frontier,ranking}
+}
+
+// Look at all three coordinates together. A point dominated in *each*
+// two-dimensional projection can still be the only feasible layout.
+function placementLimits(values) {
+  check(Array.isArray(values) && values.length===3,'Expected three drop budgets')
+  return Array.from(values,x=>limit(x,.001,800,'Drop budget (mV)'))
+}
+
+function screenPlacements(study,values) {
+  const limitsMv=placementLimits(values)
+  check(study.opens===2,'Double-open search required')
+  const remaining=[0,0,0]
+  let best=null,utilization=Infinity
+  for(const row of study.ranking) {
+    const {peak,singleWorst,worst}=row
+    if(peak<=limitsMv[0]) {
+      remaining[0]++
+      if(singleWorst<=limitsMv[1]) {
+        remaining[1]++
+        if(worst<=limitsMv[2]) remaining[2]++
+      }
+    }
+    const ratio=Math.max(peak/limitsMv[0],singleWorst/limitsMv[1],worst/limitsMv[2])
+    if(ratio<utilization) {
+      best=row
+      utilization=ratio
+    }
+  }
+  // Fixed loads, constant resistances. Every nodal voltage drop scales
+  // with a common multiplier on the whole current vector.
+  const peaks=[best.peak,best.singleWorst,best.worst]
+  const openings=[[],best.singleMissing===null?[]:[best.singleMissing],best.opened]
+  const stages=peaks.map((peakMv,i)=>({
+    upTo:i,limitMv:limitsMv[i],remaining:remaining[i],peakMv,marginMv:limitsMv[i]-peakMv,
+    opened:openings[i],binding:utilization>0 && peakMv/limitsMv[i]===utilization
+  }))
+  const factor=1/utilization
+  return {limitsMv,remaining,feasible:remaining[2]>0,pads:best.pads,stages,
+    utilization,loadFactor:Number.isFinite(factor)?factor:null}
+}
+
+// Rebuild the full conductance matrix for each outage of the chosen layout.
+// This path does not use the floating-sheet basis or the surviving-set cache.
+function replayPlacement(sheet,decision) {
+  const {pads,stages}=decision,rows=[]
+  function run(opened) {
+    const r=solveMesh(sheet,pads.filter(k=>!opened.includes(k)))
+    rows.push({opened,peakMv:r.peak,site:r.site,kclA:r.kcl,powerResidual:r.powerResidual})
+  }
+  run([])
+  for(const pad of pads) run([pad])
+  for(let i=0;i<pads.length;i++) for(let j=i+1;j<pads.length;j++) run([pads[i],pads[j]])
+  let maxErrorMv=0
+  for(const {upTo,peakMv,opened} of stages) {
+    const peak=Math.max(...rows.filter(r=>r.opened.length<=upTo).map(r=>r.peakMv))
+    const witness=rows.find(r=>r.opened.join(',')===opened.join(','))
+    maxErrorMv=Math.max(maxErrorMv,Math.abs(peak-peakMv),Math.abs(witness.peakMv-peakMv))
+  }
+  check(maxErrorMv<1e-7,'Placement replay disagrees with search')
+  return {maxErrorMv,rows}
+}
+
+return {rankPlacements,placementLimits,screenPlacements,replayPlacement}
+})()
+
+const module17=(()=>{
 const { pulseRun, pulseNetwork, strategies }=module5
 const { refinePeak }=module13
 const { spectrum, impedance, phasors }=module14
 const { searchSchedule, maxGap }=module15
 const { plate, solveMesh, sheetBasis, analyzePads }=module6
+const { rankPlacements, screenPlacements, replayPlacement }=module16
 const { feedback, equilibrium }=module10
 const { switches, validateProject }=module12
 
 function meshFor(p) {
   const {pads,currents,sheet,contact,hotspots,alpha,ambient,scale}=p
   return plate({pads,currents:currents.map(i=>i*scale),sheet,contact,hotspots,alpha,temperature:Array(4).fill(ambient)})
+}
+// meshFor gives every edge *and* contact the same temperature multiplier.
+// Consequently the optimal layout and binding stage do not change as a
+// uniform temperature varies. This identity does not hold with self-heating.
+function ambientRange({ambient,alpha},utilization) {
+  const at=t=>utilization*(1+alpha*(t-ambient)/(1+alpha*(ambient-25)))
+  const minC=0,maxC=80
+  if(at(minC)>1) return {minC,maxC,range:'none',limitC:null}
+  if(at(maxC)<=1) return {minC,maxC,range:'all',limitC:null}
+  const limitC=ambient+(1-utilization)*(1+alpha*(ambient-25))/(alpha*utilization)
+  return {minC,maxC,range:'partial',limitC}
+}
+// Reuse the same physical search as limits change. A project edit gets a
+// fresh study. The JSON keeps both the original project and the chosen pads.
+function placementStudy(project) {
+  const source=structuredClone(validateProject(project))
+  const sheet=meshFor(source.plant)
+  const search=rankPlacements(sheet,sheet.pads.length,2)
+  function assess(limits) {
+    const decision=screenPlacements(search,limits)
+    const replay=replayPlacement(sheet,decision)
+    const {count,cases,solves}=search
+    const uniformAmbient=ambientRange(source.plant,decision.utilization)
+    return {schema:'diegrid-placement/1',source,count,cases,solves,decision,uniformAmbient,replay}
+  }
+  return {search,assess}
 }
 function railSummary(draw) {
   return strategies.map(strategy=>{
@@ -2383,10 +2550,10 @@ function summary(project) {
   }
 }
 
-return {meshFor,railSummary,summary}
+return {meshFor,placementStudy,railSummary,summary}
 })()
 
-const module17=(()=>{
+const module18=(()=>{
 const { check, vector, limit, dcSolver }=module2
 const { pulseStep, pulseSteps, pulseNetwork, pulseLoad, strategies }=module5
 const { impedance }=module14
@@ -2495,7 +2662,7 @@ function synthesize(data,ps,count=data.terms.length-1,correct=true) {
 return {pulseCoefficient,harmonics,synthesize}
 })()
 
-const module18=(()=>{
+const module19=(()=>{
 const { check, limit, factor, random, vector }=module2
 const { pulseNetwork }=module5
 const { impedance }=module14
@@ -2643,7 +2810,7 @@ function identify(draw,rows,{iterations=36}={}) {
 return {parameters,demoTarget,scaledDesign,measurementDemo,sensitivity,identify}
 })()
 
-const module19=(()=>{
+const module20=(()=>{
 const { check, limit, vector, dcSolver }=module2
 const { pulseNetwork }=module5
 const { exactStep }=module13
@@ -2733,21 +2900,21 @@ function pulseColumns(samples) {
 return {currentHeader,impedanceHeader,csvNumbers,encodeRows,parseCurrents,replayCurrents,currentCsv,waveformCsv,parseMeasurements,measurementCsv,pulseColumns}
 })()
 
-const module20=(()=>{
+const module21=(()=>{
 const { L, F, N, E, palette, rail, port, button, go, note, badge, decision, card, grid, metrics, table, select, number, slider, controls, radio, portControl, driveControl, caption, dot }=module1
 const { line, heat, bars }=module3
 const { stack }=module4
 const { vector }=module2
 const { pulseNetwork, pulseRun, strategies }=module5
 const { switches }=module12
-const { railSummary }=module16
+const { railSummary }=module17
 const { decide, peakBounds }=module13
 const { impedance, phasors, spectrum }=module14
-const { harmonics, synthesize }=module17
+const { harmonics, synthesize }=module18
 const { install, rankParts, evaluateParts }=module11
 const { searchSchedule, maxGap, replaySchedule }=module15
-const { identify, parameters, measurementDemo }=module18
-const { currentCsv, replayCurrents, parseMeasurements }=module19
+const { identify, parameters, measurementDemo }=module19
+const { currentCsv, replayCurrents, parseMeasurements }=module20
 
 const sites=[0,1,2,3],time=vector(1025,i=>i*.02)
 const method=s=>rail(strategies.indexOf(s))
@@ -2936,91 +3103,16 @@ function railView(c) {
 return {railView}
 })()
 
-const module21=(()=>{
-const { limit }=module2
-const { sheetBasis, analyzePads }=module6
-
-// Fixed loads and temperature: opening contacts changes only the set left
-// connected. Canonical masks share those solves across different layouts.
-// The table belongs to this invocation, never to a previous sheet.
-function rankPlacements(p,budget,opens=1) {
-  limit(opens,1,2,'Open contacts',true)
-  limit(budget,opens+1,16,'Pad count',true)
-  const basis=sheetBasis(p)
-  const peaks=new Float64Array(1<<16).fill(NaN)
-  const ranking=[],single=[],pads=[]
-  let solves=0
-  function peak(mask) {
-    if(Number.isNaN(peaks[mask])) {
-      const active=[]
-      for(let bits=mask;bits;bits&=bits-1) active.push(31-Math.clz32(bits&-bits))
-      peaks[mask]=analyzePads(basis,active,{outages:false}).peak
-      solves++
-    }
-    return peaks[mask]
-  }
-  function score(mask) {
-    const intact=peak(mask)
-    let worst=intact,missing=null,pair=null
-    for(const pad of pads) {
-      const high=peak(mask^(1<<pad))
-      if(high>worst) {worst=high;missing=pad}
-    }
-    const layout=pads.slice()
-    if(opens===2) single.push({pads:layout,peak:intact,worst,missing})
-    if(opens===2) for(let i=0;i<budget;i++) for(let j=i+1;j<budget;j++) {
-      const high=peak(mask^(1<<pads[i])^(1<<pads[j]))
-      if(high>worst) {worst=high;pair=[pads[i],pads[j]]}
-    }
-    const row={pads:layout,peak:intact,worst}
-    if(opens===1) row.missing=missing
-    else row.opened=pair??(missing===null?[]:[missing])
-    ranking.push(row)
-  }
-  function visit(first,mask) {
-    if(pads.length===budget) return score(mask)
-    for(let i=first;i<=16-budget+pads.length;i++) {
-      pads.push(i)
-      visit(i+1,mask|(1<<i))
-      pads.pop()
-    }
-  }
-  visit(0,0)
-  const result=summarize(ranking,budget,opens,solves)
-  if(opens===2) {
-    // Keep the single-open reference for UI comparisons without a second
-    // enumeration. Each (budget-1) subset belongs to 17-budget layouts.
-    const intact=ranking.length
-    result.single=summarize(single,budget,1,intact+intact*budget/(17-budget))
-  }
-  return result
-}
-
-function summarize(ranking,budget,opens,solves) {
-  ranking.sort((a,b)=>a.peak-b.peak||a.worst-b.worst)
-  let best=Infinity
-  const frontier=ranking.filter(r=>{
-    if(r.worst>=best) return false
-    best=r.worst
-    return true
-  })
-  const cases=ranking.length*(1+budget+(opens===2?budget*(budget-1)/2:0))
-  return {budget,opens,count:ranking.length,cases,solves,nominal:ranking[0],robust:frontier.at(-1),frontier,ranking}
-}
-
-return {rankPlacements}
-})()
-
 const module22=(()=>{
 const { L, F, N, percent, palette, port, button, go, note, badge, card, grid, metrics, table, select, number, slider, controls, radio, portControl, portOptions, caption }=module1
 const { line, field, bars, scatter }=module3
 const { vector }=module2
 const { solveMesh, sheetBasis, analyzePads }=module6
-const { rankPlacements }=module21
+const { rankPlacements }=module16
 const { thermalModel, solveSteady, simulateTransient }=module7
 const { equilibrium, feedback }=module10
 const { ev6 }=module9
-const { meshFor }=module16
+const { meshFor, placementStudy }=module17
 
 const lanes=[0,1,2,3]
 const modes=()=>L(['正常','限流','恢复','锁存'],['Normal','Limited','Recover','Latched'])
@@ -3057,6 +3149,44 @@ function padsTable(rows) {
   return table([L('焊点编号','Contacts'),L('正常','Intact')+' mV',L('最坏','Worst')+' mV',L('断开','Open'),''],rows.map(v=>[
     v.pads.join(' · '),F(v.peak,3),F(v.worst,3),v.missing==null?'—':'P'+v.missing,button('pads-'+v.pads.join('_'),L('应用','Apply'),'mini')]))
 }
+function padStudy(c) {
+  return c.memo('placement-two',()=>placementStudy(c.p))
+}
+function padReport(c) {
+  const {intactLimit,singleLimit,doubleLimit}=c.ui
+  return padStudy(c).assess([intactLimit,singleLimit,doubleLimit])
+}
+function budgetCard(c) {
+  const {count,decision:d,replay,uniformAmbient:t,source:{plant}}=padReport(c)
+  const labels=L(['正常','至多一处开路','至多两处开路'],['Intact','Up to one open','Up to two opens'])
+  const fields=['intactLimit','singleLimit','doubleLimit']
+  const inputs=controls(...d.limitsMv.map((x,i)=>number(fields[i],labels[i]+' · mV',x,.001,800)),
+    number('ambient',L('环境温度','Ambient')+' · °C',plant.ambient,t.minC,t.maxC))
+  const summary=d.feasible?N(d.remaining[2])+' / '+N(count)+L(' 个布局达标',' layouts pass'):
+    L('无可行布局。下表列出最接近要求的方案。','No feasible layout. The table shows the lowest worst-case utilization.')
+  const scale=d.loadFactor===null?L('没有可表示的有限倍率','No finite scale to display'):
+    L('电流上限为当前的 ','Uniform current limit is ')+F(d.loadFactor,6)+L(' 倍',' × present current')
+  const body=table([L('工况','Cases'),L('累计合格数','Still feasible'),L('最坏断点','Worst opens'),
+    L('限值','Limit')+' mV',L('峰值','Peak')+' mV',L('余量','Slack')+' mV',L('判定','Decision')],
+    d.stages.map(s=>[
+      labels[s.upTo]+(s.binding?' '+badge(L('瓶颈','Binding')):''),N(s.remaining),
+      s.opened.map(k=>'P'+k).join(' + ')||'—',s.limitMv,F(s.peakMv,4),
+      Math.abs(s.marginMv)<.0001 && s.marginMv!==0?s.marginMv.toExponential(3):F(s.marginMv,4),
+      s.marginMv>=0?badge(L('达标','Pass'),'pass'):badge(L('越限','Over'),'fail')
+    ]))
+  const mark=d.feasible?button('pads-'+d.pads.join('_'),L('应用达标布局','Apply feasible layout'),'mini'):''
+  const amps=plant.currents.reduce((a,b)=>a+b,0)*plant.scale
+  const thermal=t.range==='partial'?L('当前电流下临界均温 ','Uniform temperature limit at this load ')+F(t.limitC,4)+' °C':
+    t.range==='none'?L('0 至 80 °C 全程无解','No feasible layout from 0 to 80 °C'):L('0 至 80 °C 全程可行','Feasible throughout 0 to 80 °C')
+  const input=L('当前总电流 ','Total current ')+F(amps,3)+' A · '+plant.pads.length+L(' 个焊点',' pads')
+  return card(L('三档压降预算 · 固定焊点数量','Three drop budgets at fixed pad count'),inputs+
+    caption(input)+note(summary+' · '+scale+' · '+thermal,d.feasible?'':'warn')+
+    '<div class="row"><p>'+L('选中焊点','Selected pads')+'　'+d.pads.join(' · ')+'</p>'+mark+'</div>'+body+
+    caption(L('每行继续筛选上一行的布局。选择最高预算占用率最小的布局。电流上限固定温度和各区电流比例，温度上限固定电流且假定铜层和接触点均温，不计自热。示例限值随本页 JSON 导出。',
+      'Each row filters the preceding set. Minimize the highest fraction of budget used. Scale currents together at fixed temperature, or vary uniform sheet and contact temperature at fixed load. No self-heating. This JSON includes the example limits.'))+
+    caption(N(replay.rows.length)+L(' 个工况逐一重建节点方程，峰值最大差异 ',' full nodal replays. Maximum peak difference ')+replay.maxErrorMv.toExponential(2)+' mV.'),
+    12,button('save-placement',L('预算与复核','Limits and replay')+' JSON','mini'))
+}
 function hotName(layer) {
   return L(['硅层','热界面层','均热层','冷却层'],['Silicon','TIM','Spreader','Cooling'])[layer]
 }
@@ -3077,7 +3207,7 @@ function assemblyView(c) {
     const stats=metrics([[L('最大直流压降','Peak DC drop'),F(base.peak,3),'mV',L('环境温度下','At ambient')],
       [L('铜层损耗','Sheet loss'),F(base.sheetLoss*.001,3),'W'],
       [L('焊点损耗','Contact loss'),F(base.contactLoss*.001,3),'W'],
-      [L('最坏开路压降','Worst open'),F(faults.worst,3),'mV',faults.missing==null?'—':'P'+faults.missing,faults.worst>80?'fail':'pass']])
+      [L('当前布局最坏单开路','Current worst single open'),F(faults.worst,3),'mV',faults.missing==null?'—':'P'+faults.missing,faults.worst>80?'fail':'pass']])
     if(page==='mesh') {
       const amp=Math.max(...base.current.map(Math.abs))||1
       const arrows=sheet.edges.flatMap(([a,b],i)=>{
@@ -3093,7 +3223,7 @@ function assemblyView(c) {
         card(L('恒流负载与铜层','Current demand and plate'),railInputs(plant)+hotInputs(plant)+caption(L('这里的安培值表示整区负载，乘以负载倍数。该平面与纳秒级脉冲网络采用不同的空间和时间尺度。','Region currents are multiplied by activity. This DC plate is distinct from the nanosecond pulse model.')),12,number('scale',L('负载倍数','Activity ×'),plant.scale,.1,2.5)))
     }
     if(page==='placement') {
-      const two=pads.length>=3?memo('placement-two',()=>rankPlacements(sheet,pads.length,2)):null
+      const two=pads.length>=3?padStudy(c).search:null
       const r=two?.single??memo('placement',()=>rankPlacements(sheet,pads.length))
       const prior=two?.ranking.find(v=>v.pads.join(',')===r.robust.pads.join(','))
       const comparison=two?table([L('设计目标','Design'),L('焊点','Pads'),L('最坏断点','Worst opens'),'mV'],
@@ -3101,7 +3231,7 @@ function assemblyView(c) {
         caption(L('两种方案都复核完好、单开路和双开路。相同剩余焊点共用一次求解。','Both designs face intact, single and double outages. Each surviving set is solved once.'))+
         caption(N(two.cases)+L(' 个工况，',' cases, ')+N(two.solves)+L(' 次求解',' solves')):
         note(L('比较双开路需要至少三个焊点。','Use at least three contacts for double outages.'))
-      return stats+grid(card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
+      return grid(two?budgetCard(c):'',card(L('所有等预算布局','All fixed-budget layouts'),scatter(r.ranking,r.nominal,r.robust)+
         caption(L('每种布局均复算完整供电和每一个单点开路。相近点合并显示。','Every layout is evaluated intact and with every individual contact open. Nearby plot points are merged.')),7,badge(N(r.count)+' × '+(pads.length+1))),
         card(L('最优方案对照','Best layouts'),bars([[L('正常最优','Intact optimum'),r.nominal.peak],[L('其最坏开路','Its worst open'),r.nominal.worst,palette[2]],[L('容错最优','Fault optimum'),r.robust.peak],[L('其最坏开路','Its worst open'),r.robust.worst,palette[2]]],'mV')+
           note(L('采用容错最优方案，最坏压降降低 ','Minimax placement reduces worst drop by ')+F(r.nominal.worst-r.robust.worst,3)+' mV'+L('，完整供电压降增加 ',' and increases intact drop by ')+F(r.robust.peak-r.nominal.peak,3)+' mV.')+go('mesh',L('调整焊点数量','Change pad count')),5),
@@ -3187,7 +3317,7 @@ function assemblyView(c) {
       '<div class="buttons">'+button('save-vectors',L('导出 RTL 输入','RTL input'))+button('save-expected',L('导出预期输出','RTL output'))+'</div>',12,badge(F(h.time,3)+' s')),combo(plant))
 }
 
-return {assemblyView}
+return {padReport,assemblyView}
 })()
 
 const module23=(()=>{
@@ -3516,7 +3646,7 @@ const evidence={
   "mismatches": 0
  },
  "decimal": {
-  "startUtc": "2026-12-28T22:43:47.940+00:00",
+  "startUtc": "2026-12-29T12:22:09.272+00:00",
   "python": "3.12.12",
   "inputs": {
    "validation/decimal_peak.py": "b61616f270e315a1cc48a5dfb847ba467819199b768ed849bb8f74755dff3d0e",
@@ -3524,10 +3654,10 @@ const evidence={
    "src/pulse.mjs": "edaf66a44bda2a32ed8421e20d56b1107239268465ed3fa3c2de771164778a5a",
    "src/network.mjs": "ec3d42ade379e7eca3289ce7d891de61e3f30878c60fb673f253dc40112bfafd",
    "src/project.mjs": "1304c26eeca843f44bb9da5b09d1b059ba798251dbc919f01f9891e102e24407",
-   "cli.mjs": "e43ea00c33d3316f781ff75d3f771dba829ba4a39351f6c854158fb5393e7b0c"
+   "cli.mjs": "47429d4e998550ac6ae058b373eb958ef06eb6f20051c3548256dc4b1833f2e3"
   },
-  "seconds": 10.412601700008963,
-  "utc": "2026-12-28T22:43:58.353+00:00",
+  "seconds": 9.020942400005879,
+  "utc": "2026-12-29T12:22:18.294+00:00",
   "rows": [
    {
     "seed": 17049347,
@@ -13799,7 +13929,7 @@ const { L, F, N, E, percent, rail, port, button, go, note, badge, decision, card
 const { line }=module3
 const { evidence }=module23
 const { writeProject }=module12
-const { summary }=module16
+const { summary }=module17
 const { studies }=module24
 
 function study() {
@@ -13889,7 +14019,7 @@ return {evidencePage,projectEditor,reportPage}
 
 const module26=(()=>{
 const { packGuardVector, packGuardOutput }=module8
-const { encodeRows }=module19
+const { encodeRows }=module20
 
 function memoryWords(history) {
   return history.map(t=>{
@@ -14255,7 +14385,7 @@ const { L, F, N, button, card, controls, table, badge, note, caption, grid, metr
 const { line }=module3
 const { vector }=module2
 const { sensorReplay }=module30
-const { encodeRows }=module19
+const { encodeRows }=module20
 
 function options(ctx) {
   const {ui,p}=ctx
@@ -14311,19 +14441,19 @@ const module32=(()=>{
 const { bindFinder, findButton, labEnglish, rememberLanguage }=module0
 const { L, language, F, E, icon, rail, button, controls, select, radio, caption, badge }=module1
 const { clearPlots, bindPlots }=module3
-const { railView }=module20
-const { assemblyView }=module22
+const { railView }=module21
+const { assemblyView, padReport }=module22
 const { projectEditor, reportPage, evidencePage }=module25
 const { cases, preset, switches, readProject, writeProject, validateProject }=module12
 const { pulseDesign, pulseNetwork, pulseRun, strategies }=module5
 const { impedance, spectrum }=module14
-const { summary, meshFor }=module16
+const { summary, meshFor }=module17
 const { catalog, install, variant, vary }=module11
 const { solveMesh }=module6
 const { feedback, plantOptions }=module10
 const { ev6 }=module9
-const { parseMeasurements, parseCurrents, replayCurrents, waveformCsv, currentCsv, measurementCsv, encodeRows }=module19
-const { identify, measurementDemo }=module18
+const { parseMeasurements, parseCurrents, replayCurrents, waveformCsv, currentCsv, measurementCsv, encodeRows }=module20
+const { identify, measurementDemo }=module19
 const { searchSchedule, maxGap, replaySchedule }=module15
 const { memoryWords, outputWords, frameCsv }=module26
 const { evidence }=module23
@@ -14351,7 +14481,8 @@ const pages=groups.flatMap((g,j)=>g[3].map(([id,zh,en])=>({id,zh,en,group:j})))
 const seeds=cases.map(q=>q.id)
 const $=q=>document.querySelector(q)
 const side=$('#side'),view=$('#view'),modal=$('#modal'),file=$('#file')
-const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0})
+const initial=()=>({terms:128,rank:0,zoom:0,branch:0,noise:.008,layer:0,frame:50,duration:4,layout:0,sigma:.04,lambda:.0005,failed:0,
+  intactLimit:40,singleLimit:50,doubleLimit:61})
 let en=labEnglish(),id='reversal',page='overview',p=preset(),ui=initial(),dirty=false
 let currentText='',impedanceCsv='',spiceRows=null,fileMode='',toastId,epoch=0
 const cache=new Map()
@@ -14535,6 +14666,7 @@ function save(key) {
     case 'spice':return download('ngspice.cir',spiceDeck(p))
     case 'sensors':return download('sensors.csv',sensorCsv(context()))
     case 'report':return download('report.json',JSON.stringify(summary(p),null,2)+'\n')
+    case 'placement':return download('placement.json',JSON.stringify(padReport(context()),null,2)+'\n')
     case 'evidence':return download('evidence.json',JSON.stringify(evidence,null,2)+'\n')
     case 'trace':return download('midpoint.csv',waveformCsv(samples()))
     case 'input':return download('current.csv',currentText||currentCsv(samples()))

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <meta name="description" content="上海交通大学电子科学与技术学生 7w0nder5 的工程项目。PAM4 均衡器、供电保护与 SAR ADC 数字校正器的 FPGA 实现和公开测量对照。">
+  <meta name="description" content="上海交通大学电子科学与技术学生 7w0nder5 的工程项目。PAM4 均衡、供电布局、SAR ADC、超声成像和 MEMS 读出。">
   <title>7w0nder5 · 电子工程项目选集</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23081b27'/%3E%3Cpath d='M5 9H25L13 26M6 19H25' fill='none' stroke='%2366ebcd' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="projects.css">
@@ -16,17 +16,18 @@
   <nav>
     <a id="back" href="index.html">← 全部项目</a>
     <a id="switch" href="?lang=en">EN</a>
+    <a id="pdf" download href="assets/7w0nder5-projects.pdf">PDF ↓</a>
     <button id="print" type="button">打印 / 保存 PDF</button>
   </nav>
   <main>
     <header>
       <div class="kicker"><a href="https://github.com/7w0nder5">7w0nder5</a><span id="school">上海交通大学 · 电子科学与技术</span></div>
       <h1 id="title">电子工程项目选集</h1>
-      <p id="subtitle">三项 iCE40UP5K 设计均满足 12 MHz 时序目标并生成位流，RTL 和网表仿真输出均与软件一致。</p>
+      <p id="subtitle">数字设计、芯片供电与传感测量。每项均附实验入口、原始代码和可复核的对照结果。</p>
     </header>
     <div id="studies"></div>
     <footer>
-      <span id="limit">表格含公开数据分析及仿真结果。频率为布线估计，未上板。</span>
+      <span id="limit">结果来自仿真与公开数据复核。FPGA 尚未上板。</span>
       <a id="home" href="https://7w0nder5.github.io/7w0nder5/">7w0nder5.github.io/7w0nder5/</a>
     </footer>
     <noscript>请启用 JavaScript 读取实验数据。 Enable JavaScript to load the experiments.</noscript>

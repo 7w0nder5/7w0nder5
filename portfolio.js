@@ -6,12 +6,13 @@ const copy = {
   school: ['上海交通大学 · 电子科学与技术', 'Shanghai Jiao Tong University · Electronic Science and Technology'],
   heading: ['电子仿真与工程验证', 'Electronics simulation and validation'],
   summary: ['从高速互连、供电网络到 ADC 校准，用公开测量数据检验模型，用 FPGA 网表仿真核对数字逻辑。', 'I test link, power and ADC models against public measurements and check digital logic in FPGA netlist simulations.'],
+  resume: ['下载 PDF ↓','Download PDF ↓'],
   sheet: ['一页项目选集 →', 'One-page overview →'],
   share: ['复制项目链接', 'Copy project link'],
   proof: ['复算脚本 ↗', 'Reproduce this result ↗'],
   compare: ['设计取舍', 'Design trade-offs'],
   labs: ['精选实验', 'Featured labs'],
-  offline: ['六个实验台均可离线运行', 'All six labs run offline'],
+  offline: ['七个实验台均可离线运行', 'All seven labs run offline'],
   directory: ['项目目录', 'Project index'],
   query: ['按名称、技术或编号搜索', 'Find a name, topic or number'],
   clear: ['清空搜索条件', 'Clear filters'],
@@ -53,7 +54,7 @@ const group = p => p.experiments ? 1 : p.id >= 10 ? 2 : 3
 const repository = p => 'https://github.com/7w0nder5/' + p.repo
 const preview = p => 'assets/' + p.repo + '.png'
 const route = (p, online, experiment = p.experiments[0]) => {
-  const path = online ? 'https://7w0nder5.github.io/' + p.repo + '/' : 'labs/' + p.repo + '.html'
+  const path = online ? (p.site || 'https://7w0nder5.github.io/' + p.repo + '/') : 'labs/' + p.repo + '.html'
   return path + (language ? '?lang=en' : '') + '#' + experiment[0]
 }
 
@@ -85,7 +86,11 @@ function actionsFor(p, compact = false) {
   const row = node('div','actions')
   if (p.experiments) {
     row.append(link(t('run')+' →',route(p,false),'cta'))
-    if (!compact || location.protocol === 'file:') row.append(link(t('online'),route(p,true)))
+    if (compact && p.probe) {
+      const probe = p.experiments.find(item => item[0] === p.probe)
+      row.append(link(probe[language+1] + ' →',route(p,false,probe)))
+    }
+    if ((!compact && !p.site) || (location.protocol === 'file:' && !compact)) row.append(link(t('online'),route(p,true)))
     if (!compact) row.append(link(t('evidence'),repository(p)+'/blob/main/'+p.evidence))
   } else if (p.local) {
     const local = link(localize(p.action),p.local,'cta')
@@ -234,7 +239,7 @@ function comparisonCard(p) {
   c.values.forEach(([label],i)=>options.append(button(localize(label),'',()=>select(i))))
   select(selections.get(p.id) ?? (p.id === 16 ? 1 : 0))
   card.append(options,node('p','metric',localize(c.unit)),stats,node('p','explain',localize(c.note)),
-    link(localize(['核对数据 ↗','Check data ↗']),repository(p)+'/blob/main/'+p.measurement))
+    link(localize(['核对数据 ↗','Check data ↗']),repository(p)+'/blob/main/'+(c.source || p.measurement)))
   return card
 }
 function paint() {
@@ -242,6 +247,7 @@ function paint() {
   document.documentElement.lang = language ? 'en' : 'zh-CN'
   document.title = '7w0nder5 · '+t('heading')
   document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t(el.dataset.copy) })
+  byId('resume').href = 'assets/7w0nder5-projects' + (language ? '-en' : '') + '.pdf'
   byId('sheet').href = 'projects.html' + languageQuery()
   byId('language').textContent = language ? '中文' : 'EN'
   byId('language').setAttribute('aria-label',t('switch'))

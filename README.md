@@ -1,30 +1,33 @@
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我用浏览器里的仿真实验研究高速互连、芯片供电和测量误差。
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把接收机、芯片供电和传感读出里的设计问题做成可以改参数、看波形、复算结果的实验。
 
-**[在线作品集 · 19 个项目](https://7w0nder5.github.io/7w0nder5/)**　**[一页项目选集](https://7w0nder5.github.io/7w0nder5/projects.html)**　[离线 ZIP](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)　[English](README.en.md)
+**[20 个项目](https://7w0nder5.github.io/7w0nder5/)**　[一页项目选集](https://7w0nder5.github.io/7w0nder5/projects.html)　[下载 PDF](https://7w0nder5.github.io/7w0nder5/assets/7w0nder5-projects.pdf)　[离线 ZIP](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)　[离线说明](OFFLINE.md)　[English](README.en.md)
 
-从 [PAM4 均衡](https://7w0nder5.github.io/7w0nder5/#project-019)、[芯片供电](https://7w0nder5.github.io/7w0nder5/#project-017)、[ADC 校准](https://7w0nder5.github.io/7w0nder5/#project-016) 或 [超声成像](https://7w0nder5.github.io/7w0nder5/#project-018) 进入实验。每项都附仿真条件和复算脚本。[离线使用说明](OFFLINE.md)
-
-| 设计问题 | 打开实验后看什么 |
+| 进入实验 | 先看这组对照 |
 | --- | --- |
-| [019 · 校准能改善下一段数据吗](https://7w0nder5.github.io/019-lanescope/#calibration) | 前段选出的 1.414 倍让后段 GMI 从 1.99076 降到 1.99046 bit/UI。试试更换种子。 |
-| [017 · 如果两个供电焊点同时开路](https://7w0nder5.github.io/017-diegrid/#pads) | 对照 12,870 个八焊点布局。双开路最坏压降减少 1.583 mV，完好压降却增加 3.726 mV。 |
-| [016 · 有空码就能判缺码吗](https://7w0nder5.github.io/016-bitforge/#sparse) | 改变独立采样数，对照空码总数和全码筛查后需要复查的数量。 |
+| [019 · 接收机校准能沿用到下一帧吗？](https://7w0nder5.github.io/019-lanescope/#transfer?channel=705) | 各用已知首帧载荷校准 512 条留出仿真通道。次帧相对不缩放，平均 GMI 提升 0.004847 bit/UI，仍有 111 条变差。通道 705 上，5 个误判比特就足以抵消其余位的收益。[统计方法](https://github.com/7w0nder5/019-lanescope/blob/main/docs/transfer.md) |
+| [017 · 两个供电焊点开路后，布局还能用吗？](https://7w0nder5.github.io/017-diegrid/#pads) | 在 68 A、35 °C 均温直流模型中，12,870 种布局仅一种同时满足完好、单开路、双开路的 40、50、61 mV 预算。升到 37 °C 后无解。[复算温度边界](https://github.com/7w0nder5/017-diegrid/blob/main/tests/placement.test.mjs) |
+| [016 · 直方图里没出现的码都缺失了吗？](https://7w0nder5.github.io/016-bitforge/#ideal/phases) | 同样采 32,768 点，正弦从 1,376 改为 1,377 个周期，理想 ADC 的 593 个空码全部消失。[失配阵列](https://7w0nder5.github.io/016-bitforge/#gradient/phases)还剩 6 个，与静态零宽码一致。 |
+| [018 · 用外侧阵元标定，内侧会更准吗？](https://7w0nder5.github.io/018-echoloom/#steel) | 在同一帧公开钢件回波上，外侧拟合后误差下降，内侧 100 对收发路径的到时 RMS 误差却从 57.23 增至 207.71 ns。[取峰与划分方法](https://github.com/7w0nder5/018-echoloom/blob/main/docs/formats.md) |
+| [020 · 采样点之间的偏差怎么计？](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html#experiment) | 载入 MEMS 合成波形，逐点 RMSE 为 5.00 nm。分段线性插值后，对有数据覆盖的 8.125 µs 积分得到 7.53 nm。缩小允许间隔，观察覆盖时间。[积分方法](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/measurement.md) |
 
 ### FPGA · iCEBreaker / iCE40UP5K
 
-[切换三组设计对照](https://7w0nder5.github.io/7w0nder5/#comparisons)，试着改随机种子、留出整段高频，或减少定点权重的小数位。
+[切换五组设计对照](https://7w0nder5.github.io/7w0nder5/#comparisons)，试着改随机种子、留出整段高频、减少小数位、切换取峰窗或收紧采样间隔上限。
 
 - **LaneScope** · [重叠两个符号的运算](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/folded_equalizer.sv)，每 6 拍启动一次。换路径后重训，60 帧中有 24 帧反而多错。
 - **DieGrid** · [复现限流值回绕](https://github.com/7w0nder5/017-diegrid/blob/main/rtl/counter_tb.sv)，用 254 组计数参数验证修复。
 - **BitForge** · [比较不同查找表](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md)。在这组 RP2040 数据上，多存几个进位组比增加小数位更有效。
 
-三项设计均已生成位流，满足 12 MHz 时序目标。RTL 和综合后网表的串口仿真均与软件参考一致。频率为布线后估计，尚未上板。
+四项设计均已生成位流，满足 12 MHz 时序目标。RTL 和综合后网表的串口仿真均与软件参考一致。频率为布线后估计，尚未上板。
 
 | 数字设计 | 估计频率 | 仿真核对范围 | 公开测量对照 |
 | --- | ---: | --- | --- |
 | [019 · 单乘法器均衡器](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/README.md) | 19.98 MHz | 1,024 个载荷符号 | [插损外推](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
 | [017 · 四路限流保护](https://github.com/7w0nder5/017-diegrid/blob/main/fpga/README.md) | 35.58 MHz | 128 拍 × 4 路 | [电容阻抗](https://github.com/7w0nder5/017-diegrid/blob/main/validation/public-capacitor.json) |
 | [016 · 10 位数字校正器](https://github.com/7w0nder5/016-bitforge/blob/main/fpga/README.md) | 17.99 MHz | 1,024 个输入码 | [进位误差](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) |
+| [020 · 截止逻辑回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/README.md) | 44.31–45.79 MHz | 5,120 条记录 | [梁的静态吸合](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/beam.md) |
+
+020 的 12 MHz 只用于离线回放。三次布线的估计频率均低于物理模型按原速逐格运行所需的 51.2 MHz。
 
 [![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
