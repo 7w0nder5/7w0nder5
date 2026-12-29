@@ -44,6 +44,15 @@ test('every catalog entry refers to one archived revision and its own bundled fi
   }
 })
 
+test('the three static entry points match the local experiments', () => {
+  const demos = [...read('index.html').matchAll(/data-demo="([0-9]+)" href="([^"]+)"/g)]
+  assert.equal(demos.length,3)
+  for (const [,id,url] of demos) {
+    const project = projects.find(p => p.id === Number(id))
+    assert.equal(url, experimentUrl(project,project.probe,'',false))
+  }
+})
+
 test('all comparison choices carry a value for every displayed row', () => {
   const cards = projects.filter(p => p.comparison)
   assert.equal(cards.length, 5)
@@ -83,7 +92,7 @@ for (const query of ['', '?lang=en']) {
       assert.ok(p.experiments.some(([slug]) => slug === study.lab))
       assert.ok(urls.includes(experimentUrl(p, study.lab, query, true)))
     }
-    assert.ok(urls.includes(site + 'labs/020-rate.html' + query))
-    assert.ok(urls.includes(site + query + '#comparison-019'))
+    assert.ok(urls.includes(site + 'labs/020-uniform.html' + query))
+    assert.ok(urls.includes(site + 'labs/019-telemetry.html' + query))
   })
 }

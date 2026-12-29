@@ -25,6 +25,16 @@ h2{font-size:22px;letter-spacing:-.5px;line-height:1.35}
 .summary{color:var(--muted);font-size:15px;max-width:48em}
 .resume-links{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;flex-shrink:0;white-space:nowrap}
 .intro .cta{white-space:nowrap;font-size:15px;font-weight:650}
+.quick{padding:18px 0 22px;border-bottom:1px solid var(--line)}
+.quick>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.quick a{display:flex;flex-direction:column;padding:14px 18px 16px;gap:4px;border-radius:9px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--teal)}
+.quick a:nth-child(2){border-left-color:#1f6289}
+.quick a:nth-child(3){border-left-color:#a8521c}
+.quick a:hover{background:#eef6f3;text-decoration:none}
+.quick small{font:12px/1.6 var(--mono);color:var(--muted)}
+.quick strong{font-size:17px;line-height:1.45}
+.quick span{margin-top:auto;padding-top:4px;font-size:14px;color:var(--teal)}
+@media(max-width:790px){.quick>div{grid-template-columns:1fr;gap:9px}.quick a{padding:10px 13px;gap:2px}.quick span{padding:0}.quick strong{font-size:16px}}
 .deck-top{justify-content:space-between;margin:22px 0 15px}
 #detail .proof{display:block;background:#edf6f3;padding:13px 16px;border-radius:9px;font-size:14px}
 .proof a,.share{color:var(--teal);font-weight:650}

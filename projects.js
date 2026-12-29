@@ -24,48 +24,48 @@ el('print').onclick = () => window.print()
 
 const studies = [
   {
-    id: 20, lab: 'rate', title: pick('MEMS 截止逻辑与时序验证','MEMS cutoff timing'),
-    body: pick('将读码、选路与比较拆成流水级。iCE40 三次布线均满足 54 MHz 约束。每 135 拍推进 128 步，窗口内平均 51.2 M 步/s，步距不均匀。','Pipelined ROM reads, selection and comparison. Three iCE40 routes met 54 MHz. Advancing 128 steps per 135 clocks averages 51.2 M steps/s within a window, with uneven spacing.'),
-    comparison: pick('用 5,120 帧核对切断逻辑。工况 23248 的第 779 步落在第 822 拍，若再加 3 ns 延迟，指令就会晚到。','Checked 5,120 frames. Step 779 lands on clock 822 in case 23248. Adding 3 ns makes the command late.'),
-    label: pick('指令提前量 · ns','Command lead · ns'),
-    rows: [pick(['理想','调度后','再加 3 ns'],['Ideal','Clocked','+3 ns']),['10.053','2.675','−0.325']],
-    note: pick('相对仿真中未切断的触限时刻','Relative to the simulated uncut stop'),
-    evidence: 'fpga/rate/results.json'
+    id: 20, lab: 'uniform', title: pick('等间隔采样与串口传输','Continuous capture and UART'),
+    body: pick('用外部 51.2 MHz 同步时钟逐拍接收 13 位码，每 512 点上报首个报警。iCE40 两套顶层共六次布线均满足内部时序约束。','Designed a 13-bit input for an external 51.2 MHz clock. Reported the first alarm per 512 samples. All six iCE40 routes met internal timing.'),
+    comparison: pick('固定回放每窗发送 4 字节。按实验顺序还原 5,120 帧，RTL 与功能网表各核对 81,928 字节，全程无溢出。','In a separate fixed sweep, sent four bytes per window. Reconstructed all 81,928 reference bytes across 5,120 frames in RTL and netlist tests with no overruns.'),
+    label: pick('回放最短窗口 · 372 拍','Shortest sweep window · clocks'),
+    rows: [pick(['传输','准备与就绪','余量'],['Wire','Setup','Spare']),['342','26','4']],
+    note: pick('6 Mbaud · 仅发送事件','6 Mbaud · events only'),
+    evidence: 'fpga/uniform/results.json'
   },
   {
-    id: 18, lab: 'steel', title: pick('超声阵列跨工件标定','Ultrasonic array calibration'),
-    body: pick('在两件公开水浸试样上固定水速和取峰方法，用目标件 64 个偶数阵元自收回波重估探头有效高度和倾角。','Kept water speed and peak picking fixed across two public immersion scans. Fitted probe height and tilt on 64 even-element pulse echoes per target.'),
-    comparison: pick('用奇数阵元的 2,080 对通道检验前壁到时。A 到 B 只平移时间基准仍有 437.01 ns 误差，重估倾角后降至 19.86 ns。','Tested 2,080 odd-element pairs. On B, adjusting only the offset left 437.01 ns RMS error. Refitting tilt as well cut it to 19.86 ns.'),
-    label: pick('前壁到时 RMS 误差 · ns','Front-wall RMS error · ns'),
-    rows: [pick(['方向','沿用','重估'],['Transfer','Frozen','Refit']),['A → B','843.34','19.86'],['B → A','843.05','57.34']],
-    note: pick('每件一帧 · 128 阵元','One frame per specimen · 128 elements'),
-    evidence: 'docs/immersion.md'
+    id: 18, lab: 'steel', title: pick('超声阵列内部缺陷定位','Ultrasonic defect localization'),
+    body: pick('用折射全聚焦法重建公开铝件与钢焊件回波。铝件孔、槽峰位距名义中心 0.50、1.77 mm。焊件按名义深度单独评分。','Reconstructed public immersion scans with refracted total focusing. Hole and notch peaks in aluminium lay 0.50 and 1.77 mm from nominal centers. Scored weld depths separately.'),
+    comparison: pick('焊件 B 的三截面共四处名义深度。放宽门限找回 30 mm 弱峰，额外峰从 5 个增到 15 个。','Across three sections of weld B, lowering the threshold recovered the 30 mm peak. Extra peaks rose from five to fifteen.'),
+    label: pick('焊件 B · 深度容差 ±2 mm','Weld B · ±2 mm depth tolerance'),
+    rows: [pick(['门限','匹配','额外峰'],['Gate','Matches','Extra']),['−12 dB','3 / 4','5'],['−18 dB','4 / 4','15']],
+    note: pick('仅比较峰深与名义深度','Peak versus nominal depth only'),
+    evidence: 'docs/interior.md'
   },
   {
-    id: 19, lab: 'comparison', title: pick('PAM4 均衡器与串口自检','PAM4 equalizer and self-test'),
-    body: pick('复用一个乘法器实现六抽头均衡，每 6 拍接收一个符号。利用下一帧训练时间发送 CRC、错误计数和首个异常记录。','Shared a multiplier across six taps. Accepted a symbol every six clocks. Sent a CRC, counts and the first fault during training of the next frame.'),
-    comparison: pick('固定输入下，诊断模式节省 8 个 RAM 块，多用 190 个逻辑单元。排查单个符号时仍可切回完整回放。','The diagnostic design saves eight RAM blocks for 190 extra logic cells. The full trace remains available for debugging individual decisions.'),
-    label: pick('串口帧间隔 · 12 MHz','TX period · 12 MHz'),
-    rows: [pick(['模式','字节','ms'],['Mode','Bytes','ms']),[pick('逐码','Trace'),'4,104','42.2352'],[pick('诊断','Summary'),'24','1.0244']],
-    note: pick('TX 仿真 · 1 Mbaud','TX simulation · 1 Mbaud'),
-    evidence: 'fpga/summary.json'
+    id: 19, lab: 'telemetry', title: pick('PAM4 均衡与串口错帧恢复','PAM4 packet recovery'),
+    body: pick('将序号与 CRC-16 纳入 24 字节诊断包，保持 12,293 拍的串口帧间隔。用 17 条实测路径的 S 参数仿真 32 组接收流。','Added sequencing and CRC-16 to a 24-byte diagnostic packet without changing the 12,293-clock frame period. Simulated 32 streams using 17 measured paths.'),
+    comparison: pick('复现插入一字节仍通过校验的错包。联合检查符号计数与 Q8 判决后，211,712 次注错中均找回下一完整包，无错包被接收。','Found an insertion that passed CRC. Checking counts and Q8 decisions rejected all altered packets and recovered the next intact packet in 211,712 trials.'),
+    label: pick('插入 E5 · 首次异常','Insert E5 · first fault'),
+    rows: [pick(['数据','Q8','判决'],['Data','Q8','Gray']),[pick('原包','Original'),'−499','01'],[pick('错包','Edited'),'−6658','01']],
+    note: pick('低于 −512 应判为 00','Below −512 requires 00'),
+    evidence: 'fpga/transport.json'
   },
   {
     id: 17, lab: 'pads', title: pick('芯片供电与容错布局','Power grid fault tolerance'),
-    body: pick('按导通焊点与负载缓存节点解。枚举 12,870 种布局及双开路以内故障，两个负载共 952,380 个工况只需求解 64,636 次。','Cached nodal solves by active contacts and load. Tested 12,870 layouts with up to two opens, reducing 952,380 cases to 64,636 solves.'),
-    comparison: pick('保持总电流 68 A，向另一计算区转移 2 A 后无共同布局。原布局在两个焊点开路时最多允许转移约 0.329 A。','At 68 A, shifting 2 A to another compute region left no common layout. Under a double outage the original layout tolerates just 0.329 A of shift.'),
-    label: pick('共同达标布局数','Feasible layouts'),
-    rows: [pick(['去向','调整后','共同'],['Shift to','New','Both']),[pick('计算区','Compute'),'5','0'],['I/O','5','1']],
-    note: pick('35 °C 直流 · 40 / 50 / 61 mV','35 °C DC · 40 / 50 / 61 mV'),
+    body: pick('在 68 A 均温直流模型中检查完好、单开路与双开路压降，按任意区域间可转移电流的最坏值选取焊点。','Screened layouts for intact, single and double outages in a 68 A DC grid. Ranked them by the worst redistribution limit across all regions.'),
+    comparison: pick('将 P9 换为 P13，可转移量提升 17.2%。限制条件由完好时的节点 240 变为 P1、P4 同时开路时的节点 0。','Replacing P9 with P13 raised the limit by 17.2%. The bottleneck moved from node 240 with all pads intact to node 0 when P1 and P4 opened.'),
+    label: pick('全方向转移量 · 35 °C','Redistribution limit · 35 °C'),
+    rows: [pick(['保留 P9','改用 P13'],['Keep P9','Use P13']),['0.290223 A','0.340091 A']],
+    note: pick('压降预算 40 / 50 / 62 mV','Budgets of 40 / 50 / 62 mV'),
     evidence: 'docs/manual.md'
   },
   {
-    id: 16, lab: 'ideal/phases', title: pick('10 位 SAR ADC 与采样诊断','10-bit SAR ADC sampling'),
-    body: pick('固定正弦频率和 131,072 点预算，设计四次等间隔触发。每次起相递增 0.087890625°，理想 ADC 的 593 个空码全部消失。','At fixed frequency and 131,072 samples, spaced four starts by 0.087890625°. All 593 empty bins filled on the ideal ADC.'),
-    comparison: pick('失配阵列改用五次触发，仅剩 6 个静态零宽度码。用按时间顺序模拟的 924,057 次转换独立核对覆盖算法。','With mismatch, five starts left six zero-width codes empty. Cross-checked the coverage algorithm against 924,057 time-ordered conversions.'),
-    label: pick('理想 ADC · 平均空码数','Ideal ADC · mean empty bins'),
-    rows: [pick(['同一起相','随机','等间隔'],['Repeated','Random','Spaced']),['373.479','41.135','0']],
-    note: pick('按均匀起相分布计算','Uniform starting phase'),
+    id: 16, lab: 'ideal/phases', title: pick('10 位 SAR ADC 采样诊断','10-bit SAR ADC sampling'),
+    body: pick('推导频偏抵消触发步长的条件。四条连续记录在 ±0.2 ppm 两端都覆盖全部理想码，区间内部却漏掉 122 个码。','Derived where frequency drift cancels the trigger step. Four consecutive records covered every ideal code at both endpoints but missed 122 codes inside the range.'),
+    comparison: pick('逐条恢复相位基准。频偏绝对值 ≤0.2 ppm、起相误差 ≤0.1 ns 时，模型内四条记录可覆盖全部 1,024 码。','Restoring the phase reference per record guarantees all 1,024 ideal codes in the model within 0.2 ppm and 0.1 ns trigger error.'),
+    label: pick('连续采集 · 漏采码数','Continuous · missed codes'),
+    rows: [pick(['频偏 ppm','漏码'],['Offset, ppm','Missed']),['±0.2','0'],['≈ −0.177428','122']],
+    note: pick('0° 起相 · 无附加触发误差','0° start · no added trigger error'),
     evidence: 'docs/density.md'
   }
 ]

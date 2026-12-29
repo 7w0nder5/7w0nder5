@@ -149,12 +149,12 @@
     }
   },
   "016-bitforge": {
-    "commit": "2a03ad36ee009b9ba5d58465e3e85b8ba8a7e0ce",
+    "commit": "b4d03bcfbd94f4a4809ca64bf4972a3b9766c5df",
     "files": {
       "labs/016-bitforge.html": {
         "source": "docs/index.html",
-        "sha256": "a115fb50f6cdce1994955f5f1a8d4b3d392105842878b4aa19429bec12835ef9",
-        "bytes": 265616
+        "sha256": "5336da487c376327190aa9d165c65ae836cb4b30ee8d1782fb8b28d0003ad2f2",
+        "bytes": 272196
       },
       "assets/016-bitforge.png": {
         "source": "docs/array.png",
@@ -164,12 +164,12 @@
     }
   },
   "017-diegrid": {
-    "commit": "5acd87625bee7a68e0fda6f4040eb0c99f6dd6ac",
+    "commit": "39f02dc0122434a60ee8e356a852a5b370fe1c92",
     "files": {
       "labs/017-diegrid.html": {
         "source": "docs/index.html",
-        "sha256": "5d880054cd36818fdaa992902fea0c049b0512fd2e57f05024efffc6e8858573",
-        "bytes": 417044
+        "sha256": "05e32f8d6ecf6bb3e5318a146075072b8217c8f860d89ec6413c16278f378630",
+        "bytes": 423562
       },
       "assets/017-diegrid.png": {
         "source": "docs/overview.png",
@@ -184,12 +184,12 @@
     }
   },
   "018-echoloom": {
-    "commit": "d1952dcd6b5e09125cc2f69bb6ccd2d4cac7f63b",
+    "commit": "6347392393f1756a2f5a78037df302515f940704",
     "files": {
       "labs/018-echoloom.html": {
         "source": "docs/index.html",
-        "sha256": "568665b0672592e9e12285772084efe90a841c423d17fc466dd3fbb396d7a5a8",
-        "bytes": 481785
+        "sha256": "17b27f0a2efc72287aec59d352ac72311a7edf0d4f13f599abd04b0a07288327",
+        "bytes": 578088
       },
       "assets/018-echoloom.png": {
         "source": "docs/overview.png",
@@ -199,7 +199,7 @@
     }
   },
   "019-lanescope": {
-    "commit": "e1e556d7c2af75071004088a12e34dd493d2e603",
+    "commit": "de3b737cbab9fd1283cf633eb419ffeab3578342",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",
@@ -210,11 +210,16 @@
         "source": "docs/overview.png",
         "sha256": "238dbc088d47020b808153fc2d9b120db8056e26758397744f9cfbc40ae697d2",
         "bytes": 606235
+      },
+      "labs/019-telemetry.html": {
+        "source": "docs/telemetry.html",
+        "sha256": "cb037270ecd088e6f3a76bc785645d83625e1bbde78635f28c492861fd63f6b9",
+        "bytes": 10222
       }
     }
   },
   "020-pullinlab": {
-    "commit": "31f6686eb147ce54a060a030ba2fa265ccddd4ae",
+    "commit": "04ab6a15587efe51fc48d5b707ae04286aa8f136",
     "files": {
       "labs/020-pullinlab.html": {
         "source": "docs/index.html",
@@ -230,6 +235,11 @@
         "source": "docs/rate.html",
         "sha256": "ef966ce73f1d93fb342f2631532a6307ba2c5a74b3e7e7a10b10ae92778dc88d",
         "bytes": 66588
+      },
+      "labs/020-uniform.html": {
+        "source": "docs/uniform.html",
+        "sha256": "8d76b6afc7303e8c6870dc660161501185f934d19dfb028bc635babee36734e4",
+        "bytes": 7568
       }
     }
   }

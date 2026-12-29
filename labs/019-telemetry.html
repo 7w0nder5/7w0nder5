@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>LaneScope · UART 诊断帧</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#102a3e;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 20px}a{color:#00695b;text-underline-offset:4px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700}
+h1{font-size:clamp(26px,4vw,40px);margin:14px 0 6px;line-height:1.2}h2{font-size:18px;margin:0 0 10px}
+p{margin:6px 0 14px}small,footer{font-size:14px}section{background:white;padding:22px;margin:14px 0;border:1px solid #d3dde4;border-radius:12px}
+.options{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;color:inherit;background:white;border:1px solid #adbcc6;border-radius:5px;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{background:#134058;border-color:#134058;color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #db711e;outline-offset:3px}
+label{display:inline-flex;align-items:center;gap:6px;margin-top:14px;cursor:pointer}input{accent-color:#00695b;min-width:18px;height:18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.packet{min-width:0;font-size:14px}.bytes{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:6px 0}
+code{font:600 15px/2.15 Consolas,monospace;text-align:center;background:#e3eef4;color:#173d54;border-radius:3px}code.changed{background:#fbe4cf;color:#81330d}code.check{box-shadow:inset 0 -3px #147769}
+#reason{display:block;background:#e4f3ee;padding:12px;border-left:4px solid #087862}
+#reason.alert{color:#692800;background:#fff0df;border-color:#bd5303}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:8px;border-bottom:1px solid #d3dde4}th:first-child,td:first-child{text-align:left}th{background:#f0f4f6;font-size:14px}
+#outcome{font-size:18px;font-weight:650}footer{padding:10px 3px}#source{overflow-wrap:anywhere}
+@media(max-width:660px){main{padding:18px 11px}.grid{grid-template-columns:1fr;gap:6px}section{padding:14px}th,td{padding:5px 3px;font-size:13px}button{padding:6px 10px}header{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>019　/　LaneScope　·　UART</span><a href="?lang=en" id="language">EN</a></header>
+<h1 id="title"></h1>
+<p id="intro"></p>
+<section>
+<h2 id="choose"></h2>
+<div class="options" id="actions"></div>
+<label><input type="checkbox" checked id="validate"><span id="guard"></span></label>
+<div class="grid">
+<div class="packet"><strong id="before"></strong><div class="bytes" id="original"></div></div>
+<div class="packet"><strong id="after"></strong><div class="bytes" id="received"></div></div>
+</div>
+<small id="legend"></small>
+<p id="outcome" aria-live="polite"></p>
+<output id="reason"></output>
+</section>
+<section>
+<h2 id="sweep"></h2>
+<table><thead id="columns"></thead><tbody id="census"></tbody></table>
+<p id="explain"></p><small id="source"></small>
+</section>
+<footer><a id="method" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md"></a>　·　<a id="python" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/transport.py"></a>　·　<a id="data" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/transport.json"></a></footer>
+<noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
+</main>
+<script id="codec">
+// The same 16-byte body is replayed four times with consecutive sequence numbers.
+// P2TX2_P1RX2.s4p, transferred coefficients. See fpga/transport.json.
+const body = '00060006000000290017fe0dad947da7'
+const marker = [76,83,50,33]
+function crc(bytes) {
+  let reg=65535
+  for(const b of bytes){
+    reg^=b<<8
+    for(let i=0;i<8;i++)reg=((reg<<1)^(reg&32768?0x1021:0))&65535
+  }
+  return reg
+}
+function packet(seq) {
+  const bytes=[...marker,seq>>8,seq&255,...body.match(/../g).map(x=>parseInt(x,16))]
+  const check=crc(bytes)
+  return [...bytes,check>>8,check&255]
+}
+function slicer(bytes) {
+  const q=((bytes[15]&1)<<16)+(bytes[16]<<8)+bytes[17]-((bytes[15]&2)<<16)
+  const gray=(bytes[15]>>2)&3
+  return {q,gray,expected:q< -512?0:q<0?1:q<512?3:2}
+}
+function replay(mode,verify) {
+  const original=packet(1)
+  const edited=original.slice()
+  if(mode==='insert')edited.splice(16,0,229)
+  if(mode==='flip')edited[16]^=1
+  if(mode==='delete')edited.splice(16,1)
+  if(mode==='lost')edited.length=0
+  const bytes=[...packet(0),...edited,...packet(2),...packet(3)]
+  const seq=[]
+  for(let i=0;i+24<=bytes.length;){
+    if(!marker.every((x,j)=>x===bytes[i+j])){i++;continue}
+    const rec=bytes.slice(i,i+24)
+    const check=slicer(rec)
+    if(crc(rec)!==0 || (verify && check.gray!==check.expected)){i++;continue}
+    seq.push(rec[4]*256+rec[5])
+    i+=24
+  }
+  return {original,edited,seq}
+}
+</script>
+<script>
+const en=new URLSearchParams(location.search).get('lang')==='en'
+const t=(zh,eng)=>en?eng:zh
+const el=id=>document.getElementById(id)
+const text=(id,value)=>el(id).textContent=value
+if(en){document.documentElement.lang='en';text('language','中文');el('language').href='?lang=zh'}
+text('title',t('校验通过，判决就一定正确吗？','Can a checked packet carry a wrong decision?'))
+document.title='LaneScope · '+el('title').textContent
+text('intro',t('重放四个 24 字节包，序号为 0、1、2、3。只改动序号 1。先取消判决检查，观察序号与校验，再打开检查。','Replay four 24-byte packets with sequence numbers 0 to 3. Edit only packet 1. Turn the decision check off, then on, and compare the accepted numbers.'))
+text('choose',t('给第二个包注入一次故障','Edit the second packet'))
+text('guard',t('核对首个异常的 Q8 输出与 Gray 判决','Check Q8 against the Gray decision at the first fault'))
+text('before',t('原始包','Original packet'))
+text('after',t('编辑后的字节','Edited bytes'))
+text('legend',t('橙色为与原位置不同的字节，底线标出解码器读取的校验位置 22、23。','Orange marks changed positions. Underlines mark bytes 22 and 23, where the decoder reads the checksum.'))
+function show(id,bytes,reference){
+  const cells=bytes.map((b,i)=>{
+    const span=document.createElement('code')
+    span.textContent=b.toString(16).padStart(2,'0').toUpperCase()
+    span.title=t('字节 ','Byte ')+i
+    if(b!==reference[i])span.classList.add('changed')
+    if(i===22||i===23)span.classList.add('check')
+    return span
+  })
+  el(id).replaceChildren(...cells)
+  if(!cells.length)text(id,t('整包丢失','Entire packet missing'))
+}
+let mode='insert'
+function update(){
+  const verify=el('validate').checked
+  const {original,edited,seq}=replay(mode,verify)
+  for(const b of el('actions').children)b.setAttribute('aria-pressed',String(b.value===mode))
+  show('original',original,original);show('received',edited,original)
+  text('outcome',t('接收的序号　','Accepted sequences　')+seq.join(' → '))
+  let reason
+  if(mode==='insert'){
+    const {q}=slicer(edited)
+    reason=t('在偏移 16 插入 E5 后，前 24 字节仍通过 CRC-16。Q8 从 −499 变成 '+q+'，判决却仍为 01。低于 −512 时应为 00。','Insert E5 at offset 16. The first 24 bytes still pass CRC-16. Q8 changes from −499 to '+q+' while Gray stays 01. Below −512 it should be 00. ')
+      +(verify?t('接收端丢弃这条记录，从序号 2 恢复。','The receiver rejects it and resumes at 2.'):t('错误记录被接收。','A changed record is accepted.'))
+  }else if(mode==='clean')reason=t('四个包的序号连续，首个异常都在载荷符号 41。','All four numbers are consecutive. The first fault is payload symbol 41.')
+  else if(mode==='lost')reason=t('没有残留字节。接收端只能凭序号 0 到 2 的跳变发现缺口。','No stray bytes remain. Only the jump from sequence 0 to 2 reveals the gap.')
+  else reason=t('传输校验拒收序号 1。逐字节重新查找包头，恢复了序号 2。','The transport check rejects packet 1. A bytewise scan recovers packet 2.')
+  text('reason',reason)
+  el('reason').classList.toggle('alert',mode==='insert'&&!verify)
+}
+for(const [value,label] of [['insert',t('插入 E5','Insert E5')],['flip',t('翻转一位','Flip a bit')],['delete',t('删除一字节','Drop a byte')],['lost',t('丢失整包','Drop packet')],['clean',t('无故障','Clean')]]){
+ const b=document.createElement('button')
+ b.value=value;b.textContent=label;b.onclick=()=>{mode=value;update()};el('actions').append(b)
+}
+el('validate').onchange=update
+update()
+text('sweep',t('32 组固定输入下的离线注错','Offline injection across 32 fixed streams'))
+for (const [i,values] of [t(['故障','次数','错收','下包恢复'],['Edit','Trials','Wrong','Next OK']),[t('翻转','Flip'),'6,144','0','6,144'],[t('删除','Delete'),'768','0','768'],[t('插入','Insert'),'204,800','0','204,800']].entries()){
+  const row=el(i?'census':'columns').insertRow()
+  for(const value of values){const c=document.createElement(i?'td':'th');c.textContent=value;row.append(c)}
+}
+text('explain',t('表中使用完整 Python 接收端。204,800 次插入中有 16,448 次仍保留了原包字节。其余情况都报告序号缺口。该样本没有覆盖多处同时损坏，校验存在碰撞。','The table uses the full Python receiver. In 16,448 insertion trials the original packet remained intact. All other insertions produced a sequence gap. Multiple simultaneous edits are outside this sweep. Checksums can collide.'))
+text('source',t('输入来自 17 条公开实测 S 参数路径的仿真接收流。示例使用 P2TX2_P1RX2.s4p 和迁移系数。未连接实体板卡。','Simulated receiver outputs use 17 measured S-parameter paths. The example uses P2TX2_P1RX2.s4p and transferred coefficients. No physical board was tested.'))
+text('method',t('实现与时序','Implementation'));text('python',t('离线解析器','Offline decoder'));text('data',t('原始统计','Counts'))
+</script></body></html>

@@ -6,7 +6,14 @@
   <meta name="color-scheme" content="light">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="description" content="上海交通大学电子科学与技术学生 7w0nder5 的工程项目。在线复算 PAM4 均衡、芯片供电、SAR ADC、超声成像、MEMS 读出、射频校准与薄膜光学实验。">
-  <title>7w0nder5 · 电子实验与工程项目</title>
+  <title>7w0nder5 · FPGA 时序、超声成像与 ADC 采样实验</title>
+  <link rel="canonical" href="https://7w0nder5.github.io/7w0nder5/">
+  <meta property="og:title" content="7w0nder5 · 电子科学与技术实验">
+  <meta property="og:description" content="降低串口速率、改变超声成像门限、插入一个字节。在线复现三种工程失效。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://7w0nder5.github.io/7w0nder5/">
+  <meta property="og:image" content="https://7w0nder5.github.io/7w0nder5/assets/019-lanescope.png">
+  <meta property="og:image:alt" content="LaneScope PAM4 仿真链路与眼图">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23081b27'/%3E%3Cpath d='M5 9H25L13 26M6 19H25' fill='none' stroke='%2366ebcd' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="portfolio.css">
   <script src="catalog.js" defer></script>
@@ -33,11 +40,19 @@
       <div>
         <p class="eyebrow" data-copy="school">上海交通大学 · 电子科学与技术</p>
         <h1 id="identity" data-copy="heading">电子仿真与工程验证</h1>
-        <p class="summary" data-copy="summary">从高速互连、供电网络到 ADC 校准，用公开测量数据检验模型，用 FPGA 网表仿真核对数字逻辑。</p>
+        <p class="summary" data-copy="summary">用公开回波、RTL 仿真与布线记录，检验信号链和数字电路。选一个实验，改一个参数，看看结果何时失效。</p>
       </div>
       <div class="resume-links">
         <a id="sheet" href="projects.html" class="cta" data-copy="sheet">一页项目选集 →</a>
         <a id="resume" download href="assets/7w0nder5-projects.pdf" data-copy="resume">下载 PDF ↓</a>
+      </div>
+    </section>
+    <section class="quick" aria-labelledby="quick-head">
+      <h2 id="quick-head" data-copy="quick">从一次失败开始</h2>
+      <div>
+        <a data-demo="20" href="labs/020-uniform.html"><small>020　/　FPGA · UART</small><strong data-copy="qClock">51.2 MHz 采样，串口来得及吗？</strong><span data-copy="qClockAction">把 6 Mbaud 降到 3 Mbaud →</span></a>
+        <a data-demo="18" href="labs/018-echoloom.html#steel"><small>018　/　FMC · TFM</small><strong data-copy="qEcho">焊缝里的第二个峰在哪里？</strong><span data-copy="qEchoAction">对照实测截面与名义深度 →</span></a>
+        <a data-demo="19" href="labs/019-telemetry.html"><small>019　/　PAM4 · CRC</small><strong data-copy="qLink">插错一个字节，CRC 仍通过？</strong><span data-copy="qLinkAction">检查判决与波形值是否相符 →</span></a>
       </div>
     </section>
     <div class="deck-top">

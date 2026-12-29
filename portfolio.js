@@ -5,7 +5,14 @@ const copy = {
   discipline: ['工程作品集', 'Engineering portfolio'],
   school: ['上海交通大学 · 电子科学与技术', 'Shanghai Jiao Tong University · Electronic Science and Technology'],
   heading: ['电子仿真与工程验证', 'Electronics simulation and validation'],
-  summary: ['从 MEMS 截止时序到超声阵列标定，用公开实测数据检验模型，用 RTL 和网表仿真核对数字逻辑。', 'I use public measurements, RTL and netlist simulation to test designs from MEMS cutoff logic to ultrasonic array calibration.'],
+  summary: ['用公开回波、RTL 仿真与布线记录，检验信号链和数字电路。选一个实验，改一个参数，看看结果何时失效。', 'Explore measured echoes, RTL simulations and routed FPGA designs. Change one input and find where the design fails.'],
+  quick: ['从一次失败开始','Try to break a design'],
+  qClock: ['51.2 MHz 采样，串口来得及吗？','Can UART keep up at 51.2 MHz?'],
+  qClockAction: ['把 6 Mbaud 降到 3 Mbaud →','Cut the baud rate in half →'],
+  qEcho: ['焊缝里的第二个峰在哪里？','Where is the second peak in the weld?'],
+  qEchoAction: ['对照实测截面与名义深度 →','Compare echoes to nominal depths →'],
+  qLink: ['插错一个字节，CRC 仍通过？','Can a stray byte pass a CRC check?'],
+  qLinkAction: ['检查判决与波形值是否相符 →','Check the decision against the sample →'],
   resume: ['下载 PDF ↓','Download PDF ↓'],
   sheet: ['一页项目选集 →', 'One-page overview →'],
   share: ['复制项目链接', 'Copy project link'],
@@ -236,7 +243,7 @@ function comparisonCard(p) {
     ]))
   }
   c.values.forEach(([label],i)=>options.append(button(localize(label),'',()=>select(i))))
-  select(selections.get(p.id) ?? (p.id === 16 ? 1 : 0))
+  select(selections.get(p.id) ?? 0)
   card.append(options,node('p','metric',localize(c.unit)),stats,node('p','explain',localize(c.note)),
     link(localize(['核对数据 ↗','Check data ↗']),repository(p)+'/blob/main/'+(c.source || p.measurement)))
   return card
@@ -246,6 +253,10 @@ function paint() {
   document.documentElement.lang = language ? 'en' : 'zh-CN'
   document.title = '7w0nder5 · '+t('heading')
   document.querySelectorAll('[data-copy]').forEach(el => { el.textContent = t(el.dataset.copy) })
+  document.querySelectorAll('[data-demo]').forEach(a => {
+    const p = projects.find(item => item.id === Number(a.dataset.demo))
+    a.href = experimentUrl(p, p.probe, languageQuery(), false)
+  })
   byId('resume').href = 'assets/7w0nder5-projects' + (language ? '-en' : '') + '.pdf'
   byId('sheet').href = 'projects.html' + languageQuery()
   byId('language').textContent = language ? '中文' : 'EN'

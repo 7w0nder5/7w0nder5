@@ -4,30 +4,30 @@
 
 | 进入实验 | 先看这组对照 |
 | --- | --- |
-| [020 · 逻辑提速后，指令还会晚到吗？](https://7w0nder5.github.io/7w0nder5/labs/020-rate.html) | 工况 23248 按理想网格提前 10.053 ns 发出指令，取整到时钟边沿后只剩 2.675 ns。再加 3 ns 会怎样？[时钟与回放验证](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/rate/README.md) |
-| [018 · 换工件后要重新标定吗？](https://7w0nder5.github.io/018-echoloom/#steel) | 公开水浸实测中，把 A 的探头姿态用于 B，前壁到时 RMS 误差为 843.34 ns。用 B 的 64 条自收回波重估姿态，在另 2,080 对通道上降至 19.86 ns。[双向验证与原始数据](https://github.com/7w0nder5/018-echoloom/blob/main/docs/immersion.md) |
-| [019 · 自检时间花在了哪里？](https://7w0nder5.github.io/7w0nder5/#comparison-019) | 在训练段发送 24 字节诊断结果。12 MHz 下，串口仿真帧间隔从 42.2352 降到 1.0244 ms。逐符号排查仍需要完整记录。[串口设计](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
-| [017 · 挪动 2 A 需要改布局吗？](https://7w0nder5.github.io/017-diegrid/#pads) | 同为 68 A、35 °C，向另一个计算区转移 2 A，找不到同时满足两组负载和三档压降预算的布局。改为转给 I/O 则有一个共同解。[直流复算](https://github.com/7w0nder5/017-diegrid/blob/main/tests/placement.test.mjs) |
-| [016 · 为什么重复采样还漏掉 593 个码？](https://7w0nder5.github.io/016-bitforge/#ideal/phases) | 固定正弦频率，四次均从 0° 开始，理想 ADC 仍缺 593 个码。总点数不变，每次递增 0.087890625°，覆盖全部 1,024 个码。[换失配阵列](https://7w0nder5.github.io/016-bitforge/#gradient/phases) |
+| [020 · 51.2 MHz 采样，串口来得及吗？](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html) | 把 6 Mbaud 改成 3 Mbaud。最短回放窗口从富余 4 拍变成少 337 拍。 [时钟与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) |
+| [018 · 焊缝里第二个峰藏在哪里？](https://7w0nder5.github.io/018-echoloom/#steel) | 公开实测的 B 试件中间截面，30 mm 处的峰低了 12.82 dB。把门槛从 −12 调到 −18 dB，三个截面合计多匹配一个标称深度，也多出十个未匹配峰。 [公开数据与复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
+| [019 · 插错一个字节，CRC 仍通过？](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html) | 在 211,712 次单点注错中，帧结构和 CRC 放过一个改写包。打开 Q8 与 Gray 判决核对，观察这个包怎样被拦住。 [24 字节诊断帧](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
+| [017 · 电流往任何方向转移，能挪多少？](https://7w0nder5.github.io/7w0nder5/#comparison-017) | 68 A、35 °C、40/50/62 mV 三档预算下，把供电点 P9 换到 P13，最差方向的直流余量从约 0.2902 A 增至约 0.3401 A。 [布局复算](https://github.com/7w0nder5/017-diegrid/blob/main/docs/manual.md) |
+| [016 · 频偏两端都通过，中间为什么漏码？](https://7w0nder5.github.io/7w0nder5/#comparison-016) | 四次连续采集，±0.2 ppm 两端都覆盖全部理想码。中间一处漏了 122 个。试试逐次同步。 [采样相位](https://github.com/7w0nder5/016-bitforge/blob/main/docs/density.md) |
 
 ### FPGA · iCEBreaker / iCE40UP5K
 
-[切换五组设计对照](https://7w0nder5.github.io/7w0nder5/#comparisons)，检查回传字节数、电流分配、探头姿态、触发相位与指令延迟怎样影响结果。
+[切换五组设计对照](https://7w0nder5.github.io/7w0nder5/#comparisons)，查看每组结果的成立条件。
 
 - **LaneScope** · [重叠两个符号的运算](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/folded_equalizer.sv)，每 6 拍启动一次。换路径后重训，60 帧中有 24 帧反而多错。
 - **DieGrid** · [复现限流值回绕](https://github.com/7w0nder5/017-diegrid/blob/main/rtl/counter_tb.sv)，用 254 组计数参数验证修复。
 - **BitForge** · [比较不同查找表](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md)。在这组 RP2040 数据上，多存几个进位组比增加小数位更有效。
 
-前三项按 12 MHz 约束布线，PullInLab 用 PLL 升至 54 MHz。下表列出布线后的估计上限和功能仿真覆盖范围。四项均已生成位流，尚未上板。
+前三项按 12 MHz 约束布线。PullInLab 需要外部同步 51.2 MHz 时钟。下表列出布线后内部路径的估计上限和功能仿真范围。四项均已生成位流，尚未上板。
 
 | 数字设计 | 估计频率 | 仿真核对范围 | 公开测量对照 |
 | --- | ---: | --- | --- |
-| [019 · 均衡器诊断模式](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) | 25.01–25.22 MHz | 1,024 个载荷符号 | [插损外推](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
+| [019 · 带序号的诊断帧](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) | 23.08–25.01 MHz | 每 12,293 拍 24 字节 | [插损外推](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/channels.json) |
 | [017 · 四路限流保护](https://github.com/7w0nder5/017-diegrid/blob/main/fpga/README.md) | 35.58 MHz | 128 拍 × 4 路 | [电容阻抗](https://github.com/7w0nder5/017-diegrid/blob/main/validation/public-capacitor.json) |
 | [016 · 10 位数字校正器](https://github.com/7w0nder5/016-bitforge/blob/main/fpga/README.md) | 17.99 MHz | 1,024 个输入码 | [进位误差](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) |
-| [020 · 截止逻辑回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/rate/README.md) | 56.85–58.53 MHz | 5,120 条记录 | [梁的静态吸合](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/beam.md) |
+| [020 · 等间隔输入与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) | 56.65–58.81 MHz | 262,144 个连续输入码及 5,120 个回放窗口 | [梁的静态吸合](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/beam.md) |
 
-020 每 135 拍推进 128 步，窗口内平均 **5,120 万模型步/秒**。步距为一拍或两拍，输入码来自 ROM，串口忙时会推迟下一窗口。[查看 MEMS 动态模型](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html#experiment)
+020 每拍接收 13 位，逐点传输至少需要 665.6 Mbit/s。连续输入版每 512 点只回传一个事件摘要。固定回放版利用已知工况顺序，由 20,480 字节复原完整的 81,928 字节结果。[查看 MEMS 动态模型](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html#experiment)
 
 [![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
