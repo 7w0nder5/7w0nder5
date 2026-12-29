@@ -199,7 +199,7 @@
     }
   },
   "019-lanescope": {
-    "commit": "3debbfc242d7a1d4517a26453c371f44b6400688",
+    "commit": "60344c0b0e8fb7684a9aca004169b8c2be0fb214",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",

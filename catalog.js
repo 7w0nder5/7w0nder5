@@ -21,7 +21,7 @@ const projects = [
     probe: 'transfer?channel=705',
     evidence: 'docs/transfer.md',
     script: 'tests/transfer.test.mjs',
-    result: ['前一帧的置信度校准能沿用吗？用 256 条模拟通道选定缩放规则。其余 512 条各用已知首帧载荷定倍率，在次帧上检验 BCJR 软输出。硬判决不变。相对不缩放，GMI 平均增加 0.004847 bit/UI，仍有 111 条退步。打开通道 705，检查 5 个误判比特为何抵消其余 4,091 位的收益。', 'Does calibration transfer to another frame? After choosing a rule on 256 simulated channels, calibrate each held-out BCJR channel on its known first payload. Hard decisions stay fixed. Mean next-frame GMI rose by 0.004847 bit/UI over no scaling on 512 held-out channels. It fell on 111 of them. Inspect channel 705 to see five wrong bits outweigh gains on 4,091 correct ones.'],
+    result: ['前一帧的置信度校准能沿用吗？用 256 条模拟通道选定缩放规则。其余 512 条各用已知首帧载荷定倍率，在次帧上检验 BCJR 软输出。硬判决不变。相对不缩放，GMI 平均增加 0.004847 bit/UI，仍有 111 条退步。打开通道 705，检查 5 个误判比特为何抵消其余 4,091 位的收益。轮换 15 种分组后，有 1 种选了直接沿用倍率。', 'Does calibration transfer to another frame? After choosing a rule on 256 simulated channels, calibrate each held-out BCJR channel on its known first payload. Hard decisions stay fixed. Mean next-frame GMI rose by 0.004847 bit/UI over no scaling on 512 held-out channels. It fell on 111 of them. Inspect channel 705 to see five wrong bits outweigh gains on 4,091 correct ones. One of 15 balanced splits selected direct reuse.'],
     command: 'node tools/lab.mjs transfer 705'
   },
   {
