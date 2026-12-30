@@ -138,24 +138,24 @@ if(en){
  el('source').href=el('source').href.replace('README.md','README.en.md')
 }
 put('title','51.2 MHz 采样与串口发送时序','51.2 MHz input and UART timing')
-put('intro','采样端每 19.53125 ns 读入一个 13 位码。串口每窗只发一条记录。发送器没有队列，第二次请求来早了就会丢掉这一包。','The input takes one 13-bit code every 19.53125 ns. The UART sends one report per window. With no queue, a request arriving while the transmitter is busy is lost.')
+put('intro','输入端每 19.53125 ns 读入一个 13 位码，每个窗口只向串口提交一条记录。发送器没有队列。上一包还在发送或尚未重新就绪时，新请求会被丢弃。','The input accepts a 13-bit code every 19.53125 ns. Each window produces one request to send a report over UART. The transmitter has no queue, so it drops requests that arrive before it is ready again.')
 put('experiment','两次发送之间的余量','Time between requests')
 put('wl','请求间隔 / 拍','Request interval / cycles')
 put('pl','包长 / 字节','Packet / bytes')
 put('bl','波特率 / Mbaud','Rate / Mbaud')
 put('short','最短回放窗','Shortest replay')
 put('live','连续输入','Live input')
-put('slow','降到 3 Mbaud','Replay at 3 Mbaud')
+put('slow','降到 3 Mbaud','Estimate at 3 Mbaud')
 put('edge-title','第 367 拍的忙信号','Busy at cycle 367')
-put('edge','以下波形独立于上方设置。固定 4 字节、6 Mbaud，两次请求均发送 0x123456。第一包从第 25 拍开始。','Separate test. Both requests carry 0x123456 at 4 bytes and 6 Mbaud. Only the second request moves. The first start bit falls at cycle 25.')
+put('edge','这组波形固定为 4 字节、6 Mbaud，不随上方设置变化。两次请求携带的消息都是 0x123456。第一包的起始位在第 25 拍拉低。改变请求间隔，查看发送器是否接受第二次请求。','This test uses 4-byte packets at 6 Mbaud regardless of the settings above. Both requests carry 0x123456. The first start bit goes low at cycle 25. Change the interval to see whether the transmitter accepts the second request.')
 put('early','间隔 367 拍','367 cycles')
 put('ready','间隔 368 拍','368 cycles')
 put('later','间隔 372 拍','372 cycles')
 put('example','512 点窗口的最后八个样本','Last eight samples of a 512-code window')
-put('exampleText','连续输入时，计数从 0 开始。拖动滑块改变第一个达标点，此后输入保持在阈值 1504。连续四点达标，记录第四点的序号。','Live input uses zero-based indices. Move the start of a sustained run at threshold 1504. The detector records the fourth consecutive hit.')
+put('exampleText','样本从 0 开始编号。拖动滑块选择第一个达标点。从该点起，输入保持在阈值 1504。连续四点达标时，记录第四点的序号。','Sample numbers start at zero. Move the slider to choose the first sample that reaches 1504. The input stays at that threshold. The detector records the index of the fourth consecutive hit.')
 put('last','第一个达标点','First hit')
 put('boundary','窗口在第 511 点结束，下一窗从零计数。跨窗脉冲在两边分开统计。','The counter resets after sample 511. Runs on opposite sides of the boundary count separately.')
-put('limit','原始数据率为 665.6 Mbit/s。连续输入只回传窗口首报，无法恢复波形。固定回放按已知工况顺序还原 5,120 条结果。以上为数字仿真与时序计算，尚未上板，未测试外部时钟、模拟采样或主机接收。','Raw payload is 665.6 Mbit/s. Live reports cannot recover the waveform. The fixed sweep reconstructs 5,120 records from known case order. Digital simulation and calculations only. No board, external clock, analog capture or host tests.')
+put('limit','逐点回传 13 位原始码需要 665.6 Mbit/s。连续输入模式每窗只回传首次报警摘要，无法恢复波形。固定回放模式按已知工况顺序还原 5,120 条结果。这里使用数字仿真和时序计算，尚未上板，未测试外部时钟、模拟采样或主机接收。','Sending every 13-bit code would require 665.6 Mbit/s of payload. Live mode reports only the first alarm per window, so the waveform cannot be recovered. Fixed replay reconstructs 5,120 results from the known case order. Results come from digital simulation and timing calculations. The board, external clock, analog sampling and host receiver remain untested.')
 put('source','协议与仿真记录 ↗','Protocol and simulation ↗')
 // Use CSS pixels for the axes so numerals survive a narrow viewport.
 function graph(svg,height,description){
@@ -206,9 +206,9 @@ function paintBudget(){
   label(x(total),113,txt,align(x(total)),slack<0?red:ink)
   if(span(wire)>58)label(x(25+wire/2),75,'TX '+wire,'middle','white')
   if(x(total)>246)label(x(0),113,t('0　首次请求','0   First request'),'start')
-  put('timing','两次请求相隔 '+(n/51.2).toFixed(4)+' µs，在线传输占 '+(wire/51.2).toFixed(4)+' µs。'+(slack<0?'新请求到达时，上一包还没有释放发送器。':'第二次请求可以被接收。'),
+  put('timing','两次请求相隔 '+(n/51.2).toFixed(4)+' µs，串口发送占 '+(wire/51.2).toFixed(4)+' µs。'+(slack<0?'第二次请求到达时，发送器还没准备好。':'第二次请求可以被接收。'),
     'Interval '+(n/51.2).toFixed(4)+' µs. Wire time '+(wire/51.2).toFixed(4)+' µs. '+(slack<0?'The transmitter is still busy at the second request.':'The second request can be accepted.'))
-  el('scope').textContent=t('上条是请求间隔，下条按 8N1 分解。棕色为校验与装载，蓝色为发送，红色为超时。','Top row shows the request interval. Below, brown is preparation, blue is 8N1 wire time and red is the excess. ')+
+  el('scope').textContent=t('上方横条表示请求间隔。下方按 8N1 计算，棕色表示校验与装载，蓝色表示串口发送，红色标出超出的拍数。','Top row shows the request interval. Below, brown is preparation, blue is 8N1 wire time and red is the excess. ')+
     (calc?t('4 字节、6 Mbaud 已做 RTL 和网表仿真。上图按所选间隔计算。','RTL and netlist tests used 4 bytes at 6 Mbaud. This chart uses the selected interval.'):
     t('当前组合仅作估算，沿用 25 拍准备和 1 拍重新就绪。RTL 和网表只验证了 4 字节、6 Mbaud。','Estimate with 25 cycles to prepare and 1 to rearm. Only 4 bytes at 6 Mbaud were tested in RTL and netlist simulation.'))
   for(const [button,period,rate] of presets)el(button).setAttribute('aria-pressed',n===period&&baud===rate&&bytes===4)
@@ -239,9 +239,9 @@ function paintTrace(){
   }
   add('circle',{cx:x(gap),cy:19,r:3.5,fill:red})
   for(const [key,k] of gaps)el(key).setAttribute('aria-pressed',gap===k)
-  put('trace-note','红线标出第二个 send 被采样的上升沿。busy 沿前为 '+busy+'，沿后为 '+sample(gap,gap).busy+'。','The red line marks the second send. Busy reads '+busy+' before the edge and '+sample(gap,gap).busy+' after it.')
+  put('trace-note','红线标出采样第二个 send 的时钟上升沿。busy 在上升沿之前为 '+busy+'，之后为 '+sample(gap,gap).busy+'。','The red line marks the second send. Busy reads '+busy+' before the edge and '+sample(gap,gap).busy+' after it.')
   el('account').textContent=busy?
-    t('第 367 拍清掉 busy。发送器判断能否接收时读到的仍是旧值 1，故置位 overrun。下一拍 send 已撤销，TX 线上只会出现一包。','Cycle 367 clears busy. The admission check still sees its old value, 1. Overrun latches and the pulse expires before the next edge. Only one packet is sent.'):
+    t('第 367 拍的上升沿到来时，发送器读到 busy = 1，拒收请求并置位 overrun。上升沿过后 busy 才清零。下一拍 send 已撤销，所以 TX 线上只有第一包。','At the rising edge of cycle 367, the transmitter still reads busy = 1. It rejects the request and sets overrun. The busy signal clears after that edge. By the next edge send is low, so only the first packet reaches TX.'):
     t('第 '+gap+' 拍检测到 busy 为 0。再过 25 拍，第二包从第 '+(gap+25)+' 拍开始发送。','Busy is low at cycle '+gap+'. After 25 preparation cycles the second packet starts at cycle '+(gap+25)+'.')
 }
 function paintAlarm(){

@@ -4,13 +4,13 @@ const projects = [
   {
     pages: {"telemetry": "labs/019-telemetry.html"},
     implementation: 'fpga/summary.md',
-    fpga: ["新版带序号的诊断帧保持 24 字节和 12,293 拍的帧间隔。相比原诊断版多用 75 个逻辑单元，布线估计 23.08–25.01 MHz。未上板。", "With sequencing, packets remain 24 bytes at intervals of 12,293 clocks. The updated design adds 75 logic cells. Estimated limits of 23.08–25.01 MHz. Board untested."],
+    fpga: ["加上序号后，每帧仍是 24 字节，帧间隔仍为 12,293 拍。电路比原诊断版多用 75 个逻辑单元。布线后估算的频率上限为 23.08–25.01 MHz，尚未上板。", "Sequence numbers cost 75 extra logic cells. Packets still carry 24 bytes every 12,293 clocks. Post-route estimates range from 23.08 to 25.01 MHz. I haven’t tested the design on a board."],
     comparison: {
       title: ["字节插入后的 CRC 和判决检查", "CRC and decision checks after a byte insertion"],
       unit: ["固定注错集 · 211,712 次", "211,712 fault injections"],
       rows: [["错收改写包", "Altered packets accepted"], ["注错次数", "Fault injections"]],
       values: [[["只验帧与 CRC", "Framing + CRC"], "1", "211,712"], [["再验判决", "Check decisions"], "0", "211,712"]],
-      note: ["Q8 值从 −499 变成 −6658，Gray 仍为 01。对照门限可拒收此包。结果限于本组注错。", "Q8 changed from −499 to −6658 while Gray stayed at 01. The threshold check rejects this packet. Results apply to this fault set."],
+      note: ["插入 E5 后，Q8 值从 −499 变成 −6658，帧里仍写着 01。低于 −512 应判为 00，所以接收端拒收了这一帧。计数仅限这组注错。", "Inserting E5 changed the Q8 value from −499 to −6658. A value below −512 calls for 00, but the frame still says 01. The receiver rejects it. Counts cover this test set only."],
       source: "fpga/transport.json"
     },
     measurement: 'fpga/transfer.json',
@@ -18,13 +18,13 @@ const projects = [
     id: 19, name: 'LaneScope', repo: '019-lanescope', tags: 'PAM4 · FFE / DFE · RTL',
     subject: ['高速串行链路', 'High-speed serial links'],
     question: ['370 mm 背板上的 PAM4 均衡', 'PAM4 before and after equalization'],
-    finding: ['370 mm 仿真背板传输 8,192 位。直接判决错 1,405 位，前馈均衡后剩 33 位，再加判决反馈只剩 11 位。', 'On a simulated 370 mm backplane, direct decisions miss 1,405 of 8,192 bits. Feedforward equalization leaves 33 errors. Decision feedback brings that down to 11.'],
-    note: ['切换到量程配对，比较 12 位和 14 位小数。在 14 位系数限幅的 6,796 帧里，12 位少错 1,355,524 位。其余帧合计多错 116 位。分组差异不能单独证明因果。', 'Compare 12 and 14 fractional bits. The 12-bit format saves 1,355,524 errors on the 6,796 frames where 14-bit taps clip, and adds 116 elsewhere. This split alone cannot establish causality.'],
+    finding: ['仿真里，8,192 位数据通过同一段背板。直接在 ADC 输出端判决，错了 1,405 位。加上前馈均衡后错 33 位，再加判决反馈后错 11 位。', 'On a simulated 370 mm backplane, slicing the ADC output gives 1,405 errors in 8,192 bits. The same data gives 33 errors with feedforward equalization and 11 with decision feedback added.'],
+    note: ['在「量程配对」里把系数的小数位数从 14 改为 12。原先系数被限幅的 6,796 帧合计少错 1,355,524 位，其他帧合计多错 116 位。单凭这两组结果，还不能把误码差异归因于限幅。', 'With 12 fractional bits, the receiver made 1,355,524 fewer bit errors on the 6,796 frames where coefficients clipped at 14 fractional bits. It made 116 more errors on the other frames. This comparison alone cannot tell us whether clipping caused the difference.'],
     experiments: [['eye','接收眼图','Receiver eye'],["telemetry", "错帧恢复", "Packet recovery"],['comparison','串口诊断','UART diagnostics'],['transfer','跨帧校准','Next-frame calibration'],['transfer?channel=705','通道 705 反例','Channel 705'],['calibration','分段校准','Holdout GMI'],['pairs','量程配对','RTL pairs'],['replay?channel=50895&replica=0','通道 50895','Trial 50895'],['tie','等距路径','Tied paths']],
     probe: "telemetry",
     evidence: "fpga/transport.json",
     script: "fpga/faults.py",
-    result: ["同一段自检结果重复上报，少一整包也看不出来。加入 16 位序号和 CRC-16 后，再用符号计数与 Q8 判决检查包内一致性。在 32 组仿真接收流上逐一插入、删除字节或翻转一位，保留了一个通过 CRC 的错包反例。", "Identical self-test reports hide a lost packet. The new format combines 16-bit sequencing and CRC-16 with symbol counts and a Q8 decision check. A byte insertion on one of 32 simulated streams demonstrates a corrupted packet that passes CRC."],
+    result: ["自检结果每次都一样，少一包也难以察觉。我给每包加了 16 位序号和 CRC-16，在 32 组仿真数据中分别插入或删除一个字节、翻转一位。一次插入躲过了 CRC 检查。再核对符号计数和 Q8 判决，就能找出这个错包。", "When every self-test returns the same result, a lost packet is hard to spot. I added a 16-bit sequence number and CRC-16, then tried byte insertions, deletions and bit flips on 32 simulated streams. One insertion passed the CRC check. Checking symbol counts and Q8 decisions caught it."],
     command: "python -B fpga/faults.py"
   },
   {
@@ -55,8 +55,8 @@ const projects = [
     id: 18, name: 'EchoLoom', repo: '018-echoloom', tags: 'FMC · TFM · RTL',
     subject: ['超声阵列成像', 'Ultrasonic array imaging'],
     question: ['折射校正前后的反射峰位置', 'Peak location before and after refraction correction'],
-    finding: ['对同一组 20 × 20 通道回波，直线声路把峰值放在了空处。逐阵元考虑折射后，峰位回到预设的 (2, 18) mm。', 'Straight paths place the brightest peak in empty space. Correcting for refraction moves it to the simulated reflector at (2, 18) mm on the same 20 × 20 channels.'],
-    note: ['点击热图同步移动两个游标，对照三个模拟反射体的位置。再看钢件回放，区分合成输入和实测信号。', 'Click a map to probe both reconstructions, then show the simulated positions. Open the steel replay to compare the synthetic exercise with measured echoes.'],
+    finding: ['用同一组 20 × 20 通道的仿真回波成像。按直线声路计算，最亮点落在没有反射体的位置。逐个阵元计入折射后，峰位回到预设的 (2, 18) mm。', 'Straight paths place the brightest peak in empty space. Correcting for refraction moves it to the simulated reflector at (2, 18) mm on the same 20 × 20 channels.'],
+    note: ['点任意一幅热图，两边的游标会移到同一坐标。对照三个模拟反射体的位置，再打开「钢件实测」，查看公开实测回波的重建结果。', 'Click either map to read the same coordinates in both reconstructions. Compare the peaks with the three simulated reflectors. The steel replay uses measured echoes from a public dataset.'],
     experiments: [['refraction','折射聚焦','Refraction'],['steel','钢件实测','Steel replay'],['refraction/cloud','三维点云','3D cloud']],
     probe: 'steel',
     comparison: {
@@ -70,7 +70,7 @@ const projects = [
     design: 'rtl/echoloom_delay_sum.sv',
     evidence: "docs/interior.md",
     script: "validation/interior.py",
-    result: ["把同一折射成像方法用于公开铝件和焊件。焊件 B 的 a、c 截面主峰相对名义深度的偏差分别从 9.50、12.75 mm 降至 1.75、0.75 mm。A 的空白对照也有峰，仅凭相对幅度不能判定缺陷。", "Applied the same refracted imaging method to public aluminium and weld scans. For weld B sections a and c, peak depth offsets from nominal fell from 9.50 and 12.75 mm to 1.75 and 0.75 mm. The control scan of A also has peaks. Relative amplitude alone cannot identify defects."],
+    result: ["我用同一套折射模型重建了公开的铝件和焊件回波。对照设计深度，焊件 B 的 a 截面主峰偏差从 9.50 mm 降到 1.75 mm，c 截面从 12.75 mm 降到 0.75 mm。焊件 A 的空白对照里也有峰，单看相对幅度无法认定缺陷。", "I applied the same refraction model to public aluminium and weld scans. In weld B, the main peak’s depth error fell from 9.50 to 1.75 mm in section a and from 12.75 to 0.75 mm in section c. The control scan of weld A also has peaks, so relative amplitude alone cannot identify a defect."],
     command: "python -B validation/interior.py --commands"
   },
   {
@@ -105,7 +105,7 @@ const projects = [
     subject: ['静电吸合与电容读出','MEMS pull-in and capacitive readout'],
     question: ['4.967 V 下的阶跃与斜坡响应','Step and ramp response at 4.967 V'],
     finding: ['在默认平行板模型下，阶跃驱动使极板在 8.46 µs 触限。改成四周期斜坡后，120 µs 内最大位移只有初始间隙的 28.25%。', 'In the default parallel-plate model the step reaches the stop at 8.46 µs. With a four-cycle ramp, displacement peaks at 28.25% of the initial gap over 120 µs.'],
-    note: ['第 01 区打开外部波形，载入合成示例。最大间隔先填 0.625，再改为 0.5 µs，14 个采样点仍然可用，13 个区间全部被排除。动态波形来自仿真，公开梁测量只用于静态对照。', 'Open CSV overlay in section 01 and load the synthetic data. Set Max gap to 0.625 µs, then lower it to 0.5 µs. All 14 readings remain, but no interval qualifies. Dynamics are simulated. Published beam readings cover static tests only.'],
+    note: ['在第 01 区打开「外部波形」，载入合成示例。把最大间隔从 0.625 µs 改为 0.5 µs。14 个点仍能读数，但相邻点之间的 13 段都超了限，无法统计时间。动态波形来自仿真，公开的梁测量数据只用于静态对照。', 'Load the synthetic CSV in section 01. Lower Max gap from 0.625 to 0.5 µs. You can still read all 14 samples, but all 13 intervals now exceed the limit for timing calculations. The traces are simulations. Published beam measurements cover only the static case.'],
     experiments: [['experiment','极板响应与 CSV','Response and CSV'],["uniform", "等间隔输入与串口", "Synchronous input and UART"],['rate','切断余量','Cutoff margin'],['phaseLab','采样时钟','Clock phase'],['supply','断后触限','After cutoff'],['beam','梁的静态对照','Static beam data'],['ratioLab','整数判定','Integer test']],
     probe: "uniform",
     comparison: {
@@ -117,11 +117,11 @@ const projects = [
       source: "fpga/uniform/README.md"
     },
     design: "fpga/uniform/board.sv",
-    fpga: ["使用外部 51.2 MHz 同步源。两套顶层共六次布线，内部时序估计 56.65–58.81 MHz。引脚时序与实板尚未验证。", "Requires a synchronous external 51.2 MHz source. Six routes across two tops estimate 56.65–58.81 MHz internally. No board or external timing verification."],
+    fpga: ["输入需要外部 51.2 MHz 同步时钟。两套设计共做了六次布线，估算的内部时钟上限为 56.65–58.81 MHz。尚未验证引脚时序，也未上板。", "Both designs need an external synchronous 51.2 MHz clock. Six routing runs put the internal clock limit at 56.65–58.81 MHz. Pin timing and board operation remain untested."],
     measurement: 'docs/beam.md',
     evidence: "fpga/uniform/results.json",
     script: "fpga/uniform/test_packets.py",
-    result: ["连续输入版每拍读入一个 13 位码，每 512 点只发首报摘要。原始数据每秒 665.6 Mbit，无法逐码走这条串口。另一套固定回放把 5,120 帧结果压至 20,480 字节，按已知顺序还原原有 81,928 字节，RTL 和功能网表逐字节一致。", "Live input accepts a 13-bit word per edge and reports the first alarm every 512 samples. Raw 665.6 Mbit/s exceeds UART capacity. The separate fixed sweep restores 81,928 bytes from 20,480 transmitted bytes using the known order. RTL and netlist match exactly."],
+    result: ["每拍读一个 13 位码，原始数据就有 665.6 Mbit/s，超过串口带宽。连续输入时，每 512 点发一包，记录是否报警和首次报警的位置。固定回放的 5,120 帧只传了 20,480 字节。按工况顺序还原后，RTL 和功能网表的 81,928 字节结果逐字节一致。", "One 13-bit sample per clock produces 665.6 Mbit/s, more than the UART can carry. Each 512-sample window yields a packet with the first alarm position or a no-alarm flag. For the 5,120-frame replay, the host uses the known case order to restore 81,928 bytes from 20,480 transmitted bytes. RTL and netlist results match byte for byte."],
     command: "python -B fpga/uniform/test_packets.py"
   },
   {

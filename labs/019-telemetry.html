@@ -208,14 +208,14 @@ if(en){
 }
 text('title',t('串口错帧回放','UART frame replay'))
 document.title='LaneScope · '+el('title').textContent
-text('intro',t('同一条 PAM4 自检记录连发四次，序号从 0 到 3。只改动第 1 号帧，接收端每次从包头读 24 字节。','Four copies of one PAM4 diagnostic record, numbered 0 through 3. Only frame 1 changes. The decoder reads 24 bytes from each header.'))
-text('choose',t('第 1 号帧','Frame 1'))
-text('offset',t('偏移','Offset'))
+text('intro',t('同一条 PAM4 自检记录连发四帧，编号 0 到 3。下面只改第二帧（序号 1）。接收端找到包头后，连同包头读满 24 字节。','Four frames carry the same PAM4 diagnostic record, numbered 0 through 3. Edit the second frame (number 1) and watch the decoder read 24 bytes, including the header.'))
+text('choose',t('序号 1','Frame 1'))
+text('offset',t('帧内','Offset'))
 text('tx',t('原帧','Sent'))
 text('rx',t('收到','Read'))
 text('guard',t('核对首个异常的 Q8 输出与 Gray 判决','Check Q8 against the recorded Gray decision'))
-text('before',t('第 1 号帧原文','Original frame 1'))
-text('after',t('改动后，未按包长截取','After the edit, before framing'))
+text('before',t('序号 1 的原始字节','Original bytes of frame 1'))
+text('after',t('改动后的全部字节','All bytes after the edit'))
 text('expand',t('展开完整十六进制记录','Full hexadecimal record'))
 
 function show(id,bytes,reference){
@@ -274,7 +274,7 @@ function tail({original,edited,windowBytes}){
   }
   el('moves').innerHTML='<svg viewBox="0 0 90 30" preserveAspectRatio="none">'+lines.join('')+'</svg>'
   const legend={
-    insert:t('插入点在偏移 16。校验字段由 DE 23 变为 A7 DE，原来的 23 落到了 24 字节窗口外。','E5 enters at offset 16. CRC bytes change from DE 23 to A7 DE, leaving 23 outside the 24-byte window.'),
+    insert:t('在帧内偏移 16 插入 E5，后面的字节都右移一格。蓝线下的校验字段从 DE 23 变成 A7 DE，原来的 23 落在 24 字节窗口外。','Inserting E5 at offset 16 shifts the remaining bytes one place to the right. The CRC field underlined in blue now reads A7 DE instead of DE 23. The original 23 falls outside the 24-byte window.'),
     flip:t('偏移 16 的最低位翻转，FE 变为 FF。包尾的校验字节没有改动。','The low bit at offset 16 flips FE to FF. The two stored check bytes stay unchanged.'),
     delete:t('删掉偏移 16 的 FE。后面的字节左移一格，第 2 号帧包头的 4C 被读进校验字段。','Removing FE at offset 16 pulls the next header’s 4C into the check field.'),
     lost:t('第 1 号帧没有留下字节。下一个包头紧接着第 0 号帧。','No bytes remain from frame 1. The next header immediately follows frame 0.'),
@@ -302,8 +302,8 @@ function timeline({offsets,seq,total}){
   const skipped=total-24*seq.length
   const resume=offsets[seq.indexOf(2)]
   text('resume',t(
-    '上方是各包头在文件中的字节偏移。第 2 号帧从 '+resume+' 开始，整段 '+total+' 字节，跳过 '+skipped+' 字节。',
-    'File offsets are shown above each accepted frame. Frame 2 starts at byte '+resume+'. The decoder skips '+skipped+' of '+total+' bytes.'))
+    '条内是帧序号，上方是包头相对文件开头的字节偏移。序号 2 的帧从偏移 '+resume+' 开始，整段 '+total+' 字节，跳过 '+skipped+' 字节。',
+    'The bars show frame numbers. The numbers above them are byte offsets from the start of the file. Frame 2 starts at offset '+resume+'. The decoder skips '+skipped+' of '+total+' bytes.'))
 }
 function update(){
   const verify=el('validate').checked
@@ -319,10 +319,10 @@ function update(){
   let reason
   if(mode==='insert'){
     const {q}=slicer(windowBytes)
-    reason=t('重算 CRC-16 仍是 A7 DE。符号 41 的 Q8 从 −499 变成 '+q+'，已经低于 −512，应判为 00，包里却记着 01。',
-      'The computed CRC-16 is also A7 DE. Symbol 41 changed from −499 to '+q+' in Q8. Below −512 the slicer gives 00, but the frame says 01. ')
-      +(verify?t('这条记录被拒收。','The frame is rejected.'):t('只验包头和 CRC 时，错帧会被接收。','The altered frame passes framing and CRC alone.'))
-  }else if(mode==='clean')reason=t('四个包都通过校验。首个异常是符号 41，Q8 为 −499，Gray 判决为 01。','All four pass. The first symbol error is at index 41. Q8 is −499 and Gray is 01.')
+    reason=t('按前 22 字节重算 CRC-16，结果恰好也是 A7 DE。符号 41 的 Q8 从 −499 变成 '+q+'，已经低于 −512，应判为 00，包里却记着 01。',
+      'The CRC-16 of the first 22 bytes also comes out to A7 DE. The Q8 value at symbol 41 changed from −499 to '+q+' in Q8. Below −512 the slicer gives 00, but the frame says 01. ')
+      +(verify?t('接收端因此拒收序号 1。取消勾选再看接收序号。','The decoder rejects frame 1. Clear the checkbox to see what the CRC check alone accepts.'):t('只验包头和 CRC，接收端就把这条错帧当成了序号 1。','With only the header and CRC checked, the decoder accepts the altered frame as number 1.'))
+  }else if(mode==='clean')reason=t('四帧都通过传输校验。自检记录里仍有接收机误码。第一处在符号 41，Q8 为 −499，与记录的 Gray 判决 01 相符。','All four frames pass the transport check. The diagnostic record still contains receiver errors. At the first one, symbol 41, the Q8 value of −499 agrees with the recorded Gray decision 01.')
   else if(mode==='lost')reason=t('序号从 0 跳到 2。只凭这份日志，无法区分漏发和整包丢失。','The sequence jumps from 0 to 2. This log cannot distinguish a skipped transmission from loss of the whole packet.')
   else {
     const computed=crc(windowBytes.slice(0,22))
@@ -352,8 +352,8 @@ for (const [i,values] of [t(['故障','次数','错收','下包恢复'],['Edit',
     row.append(c)
   }
 }
-text('explain',t('表中是完整 Python 接收端的离线结果。204,800 次插入里，16,448 次仍能读出原包，其余都出现序号缺口。每次只改一处，不能用这张表估算现场误收率。','The table uses the full offline Python decoder. In 16,448 of 204,800 insertions the original packet was still readable. The rest produced a sequence gap. This single-edit sweep cannot predict a field error rate.'))
-text('source',t('输入来自 17 条公开实测 S 参数路径的仿真接收流。示例使用 P2TX2_P1RX2.s4p 和迁移系数。未连接实体板卡。','Simulated receiver outputs use 17 measured S-parameter paths. This record uses P2TX2_P1RX2.s4p and transferred taps. No board was tested.'))
+text('explain',t('这张表来自完整的 Python 解码器，切换上面的选项不会改变表中结果。204,800 次插入里，有 16,448 次仍读出了与原包完全相同的 24 字节，其余都出现序号缺口。每次只改一处，无法据此推算现场误收率。','The full Python decoder produced these offline counts. Changing the controls above leaves them unchanged. In 16,448 of 204,800 insertions the decoder still read the original 24 bytes. The rest produced a sequence gap. Each trial changed one location, so these counts cannot predict a field error rate.'))
+text('source',t('17 条通道的 S 参数来自公开测量，串口数据由仿真生成。上例使用 P2TX2_P1RX2.s4p，沿用从另一条路径训练得到的系数。未连接实体板卡。','The simulation uses published S-parameters from 17 measured paths. The example above uses P2TX2_P1RX2.s4p with taps trained on another path. No board was tested.'))
 text('method',t('帧格式与时序','Frame format'))
 text('python',t('Python 解码器','Python decoder'))
 text('data',t('注错统计','Trial counts'))

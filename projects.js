@@ -25,17 +25,17 @@ el('print').onclick = () => window.print()
 const studies = [
   {
     id: 20, lab: 'uniform', title: pick('等间隔采样与串口传输','Continuous capture and UART'),
-    body: pick('用外部 51.2 MHz 同步时钟逐拍接收 13 位码，每 512 点上报首个报警。iCE40 两套顶层共六次布线均满足内部时序约束。','Designed a 13-bit input for an external 51.2 MHz clock. Reported the first alarm per 512 samples. All six iCE40 routes met internal timing.'),
-    comparison: pick('固定回放每窗发送 4 字节。按实验顺序还原 5,120 帧，RTL 与功能网表各核对 81,928 字节，全程无溢出。','In a separate fixed sweep, sent four bytes per window. Reconstructed all 81,928 reference bytes across 5,120 frames in RTL and netlist tests with no overruns.'),
+    body: pick('按外部 51.2 MHz 时钟逐拍读取 13 位码。每 512 点发一包，记录有无报警及首报位置。两套 iCE40 设计共六次布线，内部时序均达标。','An external 51.2 MHz clock drives the 13-bit input. Every 512 samples, the UART reports the first alarm or sends a no-alarm flag. Both iCE40 designs met internal timing in all six runs.'),
+    comparison: pick('固定回放每窗发 4 字节。按工况顺序还原 5,120 帧，RTL 和功能网表仿真各核对 81,928 字节，均无溢出。','Fixed replay sends four bytes per window. RTL and netlist tests each recovered all 81,928 bytes across 5,120 frames without overruns.'),
     label: pick('回放最短窗口 · 372 拍','Shortest sweep window · clocks'),
     rows: [pick(['传输','准备与就绪','余量'],['Wire','Setup','Spare']),['342','26','4']],
-    note: pick('6 Mbaud · 仅发送事件','6 Mbaud · events only'),
+    note: pick('6 Mbaud · 每窗一包','6 Mbaud · one packet per window'),
     evidence: 'fpga/uniform/results.json'
   },
   {
     id: 18, lab: 'steel', title: pick('超声阵列内部缺陷定位','Ultrasonic defect localization'),
-    body: pick('用折射全聚焦法重建公开铝件与钢焊件回波。铝件孔、槽峰位距名义中心 0.50、1.77 mm。焊件按名义深度单独评分。','Reconstructed public immersion scans with refracted total focusing. Hole and notch peaks in aluminium lay 0.50 and 1.77 mm from nominal centers. Scored weld depths separately.'),
-    comparison: pick('焊件 B 的三截面共四处名义深度。放宽门限找回 30 mm 弱峰，额外峰从 5 个增到 15 个。','Across three sections of weld B, lowering the threshold recovered the 30 mm peak. Extra peaks rose from five to fifteen.'),
+    body: pick('用公开的铝件和钢焊件回波做折射全聚焦成像。铝件上，孔和槽的峰位分别偏离设计中心 0.50 mm 和 1.77 mm。焊件只核对深度。','I used TFM with refraction correction on public ultrasound data. In aluminum, the peaks were 0.50 mm from the hole center and 1.77 mm from the notch center. For welds I checked depth only.'),
+    comparison: pick('焊件 B 的三个截面共核对四处设计深度。放宽门限后，30 mm 处的弱峰进入峰表，额外峰从 5 个增至 15 个。','Lowering the threshold recovered the 30 mm peak in weld B and raised the unmatched count from 5 to 15 across three sections.'),
     label: pick('焊件 B · 深度容差 ±2 mm','Weld B · ±2 mm depth tolerance'),
     rows: [pick(['门限','匹配','额外峰'],['Gate','Matches','Extra']),['−12 dB','3 / 4','5'],['−18 dB','4 / 4','15']],
     note: pick('仅比较峰深与名义深度','Peak versus nominal depth only'),
@@ -43,8 +43,8 @@ const studies = [
   },
   {
     id: 19, lab: 'telemetry', title: pick('PAM4 均衡与串口错帧恢复','PAM4 packet recovery'),
-    body: pick('将序号与 CRC-16 纳入 24 字节诊断包，保持 12,293 拍的串口帧间隔。用 17 条实测路径的 S 参数仿真 32 组接收流。','Added sequencing and CRC-16 to a 24-byte diagnostic packet without changing the 12,293-clock frame period. Simulated 32 streams using 17 measured paths.'),
-    comparison: pick('复现插入一字节仍通过校验的错包。联合检查符号计数与 Q8 判决后，211,712 次注错中均找回下一完整包，无错包被接收。','Found an insertion that passed CRC. Checking counts and Q8 decisions rejected all altered packets and recovered the next intact packet in 211,712 trials.'),
+    body: pick('用 17 条实测路径的 S 参数仿真 32 组接收数据。加入序号和 CRC-16 后，诊断包仍为 24 字节，帧间隔仍为 12,293 拍。','I simulated 32 streams using S-parameters from 17 measured paths. Adding sequence numbers and CRC-16 kept the packet size at 24 bytes and the period at 12,293 clocks.'),
+    comparison: pick('插入 E5 后有一包仍能通过 CRC。再核对符号计数和 Q8 判决，211,712 次注错均找回下一完整包，未误收错包。','One frame passed CRC after I inserted E5. With symbol count and Q8 checks, the receiver rejected every corrupt frame and found the next intact one in all 211,712 trials.'),
     label: pick('插入 E5 · 首次异常','Insert E5 · first fault'),
     rows: [pick(['数据','Q8','判决'],['Data','Q8','Gray']),[pick('原包','Original'),'−499','01'],[pick('错包','Edited'),'−6658','01']],
     note: pick('低于 −512 应判为 00','Below −512 requires 00'),

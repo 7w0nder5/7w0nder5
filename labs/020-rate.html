@@ -121,15 +121,15 @@ if(en){
   document.title='PullInLab · clock and cutoff margin'
 }
 text('title',t('54 MHz 时钟下的断电余量','Cutoff margin on a 54 MHz clock'))
-text('intro',t('回放同一组 ADC 码。理想网格每秒走 5,120 万步，板载时钟方案每 135 拍安排 128 步。平均步速相同，指令落到时钟沿后，距触限还剩的时间会变。','Replay the same ADC codes on two grids. The ideal model advances at 51.2 MHz. Scheduling 128 steps every 135 clocks at 54 MHz matches the average rate but moves individual cutoff edges.'))
+text('intro',t('用同一组 ADC 码回放两次。理想情况下，模型每隔 19.53125 ns 前进一步。用 54 MHz 时钟回放时，每 135 拍安排 128 步，平均仍是每秒 5,120 万步。对照两次断电指令，看它们比原轨迹触限早了多少。','Replay the same ADC codes with two clocks. The ideal model advances every 19.53125 ns. At 54 MHz, the scheduler fits 128 steps into 135 clocks. That gives the same average rate of 51.2 million steps per second. Compare how much time each cutoff command leaves before the original stop.'))
 text('probeTitle',t('连续 128 步的调度误差','Scheduling error over 128 steps'))
-text('clockNote',t('红点标出所选指令。没有断电指令时，标记报警步或窗口末步。拖动游标逐点查看，正值表示比理想时刻晚。','Red marks the cutoff, or the alarm or last step when no cutoff was sent. Move the cursor to inspect each step. Positive values mean a late edge.'))
+text('clockNote',t('红点标出断电指令所在的时间步。若未发出指令，红点标出报警步。若也没有报警，则标出窗口末步。拖动游标逐步查看，正值表示比理想时刻晚。','The red dot marks the cutoff command. If there was no command, it marks the alarm, or the last step if no alarm fired. Drag the cursor to inspect each step. A positive error means the edge came late.'))
 text('center',t('游标回到红点','Return to marker'))
 text('extra',t('假设指令后的额外延迟','Assumed extra latency after the command'))
 text('clear',t('清零','Reset'))
 text('heading',t('各工况中余量最小的断电指令','Tightest scheduled cutoff in each case'))
 text('method',t('逐拍验证方法 ↗','Cycle checks ↗'))
-text('scope',t('5,120 条记录中，3,800 条在窗口内报警，2,252 条发出断电指令。表内固定原始 ADC 码，只移动指令边沿。额外延迟仅用于估算，未重算器件运动。正余量不能保证避免触限。未上板。','Of 5,120 records, 3,800 alarm and 2,252 issue a cutoff inside the window. This calculation holds ADC codes fixed and shifts command edges. Added latency is hypothetical. Motion is not recomputed. Positive margin cannot rule out contact. No board test.'))
+text('scope',t('5,120 条记录中，有 3,800 条在窗口内报警，有 2,252 条在窗口内发出断电指令。回放保留原始 ADC 码，只改变指令所在的时钟沿。额外延迟是假设值，器件运动没有重新计算。即使余量为正，断电后仍可能触限。尚未上板。','Of 5,120 records, 3,800 contain an alarm and 2,252 contain a cutoff command within the window. Replay shifts command edges while keeping ADC codes fixed. The extra delay is hypothetical and the original motion is unchanged. Even with a positive margin, the plate could still reach the stop after switch-off. No board test was performed.'))
 function picker(label,values){
   const wrap=append(get('controls'),'label',label)
   const el=append(wrap,'select','')
@@ -220,7 +220,7 @@ function timeline(ideal,scheduled,margin){
     axis.removeAttribute('aria-label')
     return
   }
-  const desc=t('相对触限的时间余量','Time before contact')+' / ns'
+  const desc=t('相对触限的时间余量','Time before the original stop')+' / ns'
   const {width:w,label,mark,bar,ink,blue,red}=graph(axis,155,desc+' · '+[ideal,scheduled,margin].map(ns).join(', '))
   const pad=w<440?68:115,end=w-(w<440?77:103)
   const min=Math.min(0,margin,ideal),max=Math.max(0,ideal,scheduled)
@@ -265,7 +265,7 @@ function update(resetCursor=true){
   entries.forEach((item,i)=>{item.textContent=values[i]})
   out.className='status'+(cut===null?' na':margin<=0?' risk':'')
   out.textContent=cut===null?(alarm===null?t('窗口内没有报警。','No alarm in this window.'):t('窗口内已报警，未发出断电指令。','An alarm was recorded but no cutoff was issued in this window.')):
-    (margin>=0?t('计入延迟后，距触限还有 ','After latency, the command takes effect before the original stop by '):t('计入延迟后，超过触限时刻 ','After latency, the command takes effect at or beyond the original stop by '))+ns(Math.abs(margin))
+    (margin>=0?t('计入延迟后，距触限还有 ','After the added delay, the time remaining before the original stop is '):t('计入延迟后，超过触限时刻 ','The added delay puts the command past the original stop by '))+ns(Math.abs(margin))
   timeline(ideal,scheduled,margin)
   for(const button of get('body').querySelectorAll('button'))button.setAttribute('aria-pressed',button.textContent===String(c.id)&&data.worst[group.selectedIndex].phase===phase.selectedIndex&&data.worst[group.selectedIndex].rule===rule.selectedIndex&&data.worst[group.selectedIndex].delay===data.delays[delay.selectedIndex])
   cursor.min=Math.max(0,reference-127)

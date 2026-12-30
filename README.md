@@ -1,12 +1,12 @@
-我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我把接收机、芯片供电和传感读出里的设计问题做成可以改参数、看波形、复算结果的实验。
+我是 **7w0nder5**，上海交通大学电子科学与技术专业学生。我做了几组接收机、芯片供电和传感器读出实验。可以在浏览器里改参数、看波形，也可以下载代码复算。
 
 **[20 个项目](https://7w0nder5.github.io/7w0nder5/)**　[一页项目选集](https://7w0nder5.github.io/7w0nder5/projects.html)　[下载 PDF](https://7w0nder5.github.io/7w0nder5/assets/7w0nder5-projects.pdf)　[离线 ZIP](https://github.com/7w0nder5/7w0nder5/archive/refs/heads/main.zip)　[离线说明](OFFLINE.md)　[English](README.en.md)
 
 | 进入实验 | 先看这组对照 |
 | --- | --- |
-| [020 · 串口发送器的第 367 拍](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html) | 把 6 Mbaud 改成 3 Mbaud。最短回放窗口从富余 4 拍变成少 337 拍。 [时钟与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) |
-| [018 · 焊件 B 的 30 mm 反射峰](https://7w0nder5.github.io/018-echoloom/#steel) | 公开实测的 B 试件中间截面，30 mm 处的峰低了 12.82 dB。把门槛从 −12 调到 −18 dB，三个截面合计多匹配一个标称深度，也多出十个未匹配峰。 [公开数据与复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
-| [019 · 一帧通过 CRC 的错误数据](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html) | 在 211,712 次单点注错中，帧结构和 CRC 放过一个改写包。加上 Q8 与 Gray 判决核对后，该包被拒收。 [24 字节诊断帧](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
+| [020 · 串口发送器的第 367 拍](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html) | 最短回放窗口有 372 拍。6 Mbaud 下仿真还剩 4 拍，改成 3 Mbaud 后，按带宽估算差 337 拍。 [时钟与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) |
+| [018 · 焊件 B 的 30 mm 反射峰](https://7w0nder5.github.io/018-echoloom/#steel) | 焊件 B 的 b 截面上，30 mm 处的实测反射峰比主峰低 12.82 dB。门限从 −12 调到 −18 dB 后，三个截面合计多匹配一个设计深度，也多了十个未匹配峰。 [公开数据与复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
+| [019 · 一帧通过 CRC 的错误数据](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html) | 211,712 次单点注错中，只有一个改写包通过了帧结构和 CRC 检查。取消 Q8 与 Gray 判决核对，序号 1 就会出现。重新勾选，接收端会拒收这包。 [24 字节诊断帧](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
 | [017 · 电流往任何方向转移，能挪多少？](https://7w0nder5.github.io/7w0nder5/#comparison-017) | 68 A、35 °C、40/50/62 mV 三档预算下，把供电点 P9 换到 P13，最差方向的直流余量从约 0.2902 A 增至约 0.3401 A。 [布局复算](https://github.com/7w0nder5/017-diegrid/blob/main/docs/manual.md) |
 | [016 · 频偏两端都通过，中间为什么漏码？](https://7w0nder5.github.io/7w0nder5/#comparison-016) | 四次连续采集，±0.2 ppm 两端都覆盖全部理想码。中间一处漏了 122 个。试试逐次同步。 [采样相位](https://github.com/7w0nder5/016-bitforge/blob/main/docs/density.md) |
 
@@ -27,17 +27,17 @@
 | [016 · 10 位数字校正器](https://github.com/7w0nder5/016-bitforge/blob/main/fpga/README.md) | 17.99 MHz | 1,024 个输入码 | [进位误差](https://github.com/7w0nder5/016-bitforge/blob/main/docs/carry.md) |
 | [020 · 等间隔输入与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) | 56.65–58.81 MHz | 262,144 个连续输入码及 5,120 个回放窗口 | [梁的静态吸合](https://github.com/7w0nder5/020-pullinlab/blob/main/docs/beam.md) |
 
-020 每拍接收 13 位，逐点传输至少需要 665.6 Mbit/s。连续输入版每 512 点只回传一个事件摘要。固定回放版利用已知工况顺序，由 20,480 字节复原完整的 81,928 字节结果。[查看 MEMS 动态模型](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html#experiment)
+020 每拍接收一个 13 位码。逐点回传需要至少 665.6 Mbit/s，串口跟不上。连续输入时，每 512 点发一包，记录是否报警和首次报警的位置。固定回放时，电脑已知工况顺序，凭收到的 20,480 字节就能还原全部 81,928 字节的结果。[查看 MEMS 动态模型](https://7w0nder5.github.io/7w0nder5/labs/020-pullinlab.html#experiment)
 
 [![LaneScope 仿真，同一帧 8,192 位，直接判决错 1,405 位，前馈与反馈均衡后错 11 位](assets/019-lanescope.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路
 
-**同一段背板上的三种判决结果。** 上图的 370 mm 仿真链路传了 8,192 位。直接判决错 **1,405** 位，加前馈均衡后错 **33** 位，再加判决反馈后错 **11** 位。
+上图是 370 mm 背板的仿真眼图。同样的 8,192 位数据，直接在 ADC 输出端判决，错了 **1,405** 位。加上前馈均衡后错 **33** 位，再加判决反馈后错 **11** 位。
 
 同样的载荷换到 600 mm 链路，加入反馈后反而比单用前馈均衡**多错 95 位**。[复算六种线长](https://github.com/7w0nder5/019-lanescope/blob/main/tests/feedback-crossover.test.mjs)
 
-换成 131,072 条模拟通道一起看，反馈让更多通道受益，总错误数却增加了。[按速率和线长拆开看 ↗](https://7w0nder5.github.io/019-lanescope/#contrast)
+在 131,072 条仿真通道中，加反馈后误码减少的通道多于误码增加的通道，但总误码数上升了。[按速率和线长拆开看 ↗](https://7w0nder5.github.io/019-lanescope/#contrast)
 
 同一份 SystemVerilog 跑完六种系数配置，共核对 [42.52 亿个仿真周期](https://7w0nder5.github.io/019-lanescope/#precision)。在 65,536 条留出通道上，[小数从 14 位减到 12 位](https://7w0nder5.github.io/019-lanescope/#pairs)，合计少错 **1,355,408 位**。再和 [10 位小数对照](https://7w0nder5.github.io/019-lanescope/#pairs?formatA=12&formatB=10)，只差 157 位，误码率差的配对 95% 区间跨过零。
 
@@ -54,7 +54,7 @@
 | [018 · EchoLoom](https://github.com/7w0nder5/018-echoloom) · 超声阵列成像 | [016 · BitForge](https://github.com/7w0nder5/016-bitforge) · SAR ADC 设计 |
 | :--- | :--- |
 | [![EchoLoom](assets/018-echoloom.png)](https://7w0nder5.github.io/018-echoloom/#refraction) | [![BitForge](assets/bitforge.png)](https://7w0nder5.github.io/016-bitforge/#gradient) |
-| 同一组回波，直线模型把最亮点放在了空处。加入折射后，峰值回到预设的 **(2, 18) mm**。 | 一颗仿真的 10 位 ADC 有 **6 个缺码**。校准后有效位数从 8.29 升至 9.93，缺码仍然存在。 |
+| 用同一组仿真回波成像，按直线声路计算时，最亮点落在没有反射体的位置。计入折射后，峰值回到预设的 **(2, 18) mm**。 | 一颗仿真的 10 位 ADC 有 **6 个缺码**。校准后有效位数从 8.29 升至 9.93，缺码仍然存在。 |
 | [对照两幅图 ↗](https://7w0nder5.github.io/018-echoloom/#refraction) · [钢件实测](https://7w0nder5.github.io/018-echoloom/#steel) · [独立复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/results.md) | [跟踪逐位判决 ↗](https://7w0nder5.github.io/016-bitforge/#gradient) · [数字校准](https://7w0nder5.github.io/016-bitforge/#gradient/fit) · [RTL 验证](https://github.com/7w0nder5/016-bitforge/blob/main/docs/rtl.md) |
 
 ### 射频与光学测量

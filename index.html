@@ -9,7 +9,7 @@
   <title>7w0nder5 · FPGA 时序、超声成像与 ADC 采样实验</title>
   <link rel="canonical" href="https://7w0nder5.github.io/7w0nder5/">
   <meta property="og:title" content="7w0nder5 · 电子科学与技术实验">
-  <meta property="og:description" content="降低串口速率、改变超声成像门限、插入一个字节。在线复现三种工程失效。">
+  <meta property="og:description" content="对照串口相邻两拍的忙信号，查看焊件 B 的 30 mm 反射峰，回放插入 E5 后仍通过 CRC 的错帧。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://7w0nder5.github.io/7w0nder5/">
   <meta property="og:image" content="https://7w0nder5.github.io/7w0nder5/assets/019-lanescope.png">
@@ -40,7 +40,7 @@
       <div>
         <p class="eyebrow" data-copy="school">上海交通大学 · 电子科学与技术</p>
         <h1 id="identity" data-copy="heading">电子仿真与工程验证</h1>
-        <p class="summary" data-copy="summary">这里收录了我做的电子实验。焊缝成像用的是公开回波，串口和接收机用仿真记录回放。</p>
+        <p class="summary" data-copy="summary">我用公开的超声回波重建焊缝截面，也用仿真波形检查串口发送器在哪一拍接受请求、PAM4 接收机在哪个符号上判错。</p>
       </div>
       <div class="resume-links">
         <a id="sheet" href="projects.html" class="cta" data-copy="sheet">一页项目选集 →</a>
@@ -50,9 +50,9 @@
     <section class="quick" aria-labelledby="quick-head">
       <h2 id="quick-head" data-copy="quick">实验记录</h2>
       <div>
-        <a data-demo="20" href="labs/020-uniform.html"><small>020　/　FPGA · UART</small><strong data-copy="qClock">串口发送器的第 367 拍</strong><span data-copy="qClockAction">对照相邻两拍的忙信号 →</span></a>
-        <a data-demo="18" href="labs/018-echoloom.html#steel"><small>018　/　FMC · TFM</small><strong data-copy="qEcho">焊件 B 的 30 mm 反射峰</strong><span data-copy="qEchoAction">查看截面和完整峰表 →</span></a>
-        <a data-demo="19" href="labs/019-telemetry.html"><small>019　/　PAM4 · CRC</small><strong data-copy="qLink">一帧通过 CRC 的错误数据</strong><span data-copy="qLinkAction">对齐插入前后的字节 →</span></a>
+        <a data-demo="20" href="labs/020-uniform.html"><small>020　/　FPGA · UART</small><strong data-copy="qClock">串口发送器的第 367 拍</strong><span data-copy="qClockAction">比较第 367 和 368 拍的忙信号 →</span></a>
+        <a data-demo="18" href="labs/018-echoloom.html#steel"><small>018　/　FMC · TFM</small><strong data-copy="qEcho">焊件 B 的 30 mm 反射峰</strong><span data-copy="qEchoAction">调低门限，看哪些峰进了表 →</span></a>
+        <a data-demo="19" href="labs/019-telemetry.html"><small>019　/　PAM4 · CRC</small><strong data-copy="qLink">插入 E5 后仍通过 CRC 的帧</strong><span data-copy="qLinkAction">对照包尾多出的字节 23 →</span></a>
       </div>
     </section>
     <div class="deck-top">
@@ -83,7 +83,7 @@
     </section>
     <noscript>请启用 JavaScript，或在 labs 目录直接打开实验。Enable JavaScript or open a file in the labs folder.</noscript>
   </main>
-  <footer class="wrap"><span data-copy="footer">本地索引不联网。源码和在线实验链接需要网络。</span><a href="sources.json" data-copy="source">来源与校验值</a></footer>
+  <footer class="wrap"><span data-copy="footer">目录和内置实验可离线打开。查看源码或访问独立站需要联网。</span><a href="sources.json" data-copy="source">来源与校验值</a></footer>
   <dialog aria-labelledby="detail-name"><button id="close" class="close" type="button">×</button><div id="detail"></div></dialog>
 </body>
 </html>

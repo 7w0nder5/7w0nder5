@@ -184,27 +184,27 @@
     }
   },
   "018-echoloom": {
-    "commit": "175fcde53fb0b3d41ecc6c79cefe821ba6254fb1",
+    "commit": "7c617439d528f4f70d5c2d3d92f15ce458dbb622",
     "files": {
       "labs/018-echoloom.html": {
         "source": "docs/index.html",
-        "sha256": "97d2a5a591530ad943c049c38c1a93cf33dcb5ea176c1573e5a7b13a294604d5",
-        "bytes": 846931
+        "sha256": "4fbd92bc7f016e9d8c1ef27dc95b257fb5922b27cd21c1ba9e7c6df5a61fef8d",
+        "bytes": 852914
       },
       "assets/018-echoloom.png": {
         "source": "docs/overview.png",
-        "sha256": "dce2c0eec3eb6265d260896a3802d46cf44ee1c4328957f235cb5e54f761a8c9",
-        "bytes": 252081
+        "sha256": "46b754ff2e94a389f8269d2510b5c8d3601690f924d31028676763642060eb2b",
+        "bytes": 251589
       }
     }
   },
   "019-lanescope": {
-    "commit": "1c1ce076bd52266790178a7e58472999fba6114f",
+    "commit": "065dd5a27215bcb4f26eff697ca839c68b52103f",
     "files": {
       "labs/019-lanescope.html": {
         "source": "docs/index.html",
-        "sha256": "57a24c03c82f1b4557c621a7870050b487f096b4f919437b0fe556a23f2255b0",
-        "bytes": 538666
+        "sha256": "498742b74b024a411ad24a3a48d51ee2bcedc9b1c37decd66d2e3efd1c9f0006",
+        "bytes": 552724
       },
       "assets/019-lanescope.png": {
         "source": "docs/overview.png",
@@ -213,33 +213,33 @@
       },
       "labs/019-telemetry.html": {
         "source": "docs/telemetry.html",
-        "sha256": "abc15e970aa965142414fb4cf1a9c1694db8a458a5b376db6fd0a4d4763c0b22",
-        "bytes": 18849
+        "sha256": "81b4dfd9b277c3e7751071786d4c205159285788840c7229d539b5a4190540ed",
+        "bytes": 19759
       }
     }
   },
   "020-pullinlab": {
-    "commit": "9706cb91ad4684591f7e6df13cee0e08f8404b26",
+    "commit": "522c9f8f6016c7c0a9c6e49ab079fa41745b9e6d",
     "files": {
       "labs/020-pullinlab.html": {
         "source": "docs/index.html",
-        "sha256": "830edaec8107d3806f9e3c10dfc380a6181c0e79d16ba13a3434c99dab66d03d",
-        "bytes": 8379965
+        "sha256": "b969022b80320da85b8ca1a77117bc56654083caea54bd7ed707a0902500c00d",
+        "bytes": 8388284
       },
       "assets/020-pullinlab.png": {
         "source": "docs/overview.png",
-        "sha256": "8200f4d0a1ea2428730b3223b61ea4fb0661adca167418a1e63f743a1a87992a",
-        "bytes": 188084
+        "sha256": "26407c7b2b70837b852e1f8d50b8bd3079eca300a9c289ea3914c1d924ad8e94",
+        "bytes": 190165
       },
       "labs/020-rate.html": {
         "source": "docs/rate.html",
-        "sha256": "1f20171f7f693f35ef641c8b88f1a0ccd60a03c1331669a43fd4c975f25222fe",
-        "bytes": 72066
+        "sha256": "011a5aa0beb19b031ac3a6206907e843ba850cbf672b38cfd0b84fe35f83bf18",
+        "bytes": 72470
       },
       "labs/020-uniform.html": {
         "source": "docs/uniform.html",
-        "sha256": "ab93149b290ed8b3046677ea554fe57ec06095a6e7786787cb2aed12aaae8be6",
-        "bytes": 17232
+        "sha256": "34cb0b1a8357a2270410dfb184ca755897700ddf02dee45a56b45ecadc5e898e",
+        "bytes": 17849
       }
     }
   }
