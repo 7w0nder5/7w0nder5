@@ -4,9 +4,9 @@
 
 | 进入实验 | 先看这组对照 |
 | --- | --- |
-| [020 · 51.2 MHz 采样，串口来得及吗？](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html) | 把 6 Mbaud 改成 3 Mbaud。最短回放窗口从富余 4 拍变成少 337 拍。 [时钟与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) |
-| [018 · 焊缝里第二个峰藏在哪里？](https://7w0nder5.github.io/018-echoloom/#steel) | 公开实测的 B 试件中间截面，30 mm 处的峰低了 12.82 dB。把门槛从 −12 调到 −18 dB，三个截面合计多匹配一个标称深度，也多出十个未匹配峰。 [公开数据与复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
-| [019 · 插错一个字节，CRC 仍通过？](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html) | 在 211,712 次单点注错中，帧结构和 CRC 放过一个改写包。打开 Q8 与 Gray 判决核对，观察这个包怎样被拦住。 [24 字节诊断帧](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
+| [020 · 串口发送器的第 367 拍](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html) | 把 6 Mbaud 改成 3 Mbaud。最短回放窗口从富余 4 拍变成少 337 拍。 [时钟与回放](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md) |
+| [018 · 焊件 B 的 30 mm 反射峰](https://7w0nder5.github.io/018-echoloom/#steel) | 公开实测的 B 试件中间截面，30 mm 处的峰低了 12.82 dB。把门槛从 −12 调到 −18 dB，三个截面合计多匹配一个标称深度，也多出十个未匹配峰。 [公开数据与复算](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
+| [019 · 一帧通过 CRC 的错误数据](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html) | 在 211,712 次单点注错中，帧结构和 CRC 放过一个改写包。加上 Q8 与 Gray 判决核对后，该包被拒收。 [24 字节诊断帧](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
 | [017 · 电流往任何方向转移，能挪多少？](https://7w0nder5.github.io/7w0nder5/#comparison-017) | 68 A、35 °C、40/50/62 mV 三档预算下，把供电点 P9 换到 P13，最差方向的直流余量从约 0.2902 A 增至约 0.3401 A。 [布局复算](https://github.com/7w0nder5/017-diegrid/blob/main/docs/manual.md) |
 | [016 · 频偏两端都通过，中间为什么漏码？](https://7w0nder5.github.io/7w0nder5/#comparison-016) | 四次连续采集，±0.2 ppm 两端都覆盖全部理想码。中间一处漏了 122 个。试试逐次同步。 [采样相位](https://github.com/7w0nder5/016-bitforge/blob/main/docs/density.md) |
 
@@ -33,7 +33,7 @@
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 高速串行链路
 
-**同一段背板，接收机能挽回多少误码？** 上图的 370 mm 仿真链路传了 8,192 位。直接判决错 **1,405** 位，加前馈均衡后错 **33** 位，再加判决反馈后错 **11** 位。
+**同一段背板上的三种判决结果。** 上图的 370 mm 仿真链路传了 8,192 位。直接判决错 **1,405** 位，加前馈均衡后错 **33** 位，再加判决反馈后错 **11** 位。
 
 同样的载荷换到 600 mm 链路，加入反馈后反而比单用前馈均衡**多错 95 位**。[复算六种线长](https://github.com/7w0nder5/019-lanescope/blob/main/tests/feedback-crossover.test.mjs)
 

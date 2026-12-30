@@ -1,77 +1,279 @@
 <!doctype html>
 <html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>PullInLab · 51.2 MHz</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PullInLab · 51.2 MHz 采样与 UART 发送时序</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#15303b;font:16px/1.62 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:950px;margin:auto;padding:4vh 20px}header,section,footer{padding:25px 32px;background:white;border-bottom:1px solid #c1d4ce}header{background:#0c2f38;color:#fff;border-top:5px solid #38c9a5}nav{display:flex;align-items:center;justify-content:space-between;color:#9ee6d5;font-size:14px}h1{font-size:clamp(25px,4vw,37px);margin:14px 0 6px;line-height:1.3}h2{font-size:19px;margin:0}p{margin:9px 0}a{color:#006854}nav a{color:white}select,button{font:inherit;max-width:100%;padding:7px 10px;border:1px solid #98b8b0;border-radius:5px;background:white;color:#133641}button{cursor:pointer;margin:5px 5px 5px 0}button:hover{background:#e0f6ed}button:focus-visible,select:focus-visible{outline:3px solid #d88233}label{display:grid;gap:4px;font-size:15px}.controls{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:15px;margin-top:17px}.chart{display:flex;height:27px;margin:17px 0 8px;border-radius:4px;overflow:hidden;background:#dbe7e5}.chart i{display:block;background:#187465}.chart i+ i{background:#366996}.late i+ i{background:#b34929}output{font-size:24px;font-weight:700;color:#076957}output.late{color:#9c351e}small,footer{font-size:14px;color:#435d64}.mono,output{font-variant-numeric:tabular-nums}.mono{padding:10px 0}strong{color:#006555}
-@media(max-width:660px){main{padding:0}section,header,footer{padding:19px 16px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}label:first-child{grid-column:span 2}}
-</style></head><body><main>
-<header><nav>020　/　PullInLab　·　FPGA<a id="lang" href="?lang=en">EN</a></nav>
-<h1 id="title"></h1><p id="intro"></p></header>
-<section><h2 id="experiment"></h2>
+*{box-sizing:border-box}
+:root{--ink:#1c2730;--ink2:#485561;--blue:#214c70;--red:#a4371a;--rule:#cdd3d6;--paper:#fff;--mono:Consolas,"Liberation Mono",monospace;--book:Cambria,"Noto Serif SC","Songti SC",SimSun,serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 "Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1096px;padding:0 48px;margin:auto}
+nav,.tools,.pair,footer,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+nav{padding:19px 0 14px;border-bottom:2px solid var(--ink);font-size:14px;color:var(--ink2)}
+nav strong{font:700 23px/1.4 var(--book);color:var(--ink);margin-right:12px}
+h1,h2{font-family:var(--book);font-weight:680;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,37px);line-height:1.35;margin:32px 0 8px}
+h2{font-size:clamp(21px,2.55vw,25px);line-height:1.4;margin:0}
+p{margin:9px 0;max-width:54em}
+#intro{color:var(--ink2);max-width:49em;margin-bottom:24px}
+section{margin-top:32px;border-top:1px solid var(--ink);padding-top:18px}
+section:first-of-type{margin-top:0}
+button,a{font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+button{padding:6px 1px;border:none;background:none;text-align:left}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--red)}
+button[aria-pressed=true]{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+label,small,footer,.tools,figcaption{font-size:14px}
+small,figcaption,footer{display:block;line-height:1.65;color:var(--ink2)}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:16px 0 7px}
+.controls label{align-content:end;display:grid}
+select,input{width:100%;accent-color:var(--blue)}
+select{display:block;margin-top:5px;border:1px solid #96a3aa;border-radius:2px;color:inherit;background:#fff;font:18px/1.5 var(--mono);padding:8px;min-width:0}
+input[type=range]{height:26px;cursor:pointer;margin:2px 0 0;display:block}
+figure{margin:16px 0}
+svg{width:100%;display:block;overflow:visible}
+output,.mono,strong,td{font-variant-numeric:tabular-nums}
+.mono,output{font-family:var(--mono)}
+.late,.risk{color:var(--red)}
+footer{border-top:1px solid var(--ink);margin:34px 0 48px;padding-top:14px}
+footer a+a{margin-left:18px}
+@media(max-width:730px){
+ main{padding-inline:21px}body{font-size:15px}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ h1{margin-top:22px}
+ section{margin-top:24px;padding-top:16px}
+ nav{padding:13px 0 10px}nav strong{font-size:20px}
+ figcaption,small{font-size:13px}
+ .tools,.pair{gap:4px 14px}
+}
+@media(max-width:360px){main{padding-inline:14px}.tools,nav{font-size:13px}nav strong{margin-right:5px}}
+@media print{main{max-width:none;padding:0}figure,section{break-inside:avoid}nav a,button{display:none}}
+
+#result{font:650 clamp(21px,3vw,26px)/1.4 var(--book);color:var(--blue)}
+#result.late{color:var(--red)}
+#meter{font:clamp(14px,1.7vw,17px)/1.6 var(--mono);overflow-wrap:anywhere}
+#timing,#trace-note{color:var(--ink2);font-size:14px}
+#trace-note{min-height:1.6em}
+#scope{margin-top:12px}
+#edge-summary{font-weight:600;color:var(--blue)}
+#edge-summary.late{color:var(--red)}
+#trace{margin:0}
+#alarm{color:var(--blue)}
+.controls{grid-template-columns:1.35fr 1fr 1fr}
+.tools{justify-content:flex-start}
+#scope,#account{padding-top:10px;border-top:1px solid var(--rule)}
+#exampleText{margin:10px 0 17px}
+#account{margin-top:16px}
+#edge{font-size:14px}
+@media(max-width:550px){
+ .controls{grid-template-columns:1fr 1fr}
+ .controls label:first-child{grid-column:span 2}
+ .row{align-items:baseline;gap:5px}
+ .controls select{font-size:16px}
+}
+</style>
+</head>
+<body><main>
+<nav><span><strong>PullInLab</strong>020　/　UART</span><a id="lang" href="?lang=en" hreflang="en">EN</a></nav>
+<h1 id="title"></h1><p id="intro"></p>
+<section aria-labelledby="experiment">
+<div class="row"><h2 id="experiment"></h2><output id="result" for="window bytes baud" aria-live="polite"></output></div>
 <div class="controls">
-<label><span id="wl"></span><select id="window"><option value="372">372</option><option value="408">408</option><option value="458">458</option><option value="512">512</option><option value="780">780</option></select></label>
+<label><span id="wl"></span><select id="window"><option>366</option><option>367</option><option>368</option><option>369</option><option selected>372</option><option>408</option><option>458</option><option>512</option><option>780</option></select></label>
 <label><span id="pl"></span><select id="bytes"><option>4</option><option>8</option><option>16</option></select></label>
 <label><span id="bl"></span><select id="baud"><option selected>6</option><option>3</option><option>1</option></select></label>
-</div><p><button id="short"></button><button id="live"></button><button id="slow"></button></p>
-<div aria-live="polite"><output id="result"></output><div class="chart" aria-hidden="true"><i id="prep"></i><i id="line"></i></div>
-<div class="mono" id="meter"></div><p id="timing"></p></div>
-<small id="scope"></small></section>
-<section><h2 id="example"></h2><p id="exampleText"></p>
-<label><span id="last"></span><input id="begin" type="range" min="504" max="511" value="508"></label>
-<p><strong id="alarm" aria-live="polite"></strong></p><small id="boundary"></small></section>
-<footer><p id="limit"></p><a id="source" href="https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md"></a></footer></main>
+</div>
+<div class="tools"><button id="short"></button><button id="live"></button><button id="slow"></button></div>
+<figure><svg id="budget" role="img"></svg><figcaption id="meter"></figcaption></figure>
+<p id="timing"></p>
+<small id="scope"></small>
+</section>
+<section aria-labelledby="edge-title">
+<div class="row"><h2 id="edge-title"></h2><span id="edge-summary" role="status"></span></div>
+<p id="edge"></p>
+<div class="tools"><button id="early"></button><button id="ready"></button><button id="later"></button></div>
+<figure id="trace"><svg id="samples" role="img"></svg><figcaption id="trace-note"></figcaption></figure>
+<p id="account"></p>
+</section>
+<section aria-labelledby="example">
+<h2 id="example"></h2><p id="exampleText"></p>
+<label><span id="last"></span>　<output id="start" for="begin"></output><input id="begin" type="range" min="504" max="511" value="508"></label>
+<figure><svg id="hits" role="img"></svg><figcaption id="alarm" aria-live="polite"></figcaption></figure>
+<small id="boundary"></small>
+</section>
+<footer><p id="limit"></p><a id="source" href="https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.md"></a>
+<a href="https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/stream.sv">RTL ↗</a>
+<a href="https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/wave_tb.sv">wave_tb.sv ↗</a></footer>
+</main>
 <script>
+'use strict'
 function budget(windowClocks,bytes,baud){
-  const wire=Math.ceil(bytes*10*51.2/baud)
+  const wire=Math.ceil(bytes*512/baud)
   const overhead=26
   return {wire,overhead,slack:windowClocks-wire-overhead}
 }
+// Separate 4-byte test vector. Edges are numbered from the first accepted send.
+// send changes on the falling edge. Other values are sampled after the rising edge.
+function sample(gap,cycle){
+  const complete=25+budget(372,4,6).wire
+  const accepted=gap>complete
+  return {
+    send:Number(cycle===gap||cycle===0),
+    busy:Number(cycle<complete || (accepted&&cycle>=gap&&cycle<gap+complete)),
+    overrun:Number(!accepted&&cycle>=gap)
+  }
+}
+function trigger(start){return start+3<512?start+3:null}
 const en=new URLSearchParams(location.search).get('lang')==='en'
 const el=id=>document.getElementById(id)
 const t=(a,b)=>en?b:a
 const put=(id,a,b)=>el(id).textContent=t(a,b)
 if(en){
  document.documentElement.lang='en'
+ document.title='PullInLab · 51.2 MHz input and UART timing'
  el('lang').href='?lang=zh'
+ el('lang').hreflang='zh'
  el('lang').textContent='中文'
  el('source').href=el('source').href.replace('README.md','README.en.md')
 }
-put('title','每 19.53125 ns 来一个码，串口跟得上吗？','Can UART keep up with one code every 19.53125 ns?')
-put('intro','外部时钟固定为 51.2 MHz。每窗发一份事件摘要，下一窗不等串口。把包长从 4 改成 8 字节，看看会发生什么。','The external clock stays at 51.2 MHz. Send one event per window without pausing the next. Try doubling the packet size.')
-put('experiment','一包必须在下一次请求前发完','Finish before the next request')
-put('wl','两次请求间隔 / 拍','Request interval / clocks')
-put('pl','包长 / 字节','Bytes per packet')
+put('title','51.2 MHz 采样与串口发送时序','51.2 MHz input and UART timing')
+put('intro','采样端每 19.53125 ns 读入一个 13 位码。串口每窗只发一条记录。发送器没有队列，第二次请求来早了就会丢掉这一包。','The input takes one 13-bit code every 19.53125 ns. The UART sends one report per window. With no queue, a request arriving while the transmitter is busy is lost.')
+put('experiment','两次发送之间的余量','Time between requests')
+put('wl','请求间隔 / 拍','Request interval / cycles')
+put('pl','包长 / 字节','Packet / bytes')
 put('bl','波特率 / Mbaud','Rate / Mbaud')
 put('short','最短回放窗','Shortest replay')
 put('live','连续输入','Live input')
-put('slow','降到 3 Mbaud','Try 3 Mbaud')
-put('scope','绿色为准备与重新就绪，蓝色为串口占用，超时显示橙色。只有 4 字节、6 Mbaud 经过 RTL 和网表验证。其他组合按相同准备开销估算。','Green covers preparation and rearming. Blue shows wire time, orange signals overrun. Only 4 bytes at 6 Mbaud were simulated in RTL and a generic netlist. Alternatives use the same overhead.')
-put('example','窗口最后一个点能触发吗？','Can the last code trigger?')
-put('exampleText','512 点窗口从 0 编号。设输入从指定位置开始持续达到阈值 1504，连续四点达标才报警。','Each window has 512 samples indexed from zero. The code reaches 1504 at the chosen index and stays high. Four consecutive hits trigger the detector.')
-put('last','首个达标点','First qualifying sample')
-put('boundary','新窗口清零计数。这个规则用于分窗诊断，跨窗脉冲可能被拆开。','The count resets at each window. A pulse spanning a boundary can be split.')
-put('limit','数字输入每拍 13 位，若逐码回传，净载荷就需要 665.6 Mbit/s。连续模式只发首报位置。固定回放可凭已知实验顺序还原 5,120 条结果。未上板，外部时钟、模拟采样与主机接收均未实测。','Raw 13-bit codes require 665.6 Mbit/s before framing. Live mode reports first alarms. The fixed sweep reconstructs 5,120 results using its known order. Board, source clock, analog sampling and host reception remain untested.')
-put('source','查看时序、协议和复算方法 ↗','Timing, protocol and checks ↗')
-function update(){
- const n=Number(el('window').value),bytes=Number(el('bytes').value),baud=Number(el('baud').value)
- const {wire,overhead,slack}=budget(n,bytes,baud)
- const width=Math.max(n,wire+overhead)
- el('prep').style.width=100*overhead/width+'%'
- el('line').style.width=100*wire/width+'%'
- el('line').parentElement.classList.toggle('late',slack<0)
- el('result').classList.toggle('late',slack<0)
- put('result',slack<0?'超出 '+(-slack)+' 拍':'还剩 '+slack+' 拍',slack<0?(-slack)+' clocks over budget':slack+' clocks to spare')
- put('meter',n+' 拍预算 − '+wire+' 拍传输 − 25 拍准备 − 1 拍重新就绪',n+' budget − '+wire+' on wire − 25 preparation − 1 rearm')
- put('timing','窗口 '+(n/51.2).toFixed(4)+' µs，串口占用 '+(wire/51.2).toFixed(4)+' µs。','Window '+(n/51.2).toFixed(4)+' µs. Wire time '+(wire/51.2).toFixed(4)+' µs.')
- const i=Number(el('begin').value)
- put('alarm','从 '+i+' 开始，'+(i<=508?'第 '+(i+3)+' 点报警。':'本窗只有 '+(512-i)+' 个达标点，不报警。'),'Start at '+i+'. '+(i<=508?'Trigger at '+(i+3)+'.':'Only '+(512-i)+' hits. No alarm.'))
+put('slow','降到 3 Mbaud','Replay at 3 Mbaud')
+put('edge-title','第 367 拍的忙信号','Busy at cycle 367')
+put('edge','以下波形独立于上方设置。固定 4 字节、6 Mbaud，两次请求均发送 0x123456。第一包从第 25 拍开始。','Separate test. Both requests carry 0x123456 at 4 bytes and 6 Mbaud. Only the second request moves. The first start bit falls at cycle 25.')
+put('early','间隔 367 拍','367 cycles')
+put('ready','间隔 368 拍','368 cycles')
+put('later','间隔 372 拍','372 cycles')
+put('example','512 点窗口的最后八个样本','Last eight samples of a 512-code window')
+put('exampleText','连续输入时，计数从 0 开始。拖动滑块改变第一个达标点，此后输入保持在阈值 1504。连续四点达标，记录第四点的序号。','Live input uses zero-based indices. Move the start of a sustained run at threshold 1504. The detector records the fourth consecutive hit.')
+put('last','第一个达标点','First hit')
+put('boundary','窗口在第 511 点结束，下一窗从零计数。跨窗脉冲在两边分开统计。','The counter resets after sample 511. Runs on opposite sides of the boundary count separately.')
+put('limit','原始数据率为 665.6 Mbit/s。连续输入只回传窗口首报，无法恢复波形。固定回放按已知工况顺序还原 5,120 条结果。以上为数字仿真与时序计算，尚未上板，未测试外部时钟、模拟采样或主机接收。','Raw payload is 665.6 Mbit/s. Live reports cannot recover the waveform. The fixed sweep reconstructs 5,120 records from known case order. Digital simulation and calculations only. No board, external clock, analog capture or host tests.')
+put('source','协议与仿真记录 ↗','Protocol and simulation ↗')
+// Use CSS pixels for the axes so numerals survive a narrow viewport.
+function graph(svg,height,description){
+  const width=svg.clientWidth
+  svg.setAttribute('height',height)
+  svg.setAttribute('aria-label',description)
+  svg.replaceChildren()
+  const add=(tag,attrs,value)=>{
+    const item=document.createElementNS('http://www.w3.org/2000/svg',tag)
+    for(const [key,v] of Object.entries(attrs))item.setAttribute(key,v)
+    if(value!==undefined)item.textContent=value
+    svg.append(item)
+    return item
+  }
+  const ink='#263441',blue='#214c70',red='#a4371a',line='#c8d0d4'
+  return {width,ink,blue,red,line,add,
+    mark:(x1,y1,x2,y2,stroke=line,dash='none',weight=1)=>
+      add('line',{x1,y1,x2,y2,stroke,'stroke-dasharray':dash,'stroke-width':weight}),
+    label:(x,y,value,anchor='middle',fill=ink,size=13)=>
+      add('text',{x,y,fill,'text-anchor':anchor,'font-size':size,'font-family':'Consolas,"Noto Sans SC","Microsoft YaHei",monospace'},value),
+    bar:(x,y,w,h,fill)=>add('rect',{x,y,width:w,height:h,fill})}
 }
-function preset(n,b){el('window').value=n;el('bytes').value=4;el('baud').value=b;update()}
-el('short').onclick=()=>preset(372,6)
-el('live').onclick=()=>preset(512,6)
-el('slow').onclick=()=>preset(372,3)
-document.addEventListener('input',update)
-update()
-</script></body></html>
+
+function paintBudget(){
+  const n=Number(el('window').value),bytes=Number(el('bytes').value),baud=Number(el('baud').value)
+  const {wire,overhead,slack}=budget(n,bytes,baud)
+  const total=wire+overhead,extent=Math.max(n,total)
+  const calc=bytes===4&&baud===6
+  const end=slack<0?t('超出 '+(-slack)+' 拍',(-slack)+' cycles over'):slack===0?t('刚好就绪 · 0 拍','Ready · 0 spare'):t('还剩 '+slack+' 拍',slack+' cycles spare')
+  el('result').classList.toggle('late',slack<0)
+  el('result').textContent=end
+  const words=t('请求间隔','Interval')+' '+n+' − '+t('准备','Prep')+' 25 − TX '+wire+' − '+t('重新就绪','Rearm')+' 1 = '+slack+t(' 拍',' cycles')
+  el('meter').textContent=words
+  const {width:w,mark,label,bar,ink,blue,red}=graph(el('budget'),134,words)
+  const x=k=>6+(w-12)*k/extent
+  const span=n=>x(n)-x(0)
+  const align=value=>value<90?'start':value>w-90?'end':'middle'
+  const lead=n+' '+t('拍后再请求','cycles to next request')
+  label(x(n),16,lead,align(x(n)),ink)
+  mark(x(n),21,x(n),90,ink,'4 3')
+  bar(x(0),30,span(n),11,'#b8c9d7')
+  bar(x(0),59,span(25),22,'#8b7257')
+  bar(x(25),59,span(wire),22,blue)
+  if(slack<0)bar(x(n),59,span(-slack),22,red)
+  if(slack>0)bar(x(total),59,span(slack),22,'#e8ecef')
+  mark(x(total),51,x(total),95,slack<0?red:ink,'none',1.5)
+  const txt=t('最早可接收 ','Ready at ')+total
+  label(x(total),113,txt,align(x(total)),slack<0?red:ink)
+  if(span(wire)>58)label(x(25+wire/2),75,'TX '+wire,'middle','white')
+  if(x(total)>246)label(x(0),113,t('0　首次请求','0   First request'),'start')
+  put('timing','两次请求相隔 '+(n/51.2).toFixed(4)+' µs，在线传输占 '+(wire/51.2).toFixed(4)+' µs。'+(slack<0?'新请求到达时，上一包还没有释放发送器。':'第二次请求可以被接收。'),
+    'Interval '+(n/51.2).toFixed(4)+' µs. Wire time '+(wire/51.2).toFixed(4)+' µs. '+(slack<0?'The transmitter is still busy at the second request.':'The second request can be accepted.'))
+  el('scope').textContent=t('上条是请求间隔，下条按 8N1 分解。棕色为校验与装载，蓝色为发送，红色为超时。','Top row shows the request interval. Below, brown is preparation, blue is 8N1 wire time and red is the excess. ')+
+    (calc?t('4 字节、6 Mbaud 已做 RTL 和网表仿真。上图按所选间隔计算。','RTL and netlist tests used 4 bytes at 6 Mbaud. This chart uses the selected interval.'):
+    t('当前组合仅作估算，沿用 25 拍准备和 1 拍重新就绪。RTL 和网表只验证了 4 字节、6 Mbaud。','Estimate with 25 cycles to prepare and 1 to rearm. Only 4 bytes at 6 Mbaud were tested in RTL and netlist simulation.'))
+  for(const [button,period,rate] of presets)el(button).setAttribute('aria-pressed',n===period&&baud===rate&&bytes===4)
+}
+let gap=367
+function paintTrace(){
+  const busy=sample(gap,gap-1).busy
+  const desc=gap+t(' 拍 · ',' cycles · ')+(busy?t('拒收 · overrun = 1','Rejected · overrun = 1'):t('接收 · overrun = 0','Accepted · overrun = 0'))
+  el('edge-summary').textContent=desc
+  el('edge-summary').classList.toggle('late',Boolean(busy))
+  const {width:w,label,mark,add,red,blue}=graph(el('samples'),188,desc)
+  const left=365,last=gap+2,step=(w-93)/(last-left)
+  const x=k=>73+(k-left)*step
+  for(let i=left;i<=last;i++){
+    const hot=i===gap
+    mark(x(i),10,x(i),153,hot?red:'#d6dce1',hot?'4 3':'none')
+    if(step>=30||hot||(Math.abs(i-gap)>1&&i%2===1))
+      label(x(i),173,i,'middle',hot?red:blue)
+  }
+  label(0,173,t('拍','cycle'),'start')
+  for(const [index,key] of ['send','busy','overrun'].entries()){
+    const y=42+index*49,level=i=>y-23*sample(gap,i)[key]
+    label(0,y-7,key,'start')
+    let d='M'+x(left)+' '+level(left)
+    for(let i=left+1;i<=last;i++)if(level(i)!==level(i-1))d+=' H'+x(key==='send'?i-.5:i)+' V'+level(i)
+    d+=' H'+x(last)
+    add('path',{d,fill:'none',stroke:key==='overrun'&&busy?red:blue,'stroke-width':2})
+  }
+  add('circle',{cx:x(gap),cy:19,r:3.5,fill:red})
+  for(const [key,k] of gaps)el(key).setAttribute('aria-pressed',gap===k)
+  put('trace-note','红线标出第二个 send 被采样的上升沿。busy 沿前为 '+busy+'，沿后为 '+sample(gap,gap).busy+'。','The red line marks the second send. Busy reads '+busy+' before the edge and '+sample(gap,gap).busy+' after it.')
+  el('account').textContent=busy?
+    t('第 367 拍清掉 busy。发送器判断能否接收时读到的仍是旧值 1，故置位 overrun。下一拍 send 已撤销，TX 线上只会出现一包。','Cycle 367 clears busy. The admission check still sees its old value, 1. Overrun latches and the pulse expires before the next edge. Only one packet is sent.'):
+    t('第 '+gap+' 拍检测到 busy 为 0。再过 25 拍，第二包从第 '+(gap+25)+' 拍开始发送。','Busy is low at cycle '+gap+'. After 25 preparation cycles the second packet starts at cycle '+(gap+25)+'.')
+}
+function paintAlarm(){
+  const start=Number(el('begin').value),at=trigger(start)
+  el('start').textContent=start
+  const text=t('从 '+start+' 开始，'+(at===null?'本窗只有 '+(512-start)+' 个达标点，不报警。':'第 '+at+' 点报警。'),'From '+start+', '+(at===null?'only '+(512-start)+' hits. No alarm.':'alarm at '+at+'.'))
+  el('alarm').textContent=text
+  const {width:w,label,bar,mark,blue,red}=graph(el('hits'),93,text)
+  const step=w/8
+  for(let i=504;i<=511;i++){
+    const x=(i-504+.5)*step
+    const high=i>=start
+    const color=i===at?red:high?blue:'#e3e7eb'
+    bar(x-step*.44,10,step*.88,35,color)
+    label(x,32,high?i-start+1:'–','middle',high?'white':blue)
+    label(x,67,i,'middle',i===at?red:blue)
+    if(i===at)mark(x-11,73,x+11,73,red,'none',2)
+  }
+}
+const presets=[['short',372,6],['live',512,6],['slow',372,3]]
+for(const [id,n,b] of presets)el(id).onclick=()=>{
+  el('window').value=n
+  el('bytes').value=4
+  el('baud').value=b
+  paintBudget()
+}
+const gaps=[['early',367],['ready',368],['later',372]]
+for(const [id,k] of gaps)el(id).onclick=()=>{gap=k;paintTrace()}
+for(const id of ['window','bytes','baud'])el(id).onchange=paintBudget
+el('begin').oninput=paintAlarm
+function redraw(){paintBudget();paintTrace();paintAlarm()}
+window.addEventListener('resize',redraw)
+redraw()
+</script>
+</body></html>

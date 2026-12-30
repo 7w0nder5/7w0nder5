@@ -3,53 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
-<title>LaneScope · UART 诊断帧</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>LaneScope · 串口错帧回放</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#102a3e;font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
-main{max-width:1000px;margin:auto;padding:28px 20px}a{color:#00695b;text-underline-offset:4px}
-header{display:flex;justify-content:space-between;gap:12px;align-items:center;font-weight:700}
-h1{font-size:clamp(26px,4vw,40px);margin:14px 0 6px;line-height:1.2}h2{font-size:18px;margin:0 0 10px}
-p{margin:6px 0 14px}small,footer{font-size:14px}section{background:white;padding:22px;margin:14px 0;border:1px solid #d3dde4;border-radius:12px}
-.options{display:flex;flex-wrap:wrap;gap:8px}button{font:inherit;color:inherit;background:white;border:1px solid #adbcc6;border-radius:5px;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{background:#134058;border-color:#134058;color:white}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #db711e;outline-offset:3px}
-label{display:inline-flex;align-items:center;gap:6px;margin-top:14px;cursor:pointer}input{accent-color:#00695b;min-width:18px;height:18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
-.packet{min-width:0;font-size:14px}.bytes{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;margin:6px 0}
-code{font:600 15px/2.15 Consolas,monospace;text-align:center;background:#e3eef4;color:#173d54;border-radius:3px}code.changed{background:#fbe4cf;color:#81330d}code.check{box-shadow:inset 0 -3px #147769}
-#reason{display:block;background:#e4f3ee;padding:12px;border-left:4px solid #087862}
-#reason.alert{color:#692800;background:#fff0df;border-color:#bd5303}
-table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
-td,th{padding:8px;border-bottom:1px solid #d3dde4}th:first-child,td:first-child{text-align:left}th{background:#f0f4f6;font-size:14px}
-#outcome{font-size:18px;font-weight:650}footer{padding:10px 3px}#source{overflow-wrap:anywhere}
-@media(max-width:660px){main{padding:18px 11px}.grid{grid-template-columns:1fr;gap:6px}section{padding:14px}th,td{padding:5px 3px;font-size:13px}button{padding:6px 10px}header{font-size:14px}}
+*{box-sizing:border-box}
+:root{--ink:#20262c;--blue:#17476c;--red:#ab391b;--faint:#d6d9da;--muted:#515960;--mono:Consolas,"SFMono-Regular","Liberation Mono",monospace;--head:Cambria,"Noto Serif SC","Songti SC",SimSun,serif}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.65 "Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(920px,92%);margin:auto}
+header,footer,.edit,.line,.brand,.tabs,.pair{display:flex;align-items:center}
+header,.edit,.line{justify-content:space-between;gap:16px}
+header{height:64px;border-bottom:1px solid #52575c}
+.brand{gap:10px;color:var(--ink);font:italic 700 25px Cambria,Georgia,serif;text-decoration:none}
+.brand svg{width:34px}
+header small{margin-right:auto;color:var(--muted)}
+a{color:var(--blue);text-underline-offset:.22em}
+a:hover,button:hover,summary:hover{color:var(--red)}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+h1,h2{font-family:var(--head);font-weight:700;line-height:1.45}
+h1{margin:29px 0 5px;font-size:clamp(26px,4vw,34px)}
+h2{font-size:21px;margin:0}
+p{margin:8px 0 14px}
+#intro{font:18px/1.8 var(--head);margin:6px 0 23px}
+.edit{border-block:1px solid #a0a8ae;flex-wrap:wrap;gap:8px 22px}
+.edit h2{font:500 15px/1.5 "Segoe UI","Noto Sans SC",sans-serif;color:var(--muted)}
+.tabs{flex-wrap:wrap;gap:0 22px;flex:1}
+button{position:relative;border:none;background:none;padding:12px 0;font:inherit;cursor:pointer;color:var(--ink);white-space:nowrap}
+button[aria-pressed=true]{color:var(--blue);font-weight:650}
+button[aria-pressed=true]::after{content:"";height:3px;background:currentColor;position:absolute;inset:auto 0 -1px}
+label{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:15px}
+input{width:17px;height:17px;accent-color:var(--blue);margin:0;flex:none}
+.line{flex-wrap:wrap;margin:17px 0 6px}
+#outcome{font:600 18px/1.55 Consolas,"Noto Sans SC",monospace;margin:0}
+#reason{display:block;line-height:1.75;margin:7px 0 16px}
+#reason.alert{color:var(--red);font-weight:550}
+figure{margin:0}
+#tail{padding-top:12px}
+#tail>div{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center}
+#tail strong{font-weight:550}
+.cells{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));text-align:center;align-items:center}
+.cells span{font:600 clamp(15px,3vw,25px)/1.6 var(--mono);padding:3px 0;position:relative}
+.cells span:last-child{border-left:1px dashed #8e969a}
+.cells .crc::after{content:"";position:absolute;inset:auto 5% 0;height:3px;background:var(--blue)}
+.head{border-bottom:1px solid var(--faint);padding-bottom:6px;margin-bottom:6px;color:var(--muted);font-size:14px}
+.head span{font:14px var(--mono);padding:0}
+.hot{color:var(--red)}
+.off{color:#727a80}
+.arrows{height:38px;width:100%;grid-column:2;color:#94a1aa}
+.arrows svg{display:block;height:100%;width:100%;overflow:visible}
+.arrows .changed{color:var(--red)}
+figcaption,small,footer{font-size:14px;color:var(--muted)}
+figcaption{margin-top:12px}
+#legend{padding-bottom:14px;border-bottom:1px solid var(--faint)}
+#stream{position:relative;margin:38px 0 10px;display:flex;height:36px}
+.run{position:relative;display:grid;place-items:center;background:#e8ebed;border-left:1px solid #737c82;font:600 16px var(--mono);color:var(--ink)}
+.run.recovered{background:#c8dce8;color:#103c5d}
+.run.wrong{background:#fae7de;color:var(--red)}
+.run.skip{border:0;background:repeating-linear-gradient(135deg,#fff 0 5px,#cf9077 5px 6px)}
+.run::before{content:attr(data-offset);position:absolute;top:-22px;left:-3px;font:14px var(--mono)}
+.run.recovered::before{color:var(--red);font-weight:700}
+details{border-block:1px solid #aeb8bd;margin:20px 0 32px}
+summary{cursor:pointer;padding:10px 0;color:var(--blue);font-size:15px}
+.pair{align-items:stretch;gap:24px;padding-bottom:16px}
+.packet{flex:1;min-width:0;font-size:14px}
+.bytes{display:grid;grid-template-columns:repeat(8,1fr);row-gap:4px;margin:6px 0}
+code{font:16px/1.9 var(--mono);text-align:center;border-bottom:1px solid var(--faint)}
+code.changed{color:var(--red);background:#fff1e8}
+code.check{border-bottom:2px solid var(--blue)}
+table{width:100%;border-collapse:collapse;text-align:right;font:16px/1.5 var(--mono);margin:14px 0}
+td,th{padding:6px 10px;border-bottom:1px solid var(--faint)}
+tr>:first-child{text-align:left}
+th{font:500 15px/1.5 "Segoe UI","Noto Sans SC",sans-serif}
+thead th{background:#f4f4f1}
+#explain{font-size:15px}
+#source{display:block;overflow-wrap:anywhere}
+footer{border-top:1px solid #aeb8bd;padding:16px 0 36px;gap:14px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:680px){
+  body{font-size:15px}
+  header{height:53px;gap:12px}
+  .brand{font-size:21px;gap:6px}
+  .brand svg{width:29px}
+  h1{margin-top:20px}
+  h2{font-size:19px}
+  #intro{font-size:17px;margin:6px 0 16px}
+  .edit{gap:0 10px}
+  .edit h2{display:none}
+  .tabs{justify-content:space-between;gap:0 9px;font-size:14px}
+  .line{margin-top:14px;gap:7px}
+  label{font-size:14px}
+  #outcome{font-size:16px}
+  #tail>div{grid-template-columns:48px minmax(0,1fr)}
+  #tail strong,.head{font-size:12px}
+  .head span{font-size:12px}
+  .arrows{height:29px}
+  figcaption,small,footer{font-size:13px}
+  .pair{display:block}
+  .packet+.packet{margin-top:12px}
+  td,th{font-size:14px;padding:6px 4px}
+  .run{font-size:14px}
+  details{margin-bottom:24px}
+}
+@media(max-width:420px){
+  .tabs{font-size:13px;gap:0 7px;justify-content:flex-start}
+  .tabs button{padding-block:10px;flex:auto}
+  header small{font-size:12px}
+}
+@media(max-width:365px){header small{display:none}.tabs{font-size:12px;gap:0 6px}}
 </style>
 </head>
 <body>
+<header>
+<a class="brand" id="home" href="https://7w0nder5.github.io/019-lanescope/"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M1 32H6L17 8H39M1 24H8L16 16H39M1 16H8L16 24H39M1 8H6L17 32H39" stroke="#184263" stroke-width="2.4"/><path d="M28 3V37" stroke="#b85b22" stroke-width="2"/></svg>LaneScope</a>
+<small>UART　/　24 B</small><a href="?lang=en" id="language" lang="en">EN</a>
+</header>
 <main>
-<header><span>019　/　LaneScope　·　UART</span><a href="?lang=en" id="language">EN</a></header>
 <h1 id="title"></h1>
 <p id="intro"></p>
-<section>
-<h2 id="choose"></h2>
-<div class="options" id="actions"></div>
+<section aria-labelledby="choose">
+<div class="edit"><h2 id="choose"></h2><div class="tabs" id="actions" role="group" aria-labelledby="choose"></div></div>
+<figure id="tail">
+<div class="head"><span id="offset"></span><div class="cells" id="indices"></div></div>
+<div><strong id="tx"></strong><div class="cells" id="tailTx"></div></div>
+<div aria-hidden="true"><div class="arrows" id="moves"></div></div>
+<div><strong id="rx"></strong><div class="cells" id="tailRx"></div></div>
+<figcaption id="legend"></figcaption>
+</figure>
+<div class="line">
 <label><input type="checkbox" checked id="validate"><span id="guard"></span></label>
-<div class="grid">
+<p id="outcome" aria-live="polite"></p>
+</div>
+<output id="reason"></output>
+<figure><div id="stream" aria-hidden="true"></div><figcaption id="resume"></figcaption></figure>
+<details><summary id="expand"></summary>
+<div class="pair">
 <div class="packet"><strong id="before"></strong><div class="bytes" id="original"></div></div>
 <div class="packet"><strong id="after"></strong><div class="bytes" id="received"></div></div>
 </div>
-<small id="legend"></small>
-<p id="outcome" aria-live="polite"></p>
-<output id="reason"></output>
+</details>
 </section>
 <section>
 <h2 id="sweep"></h2>
-<table><thead id="columns"></thead><tbody id="census"></tbody></table>
+<table aria-labelledby="sweep"><thead id="columns"></thead><tbody id="census"></tbody></table>
 <p id="explain"></p><small id="source"></small>
 </section>
-<footer><a id="method" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md"></a>　·　<a id="python" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/transport.py"></a>　·　<a id="data" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/transport.json"></a></footer>
 <noscript>请启用 JavaScript。 Please enable JavaScript.</noscript>
 </main>
+<footer><a id="method" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md"></a><a id="python" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/transport.py"></a><a id="data" href="https://github.com/7w0nder5/019-lanescope/blob/main/fpga/transport.json"></a></footer>
 <script id="codec">
 // The same 16-byte body is replayed four times with consecutive sequence numbers.
 // P2TX2_P1RX2.s4p, transferred coefficients. See fpga/transport.json.
@@ -81,36 +179,49 @@ function replay(mode,verify) {
   if(mode==='delete')edited.splice(16,1)
   if(mode==='lost')edited.length=0
   const bytes=[...packet(0),...edited,...packet(2),...packet(3)]
-  const seq=[]
+  const seq=[],offsets=[]
   for(let i=0;i+24<=bytes.length;){
     if(!marker.every((x,j)=>x===bytes[i+j])){i++;continue}
     const rec=bytes.slice(i,i+24)
     const check=slicer(rec)
     if(crc(rec)!==0 || (verify && check.gray!==check.expected)){i++;continue}
+    offsets.push(i)
     seq.push(rec[4]*256+rec[5])
     i+=24
   }
-  return {original,edited,seq}
+  const windowBytes=edited.length?bytes.slice(24,48):[]
+  return {original,edited,seq,windowBytes,offsets,total:bytes.length}
 }
 </script>
 <script>
-const en=new URLSearchParams(location.search).get('lang')==='en'
+const params=new URLSearchParams(location.search)
+const en=params.get('lang')==='en'
 const t=(zh,eng)=>en?eng:zh
 const el=id=>document.getElementById(id)
 const text=(id,value)=>el(id).textContent=value
-if(en){document.documentElement.lang='en';text('language','中文');el('language').href='?lang=zh'}
-text('title',t('校验通过，判决就一定正确吗？','Can a checked packet carry a wrong decision?'))
+const hex=n=>n.toString(16).padStart(2,'0').toUpperCase()
+if(en){
+  document.documentElement.lang='en'
+  text('language','中文')
+  el('language').lang='zh-CN'
+  el('home').href+='?lang=en'
+}
+text('title',t('串口错帧回放','UART frame replay'))
 document.title='LaneScope · '+el('title').textContent
-text('intro',t('重放四个 24 字节包，序号为 0、1、2、3。只改动序号 1。先取消判决检查，观察序号与校验，再打开检查。','Replay four 24-byte packets with sequence numbers 0 to 3. Edit only packet 1. Turn the decision check off, then on, and compare the accepted numbers.'))
-text('choose',t('给第二个包注入一次故障','Edit the second packet'))
-text('guard',t('核对首个异常的 Q8 输出与 Gray 判决','Check Q8 against the Gray decision at the first fault'))
-text('before',t('原始包','Original packet'))
-text('after',t('编辑后的字节','Edited bytes'))
-text('legend',t('橙色为与原位置不同的字节，底线标出解码器读取的校验位置 22、23。','Orange marks changed positions. Underlines mark bytes 22 and 23, where the decoder reads the checksum.'))
+text('intro',t('同一条 PAM4 自检记录连发四次，序号从 0 到 3。只改动第 1 号帧，接收端每次从包头读 24 字节。','Four copies of one PAM4 diagnostic record, numbered 0 through 3. Only frame 1 changes. The decoder reads 24 bytes from each header.'))
+text('choose',t('第 1 号帧','Frame 1'))
+text('offset',t('偏移','Offset'))
+text('tx',t('原帧','Sent'))
+text('rx',t('收到','Read'))
+text('guard',t('核对首个异常的 Q8 输出与 Gray 判决','Check Q8 against the recorded Gray decision'))
+text('before',t('第 1 号帧原文','Original frame 1'))
+text('after',t('改动后，未按包长截取','After the edit, before framing'))
+text('expand',t('展开完整十六进制记录','Full hexadecimal record'))
+
 function show(id,bytes,reference){
   const cells=bytes.map((b,i)=>{
     const span=document.createElement('code')
-    span.textContent=b.toString(16).padStart(2,'0').toUpperCase()
+    span.textContent=hex(b)
     span.title=t('字节 ','Byte ')+i
     if(b!==reference[i])span.classList.add('changed')
     if(i===22||i===23)span.classList.add('check')
@@ -119,36 +230,133 @@ function show(id,bytes,reference){
   el(id).replaceChildren(...cells)
   if(!cells.length)text(id,t('整包丢失','Entire packet missing'))
 }
-let mode='insert'
+
+const cases=[
+  ['insert',t('插入 E5','Insert E5')],
+  ['flip',t('翻转一位','Flip one bit')],
+  ['delete',t('删除一字节','Drop a byte')],
+  ['lost',t('丢失整包','Drop packet')],
+  ['clean',t('无故障','Clean')]
+]
+let mode=cases.some(([key])=>key===params.get('edit'))?params.get('edit'):'insert'
+el('validate').checked=params.get('check')!=='0'
+function cell(label,cls=''){
+  const span=document.createElement('span')
+  span.textContent=label
+  span.className=cls
+  return span
+}
+const indices=Array.from({length:9},(_,i)=>i+16)
+el('indices').replaceChildren(...indices.map(i=>cell(i)))
+function tail({original,edited,windowBytes}){
+  // In a truncated frame the 24th byte belongs to the following header.
+  const read=edited.length>24?edited:windowBytes
+  for(const [id,bytes] of [['tailTx',original],['tailRx',read]]){
+    el(id).replaceChildren(...indices.map(i=>{
+      const b=bytes[i]
+      const hot=mode==='lost'||b===undefined?false:
+        mode==='insert'&&(id==='tailTx'?i===23:i===16||i===24)||
+        mode==='delete'&&(id==='tailTx'?i===16:i===23)||
+        mode==='flip'&&i===16
+      const value=cell(b===undefined?'–':hex(b),hot?'hot':b===undefined?'off':'')
+      if(i>=22&&i<24&&b!==undefined)value.classList.add('crc')
+      return value
+    }))
+  }
+  const move=mode==='insert'?1:mode==='delete'?-1:0
+  const lines=[]
+  if(mode!=='lost')for(let i=16;i<24;i++){
+    if(i===16&&mode==='delete')continue
+    const x0=(i-16+.5)*10,x1=x0+10*move
+    const hot=i===23&&mode==='insert'||i===16&&mode==='flip'
+    lines.push('<line x1="'+x0+'" y1="1" x2="'+x1+'" y2="29" stroke="'+
+      (hot?'#ab391b':'currentColor')+'" stroke-width="'+(hot?1.8:1)+'" vector-effect="non-scaling-stroke"/>')
+  }
+  el('moves').innerHTML='<svg viewBox="0 0 90 30" preserveAspectRatio="none">'+lines.join('')+'</svg>'
+  const legend={
+    insert:t('插入点在偏移 16。校验字段由 DE 23 变为 A7 DE，原来的 23 落到了 24 字节窗口外。','E5 enters at offset 16. CRC bytes change from DE 23 to A7 DE, leaving 23 outside the 24-byte window.'),
+    flip:t('偏移 16 的最低位翻转，FE 变为 FF。包尾的校验字节没有改动。','The low bit at offset 16 flips FE to FF. The two stored check bytes stay unchanged.'),
+    delete:t('删掉偏移 16 的 FE。后面的字节左移一格，第 2 号帧包头的 4C 被读进校验字段。','Removing FE at offset 16 pulls the next header’s 4C into the check field.'),
+    lost:t('第 1 号帧没有留下字节。下一个包头紧接着第 0 号帧。','No bytes remain from frame 1. The next header immediately follows frame 0.'),
+    clean:t('上下两行相同。蓝线标出偏移 22 和 23 的 CRC-16 字段。','The rows agree. Blue marks the CRC-16 field at offsets 22 and 23.')
+  }
+  text('legend',legend[mode])
+}
+function timeline({offsets,seq,total}){
+  const spans=[]
+  let end=0
+  function block(start,size,style,label){
+    const node=cell(label,'run '+style)
+    node.style.flexGrow=size
+    node.style.flexBasis='0'
+    if(style!=='skip')node.dataset.offset=start
+    spans.push(node)
+  }
+  for(const [i,start] of offsets.entries()){
+    if(start>end)block(end,start-end,'skip','')
+    const style=seq[i]===2?'recovered':seq[i]===1&&mode!=='clean'?'wrong':''
+    block(start,24,style,'#'+seq[i])
+    end=start+24
+  }
+  el('stream').replaceChildren(...spans)
+  const skipped=total-24*seq.length
+  const resume=offsets[seq.indexOf(2)]
+  text('resume',t(
+    '上方是各包头在文件中的字节偏移。第 2 号帧从 '+resume+' 开始，整段 '+total+' 字节，跳过 '+skipped+' 字节。',
+    'File offsets are shown above each accepted frame. Frame 2 starts at byte '+resume+'. The decoder skips '+skipped+' of '+total+' bytes.'))
+}
 function update(){
   const verify=el('validate').checked
-  const {original,edited,seq}=replay(mode,verify)
+  const result=replay(mode,verify)
+  const {original,edited,seq,windowBytes}=result
   for(const b of el('actions').children)b.setAttribute('aria-pressed',String(b.value===mode))
-  show('original',original,original);show('received',edited,original)
-  text('outcome',t('接收的序号　','Accepted sequences　')+seq.join(' → '))
+  el('language').href='?lang='+(en?'zh':'en')+'&edit='+mode+'&check='+Number(verify)
+  show('original',original,original)
+  show('received',edited,original)
+  tail(result)
+  timeline(result)
+  text('outcome',t('接收的序号　','Accepted　')+seq.join(' → '))
   let reason
   if(mode==='insert'){
-    const {q}=slicer(edited)
-    reason=t('在偏移 16 插入 E5 后，前 24 字节仍通过 CRC-16。Q8 从 −499 变成 '+q+'，判决却仍为 01。低于 −512 时应为 00。','Insert E5 at offset 16. The first 24 bytes still pass CRC-16. Q8 changes from −499 to '+q+' while Gray stays 01. Below −512 it should be 00. ')
-      +(verify?t('接收端丢弃这条记录，从序号 2 恢复。','The receiver rejects it and resumes at 2.'):t('错误记录被接收。','A changed record is accepted.'))
-  }else if(mode==='clean')reason=t('四个包的序号连续，首个异常都在载荷符号 41。','All four numbers are consecutive. The first fault is payload symbol 41.')
-  else if(mode==='lost')reason=t('没有残留字节。接收端只能凭序号 0 到 2 的跳变发现缺口。','No stray bytes remain. Only the jump from sequence 0 to 2 reveals the gap.')
-  else reason=t('传输校验拒收序号 1。逐字节重新查找包头，恢复了序号 2。','The transport check rejects packet 1. A bytewise scan recovers packet 2.')
+    const {q}=slicer(windowBytes)
+    reason=t('重算 CRC-16 仍是 A7 DE。符号 41 的 Q8 从 −499 变成 '+q+'，已经低于 −512，应判为 00，包里却记着 01。',
+      'The computed CRC-16 is also A7 DE. Symbol 41 changed from −499 to '+q+' in Q8. Below −512 the slicer gives 00, but the frame says 01. ')
+      +(verify?t('这条记录被拒收。','The frame is rejected.'):t('只验包头和 CRC 时，错帧会被接收。','The altered frame passes framing and CRC alone.'))
+  }else if(mode==='clean')reason=t('四个包都通过校验。首个异常是符号 41，Q8 为 −499，Gray 判决为 01。','All four pass. The first symbol error is at index 41. Q8 is −499 and Gray is 01.')
+  else if(mode==='lost')reason=t('序号从 0 跳到 2。只凭这份日志，无法区分漏发和整包丢失。','The sequence jumps from 0 to 2. This log cannot distinguish a skipped transmission from loss of the whole packet.')
+  else {
+    const computed=crc(windowBytes.slice(0,22))
+    const a=hex(computed>>8)+' '+hex(computed&255)
+    const b=windowBytes.slice(22).map(hex).join(' ')
+    reason=t('前 22 字节的 CRC-16 为 '+a+'，读到的是 '+b+'。解码器退回包头后的第一个字节，重新查找下一帧。','The first 22 bytes give CRC-16 '+a+'. The decoder read '+b+'. It restarts the search one byte after the failed header.')
+  }
   text('reason',reason)
   el('reason').classList.toggle('alert',mode==='insert'&&!verify)
 }
-for(const [value,label] of [['insert',t('插入 E5','Insert E5')],['flip',t('翻转一位','Flip a bit')],['delete',t('删除一字节','Drop a byte')],['lost',t('丢失整包','Drop packet')],['clean',t('无故障','Clean')]]){
+for(const [value,label] of cases){
  const b=document.createElement('button')
- b.value=value;b.textContent=label;b.onclick=()=>{mode=value;update()};el('actions').append(b)
+ b.value=value
+ b.textContent=label
+ b.onclick=()=>{mode=value;update()}
+ el('actions').append(b)
 }
 el('validate').onchange=update
 update()
-text('sweep',t('32 组固定输入下的离线注错','Offline injection across 32 fixed streams'))
+text('sweep',t('32 组输入的单点注错记录','Single edits across 32 input streams'))
 for (const [i,values] of [t(['故障','次数','错收','下包恢复'],['Edit','Trials','Wrong','Next OK']),[t('翻转','Flip'),'6,144','0','6,144'],[t('删除','Delete'),'768','0','768'],[t('插入','Insert'),'204,800','0','204,800']].entries()){
   const row=el(i?'census':'columns').insertRow()
-  for(const value of values){const c=document.createElement(i?'td':'th');c.textContent=value;row.append(c)}
+  for(const [j,value] of values.entries()){
+    const c=document.createElement(i&&j?'td':'th')
+    if(!i||!j)c.scope=i?'row':'col'
+    c.textContent=value
+    row.append(c)
+  }
 }
-text('explain',t('表中使用完整 Python 接收端。204,800 次插入中有 16,448 次仍保留了原包字节。其余情况都报告序号缺口。该样本没有覆盖多处同时损坏，校验存在碰撞。','The table uses the full Python receiver. In 16,448 insertion trials the original packet remained intact. All other insertions produced a sequence gap. Multiple simultaneous edits are outside this sweep. Checksums can collide.'))
-text('source',t('输入来自 17 条公开实测 S 参数路径的仿真接收流。示例使用 P2TX2_P1RX2.s4p 和迁移系数。未连接实体板卡。','Simulated receiver outputs use 17 measured S-parameter paths. The example uses P2TX2_P1RX2.s4p and transferred coefficients. No physical board was tested.'))
-text('method',t('实现与时序','Implementation'));text('python',t('离线解析器','Offline decoder'));text('data',t('原始统计','Counts'))
-</script></body></html>
+text('explain',t('表中是完整 Python 接收端的离线结果。204,800 次插入里，16,448 次仍能读出原包，其余都出现序号缺口。每次只改一处，不能用这张表估算现场误收率。','The table uses the full offline Python decoder. In 16,448 of 204,800 insertions the original packet was still readable. The rest produced a sequence gap. This single-edit sweep cannot predict a field error rate.'))
+text('source',t('输入来自 17 条公开实测 S 参数路径的仿真接收流。示例使用 P2TX2_P1RX2.s4p 和迁移系数。未连接实体板卡。','Simulated receiver outputs use 17 measured S-parameter paths. This record uses P2TX2_P1RX2.s4p and transferred taps. No board was tested.'))
+text('method',t('帧格式与时序','Frame format'))
+text('python',t('Python 解码器','Python decoder'))
+text('data',t('注错统计','Trial counts'))
+</script>
+</body>
+</html>

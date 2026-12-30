@@ -4,9 +4,9 @@ I'm **7w0nder5**, an Electronic Science and Technology student at Shanghai Jiao 
 
 | Open a lab | What to check |
 | --- | --- |
-| [020 · Can UART keep up with 51.2 MHz sampling?](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html?lang=en) | Reduce the baud rate from 6 to 3 Mbaud. A four-clock margin becomes a 337-clock deficit in the shortest replay window. [Timing and replay](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.en.md) |
-| [018 · Where is the second peak in the weld?](https://7w0nder5.github.io/018-echoloom/?lang=en#steel) | A peak at 30 mm lies 12.82 dB down in the middle section of weld B. Lower the threshold from −12 to −18 dB to recover one more nominal depth and ten extra peaks across the three sections. [Data and reconstruction](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
-| [019 · Can a byte insertion pass CRC?](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html?lang=en) | One altered packet passed framing and CRC in 211,712 single faults. Turn on the Q8 and Gray consistency check to see it rejected. [24-byte frames](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
+| [020 · UART busy at cycle 367](https://7w0nder5.github.io/7w0nder5/labs/020-uniform.html?lang=en) | Reduce the baud rate from 6 to 3 Mbaud. A four-clock margin becomes a 337-clock deficit in the shortest replay window. [Timing and replay](https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/uniform/README.en.md) |
+| [018 · The 30 mm peak in weld B](https://7w0nder5.github.io/018-echoloom/?lang=en#steel) | A peak at 30 mm lies 12.82 dB down in the middle section of weld B. Lower the threshold from −12 to −18 dB to recover one more nominal depth and ten extra peaks across the three sections. [Data and reconstruction](https://github.com/7w0nder5/018-echoloom/blob/main/docs/interior.md) |
+| [019 · A corrupt frame with a valid CRC](https://7w0nder5.github.io/7w0nder5/labs/019-telemetry.html?lang=en) | One altered packet passed framing and CRC in 211,712 single faults. Turn on the Q8 and Gray consistency check to see it rejected. [24-byte frames](https://github.com/7w0nder5/019-lanescope/blob/main/fpga/summary.md) |
 | [017 · How much current can shift in any direction?](https://7w0nder5.github.io/7w0nder5/?lang=en#comparison-017) | At 68 A and 35 °C with 40/50/62 mV limits, moving P9 to P13 raises the worst-direction DC margin from 0.2902 A to 0.3401 A. [Placement study](https://github.com/7w0nder5/017-diegrid/blob/main/docs/manual.md) |
 | [016 · Why do both frequency limits pass but an interior point fails?](https://7w0nder5.github.io/7w0nder5/?lang=en#comparison-016) | Four consecutive records cover every ideal code at both ±0.2 ppm endpoints. One interior setting misses 122. Try resynchronizing each record. [Sampling phase](https://github.com/7w0nder5/016-bitforge/blob/main/docs/density.md) |
 
@@ -33,7 +33,7 @@ Each input edge carries a 13-bit code. Streaming all samples would take 665.6 Mb
 
 ### [019 · LaneScope](https://github.com/7w0nder5/019-lanescope) · PAM4 serial links
 
-**How many errors can a receiver recover on the same backplane?** On the simulated 370 mm link above, slicing the ADC output gives **1,405** errors in 8,192 bits. Feedforward equalization brings that down to **33**. Adding decision feedback leaves **11**.
+**Three decisions on the same backplane.** On the simulated 370 mm link above, slicing the ADC output gives **1,405** errors in 8,192 bits. Feedforward equalization brings that down to **33**. Adding decision feedback leaves **11**.
 
 At 600 mm on the same payload, feedback **adds 95 errors** compared with feedforward equalization alone. [Reproduce all six lengths](https://github.com/7w0nder5/019-lanescope/blob/main/tests/feedback-crossover.test.mjs).
 

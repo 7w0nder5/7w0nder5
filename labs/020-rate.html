@@ -6,56 +6,98 @@
 <title>PullInLab · 时钟与断电余量</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5f3;color:#0f2c36;font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
-main{max-width:1080px;margin:auto;padding:24px}
-nav,header,footer,.tools,.pair{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
-nav{border-bottom:1px solid #bccfcd;padding:0 0 16px;letter-spacing:.025em}
-button,a{font:inherit;font-weight:600;color:#006452;text-decoration:underline;text-underline-offset:.22em}
-button{background:none;border:0;cursor:pointer;padding:6px 1px}
-:focus-visible{outline:3px solid #bf6400;outline-offset:3px}
-h1{font-size:clamp(26px,4vw,39px);letter-spacing:-.03em;line-height:1.28;margin:26px 0 8px}
-p{margin:6px 0 14px}
-label,small,nav,footer{font-size:14px}
-.controls,.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.controls{margin:20px 0 10px}
-select,input{width:100%;accent-color:#067356}
-select{display:block;margin-top:5px;border:1px solid #9eb8b4;border-radius:6px;color:inherit;background:white;font:600 16px/1.5 "Segoe UI",sans-serif;padding:9px}
-.panel{background:#0a2531;color:#ecf9f6;padding:22px 26px;border-radius:12px;margin:12px 0 18px}
-.metrics strong{font:600 clamp(19px,2.4vw,28px)/1.5 Consolas,monospace;display:block;color:#72efd0}
-small{color:#456369}.panel small{color:#b7d7da}
-svg{display:block;width:100%;height:155px;margin:14px 0 8px}
-.status{background:#daeee6;color:#075747;border-left:4px solid #00715b;padding:12px 16px;font-weight:600}
-.status.risk{background:#fae8d9;border-color:#b34411;color:#79330c}
-.status.na{background:#e4e9eb;border-color:#617175;color:#263d46}
-.pair label{flex:1;min-width:160px}
-table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
-td,th{border-bottom:1px solid #c6d6d4;padding:8px 12px}
+:root{--ink:#1c2730;--ink2:#485561;--blue:#214c70;--red:#a4371a;--rule:#cdd3d6;--paper:#fff;--mono:Consolas,"Liberation Mono",monospace;--book:Cambria,"Noto Serif SC","Songti SC",SimSun,serif}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.65 "Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1096px;padding:0 48px;margin:auto}
+nav,.tools,.pair,footer,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+nav{padding:19px 0 14px;border-bottom:2px solid var(--ink);font-size:14px;color:var(--ink2)}
+nav strong{font:700 23px/1.4 var(--book);color:var(--ink);margin-right:12px}
+h1,h2{font-family:var(--book);font-weight:680;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,37px);line-height:1.35;margin:32px 0 8px}
+h2{font-size:clamp(21px,2.55vw,25px);line-height:1.4;margin:0}
+p{margin:9px 0;max-width:54em}
+#intro{color:var(--ink2);max-width:49em;margin-bottom:24px}
+section{margin-top:32px;border-top:1px solid var(--ink);padding-top:18px}
+section:first-of-type{margin-top:0}
+button,a{font:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:.25em;cursor:pointer}
+button{padding:6px 1px;border:none;background:none;text-align:left}
+button:hover,a:hover,button[aria-pressed=true]{color:var(--red)}
+button[aria-pressed=true]{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+label,small,footer,.tools,figcaption{font-size:14px}
+small,figcaption,footer{display:block;line-height:1.65;color:var(--ink2)}
+.controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:16px 0 7px}
+.controls label{align-content:end;display:grid}
+select,input{width:100%;accent-color:var(--blue)}
+select{display:block;margin-top:5px;border:1px solid #96a3aa;border-radius:2px;color:inherit;background:#fff;font:18px/1.5 var(--mono);padding:8px;min-width:0}
+input[type=range]{height:26px;cursor:pointer;margin:2px 0 0;display:block}
+figure{margin:16px 0}
+svg{width:100%;display:block;overflow:visible}
+output,.mono,strong,td{font-variant-numeric:tabular-nums}
+.mono,output{font-family:var(--mono)}
+.late,.risk{color:var(--red)}
+footer{border-top:1px solid var(--ink);margin:34px 0 48px;padding-top:14px}
+footer a+a{margin-left:18px}
+@media(max-width:730px){
+ main{padding-inline:21px}body{font-size:15px}
+ .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ h1{margin-top:22px}
+ section{margin-top:24px;padding-top:16px}
+ nav{padding:13px 0 10px}nav strong{font-size:20px}
+ figcaption,small{font-size:13px}
+ .tools,.pair{gap:4px 14px}
+}
+@media(max-width:360px){main{padding-inline:14px}.tools,nav{font-size:13px}nav strong{margin-right:5px}}
+@media print{main{max-width:none;padding:0}figure,section{break-inside:avoid}nav a,button{display:none}}
+
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0;border-block:1px solid var(--rule);padding-block:11px}
+.metrics strong{font:600 clamp(18px,2.1vw,23px)/1.6 var(--mono);display:block;color:var(--blue)}
+.pair{font-size:15px}
+.pair label{flex:1;min-width:170px}
+.status{font:620 18px/1.6 var(--book);color:var(--blue);margin-top:10px}
+.status.na{color:var(--ink2)}
+.status.risk{color:var(--red)}
+#events[hidden]{display:none}
+#events{margin:16px 0 12px}
+#plot{margin-top:14px}
+#caption{font:15px/1.7 var(--mono);overflow-wrap:anywhere;display:block}
+#clockNote,#scope{font-size:14px;color:var(--ink2)}
+table{width:100%;border-collapse:collapse;text-align:right;margin:12px 0 18px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--rule)}
+th{font-size:14px;font-weight:500;color:var(--ink2)}
+td{font:16px/1.6 var(--mono)}
 td:first-child,th:first-child{text-align:left}
-th{font-weight:500;color:#38555e;font-size:14px}
-h2{font-size:21px;line-height:1.3;margin:24px 0 10px}
-footer{margin-top:24px;border-top:1px solid #becfcd;padding-top:14px}
+tr:has([aria-pressed=true]){background:#f3f5f6}
+#center{font-size:14px}
 @media(max-width:710px){
-main{padding:14px}.controls,.metrics{grid-template-columns:1fr 1fr;gap:10px}
-.panel{padding:15px}th,td{padding:6px 3px;font-size:13px}th{overflow-wrap:anywhere}body{font-size:15px}
+ .metrics{grid-template-columns:1fr 1fr;gap:6px 16px}
+ th,td{padding:5px 2px;font-size:13px;overflow-wrap:anywhere}
+ th{font-size:12px}#caption{font-size:14px}
 }
 </style></head>
 <body><main>
-<nav><strong>020　/　PullInLab　·　FPGA</strong><a id="lang" href="?lang=en">EN</a></nav>
+<nav><span><strong>PullInLab</strong>020　/　FPGA</span><a id="lang" href="?lang=en">EN</a></nav>
 <h1 id="title"></h1><p id="intro"></p>
 <div class="controls" id="controls"></div>
 <div class="tools"><small id="time"></small><button type="button" id="tight"></button></div>
-<section class="panel">
+
 <div class="metrics" id="metrics"></div>
-<svg id="plot" role="img"></svg>
-<small id="caption"></small>
-</section>
+<svg id="events" role="img"></svg>
 <div class="pair"><label><span id="extra"></span>　<output id="amount" for="latency"></output>
 <input type="range" id="latency" min="0" max="20" step="0.1" value="0"></label>
 <button id="add" type="button">+3 ns</button><button type="button" id="clear"></button></div>
 <p role="status" class="status" id="status"></p>
-<h2 id="heading"></h2>
+<section aria-labelledby="probeTitle">
+<div class="row"><h2 id="probeTitle"></h2><button type="button" id="center"></button></div>
+<p id="clockNote"></p>
+<figure><svg id="plot" role="img"></svg>
+<label for="cursor" id="caption"></label>
+<input type="range" id="cursor" min="0" max="127" step="1">
+</figure>
+</section>
+<section aria-labelledby="heading"><h2 id="heading"></h2>
 <table><thead><tr id="columns"></tr></thead><tbody id="body"></tbody></table>
-<p id="scope"></p>
+<p id="scope"></p></section>
 <footer><a href="https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/rate/README.md" id="method"></a>
 <a href="https://github.com/7w0nder5/020-pullinlab/blob/main/fpga/rate/results.json">FPGA · JSON ↗</a></footer>
 </main>
@@ -78,8 +120,11 @@ if(en){
   get('lang').href='?lang=zh'
   document.title='PullInLab · clock and cutoff margin'
 }
-text('title',t('按时报警，来得及断电吗？','How much time is left to cut power?'))
-text('intro',t('同一组模拟读数，比较理想的 51.2 MHz 等间隔网格与 54 MHz 时钟上的断电指令。每 135 拍推进 128 步。每条曲线从该帧第 0 步计时。','Compare the ideal 51.2 MHz grid with an instruction scheduled on a 54 MHz clock. Each 135 clocks advance 128 steps. Both timelines start at step zero of the same simulated record.'))
+text('title',t('54 MHz 时钟下的断电余量','Cutoff margin on a 54 MHz clock'))
+text('intro',t('回放同一组 ADC 码。理想网格每秒走 5,120 万步，板载时钟方案每 135 拍安排 128 步。平均步速相同，指令落到时钟沿后，距触限还剩的时间会变。','Replay the same ADC codes on two grids. The ideal model advances at 51.2 MHz. Scheduling 128 steps every 135 clocks at 54 MHz matches the average rate but moves individual cutoff edges.'))
+text('probeTitle',t('连续 128 步的调度误差','Scheduling error over 128 steps'))
+text('clockNote',t('红点标出所选指令。没有断电指令时，标记报警步或窗口末步。拖动游标逐点查看，正值表示比理想时刻晚。','Red marks the cutoff, or the alarm or last step when no cutoff was sent. Move the cursor to inspect each step. Positive values mean a late edge.'))
+text('center',t('游标回到红点','Return to marker'))
 text('extra',t('假设指令后的额外延迟','Assumed extra latency after the command'))
 text('clear',t('清零','Reset'))
 text('heading',t('各工况中余量最小的断电指令','Tightest scheduled cutoff in each case'))
@@ -115,55 +160,118 @@ function select(row){
   latency.value=0
   update()
 }
-function plot(at){
-  const svg=get('plot')
-  const w=svg.clientWidth,h=155,pad=34
-  const left=Math.max(0,at-127)
-  const x=k=>pad+(w-2*pad)*(k-left)/127
-  const y=v=>69-v*5.4
+// Use CSS pixels for the axes so numerals survive a narrow viewport.
+function graph(svg,height,description){
+  const width=svg.clientWidth
+  svg.setAttribute('height',height)
+  svg.setAttribute('aria-label',description)
   svg.replaceChildren()
-  function draw(tag,attrs,label){
+  const add=(tag,attrs,value)=>{
     const item=document.createElementNS('http://www.w3.org/2000/svg',tag)
-    for(const [key,value] of Object.entries(attrs))item.setAttribute(key,value)
-    if(label!==undefined)item.textContent=label
+    for(const [key,v] of Object.entries(attrs))item.setAttribute(key,v)
+    if(value!==undefined)item.textContent=value
     svg.append(item)
+    return item
   }
-  const style={fill:'#d2e6e8','font-family':'Consolas,monospace','font-size':12}
+  const ink='#263441',blue='#214c70',red='#a4371a',line='#c8d0d4'
+  return {width,ink,blue,red,line,add,
+    mark:(x1,y1,x2,y2,stroke=line,dash='none',weight=1)=>
+      add('line',{x1,y1,x2,y2,stroke,'stroke-dasharray':dash,'stroke-width':weight}),
+    label:(x,y,value,anchor='middle',fill=ink,size=13)=>
+      add('text',{x,y,fill,'text-anchor':anchor,'font-size':size,'font-family':'Consolas,"Noto Sans SC","Microsoft YaHei",monospace'},value),
+    bar:(x,y,w,h,fill)=>add('rect',{x,y,width:w,height:h,fill})}
+}
+
+// Keep the moving timing cursor separate from the selected experiment.
+function plot(at,probe,kind){
+  const delta=err(probe)
+  const caption=t('模型步 ','Model step ')+probe+'  /  '+t('时钟沿 ','Clock edge ')+cycle(probe)+'  /  Δt = '+(delta>0?'+':'')+ns(delta)
+  text('caption',caption)
+  const {width:w,label,mark,add,blue,ink,red}=graph(get('plot'),207,caption)
+  const left=Math.max(0,at-127),pad=29
+  const x=k=>pad+(w-2*pad)*(k-left)/127
+  const y=v=>95-v*6.2
+  label(0,15,'Δt / ns','start')
+  label(w,15,kind+' '+at,'end',red)
   for(const level of [-10,0,10]){
-    draw('line',{x1:pad,x2:w-pad,y1:y(level),y2:y(level),stroke:level?'#294856':'#75969e'})
-    draw('text',{...style,x:1,y:y(level)+4},level)
+    mark(pad,y(level),w-pad,y(level),level?'#d9dfe3':'#919da6')
+    label(pad-6,y(level)+4,level,'end')
   }
-  for(let i=0;i<=3;i++){
-    const k=left+Math.round(127*i/3)
-    draw('text',{...style,x:x(k),y:144,'text-anchor':'middle'},k)
+  const count=w<460?3:7
+  for(let i=0;i<=count;i++){
+    const k=left+Math.round(127*i/count)
+    mark(x(k),161,x(k),167,ink)
+    label(x(k),183,k)
   }
   const points=Array.from({length:128},(_,i)=>[x(left+i),y(err(left+i))].join(',')).join(' ')
-  draw('polyline',{points,stroke:'#6aedd2',fill:'none','stroke-width':1.8})
-  draw('line',{x1:x(at),x2:x(at),y1:10,y2:126,stroke:'#ffca77','stroke-dasharray':'3,3'})
-  draw('circle',{cx:x(at),cy:y(err(at)),r:5,fill:'#ffca77'})
-  const caption=t('横轴为模型步，纵轴为调度误差（ns）。正值表示延后。','Model step vs scheduling error (ns). Positive values mean later edges. ')+
-    t(' 标记步 ',' Step ')+at+' · '+(err(at)>0?'+':'')+ns(err(at))
-  text('caption',caption)
-  svg.setAttribute('aria-label',caption)
+  add('polyline',{points,stroke:blue,fill:'none','stroke-width':1.5})
+  mark(x(at),25,x(at),161,red,'4 3')
+  add('circle',{cx:x(at),cy:y(err(at)),r:4.5,fill:red})
+  if(probe!==at){
+    mark(x(probe),25,x(probe),161,ink)
+    add('circle',{cx:x(probe),cy:y(delta),r:4,fill:'white',stroke:ink,'stroke-width':2})
+  }
 }
-function update(){
+function timeline(ideal,scheduled,margin){
+  const axis=get('events')
+  axis.toggleAttribute('hidden',scheduled===null)
+  if(scheduled===null){
+    axis.replaceChildren()
+    axis.removeAttribute('aria-label')
+    return
+  }
+  const desc=t('相对触限的时间余量','Time before contact')+' / ns'
+  const {width:w,label,mark,bar,ink,blue,red}=graph(axis,155,desc+' · '+[ideal,scheduled,margin].map(ns).join(', '))
+  const pad=w<440?68:115,end=w-(w<440?77:103)
+  const min=Math.min(0,margin,ideal),max=Math.max(0,ideal,scheduled)
+  const x=n=>pad+(end-pad)*(n-min)/(max-min||1)
+  const items=t(['理想','调度后','加延迟'],['Ideal','Timed','Delayed'])
+  label(0,16,desc,'start')
+  label(x(0),150,t('触限 0','Stop 0'))
+  for(const [i,v] of [ideal,scheduled,margin].entries()){
+    const y=42+34*i
+    const color=v<=0?red:i===0?'#657988':blue
+    label(0,y+5,items[i],'start')
+    mark(pad,y,end,y)
+    bar(Math.min(x(0),x(v)),y-5,Math.abs(x(0)-x(v)),10,color)
+    mark(x(v),y-8,x(v),y+8,color,'none',2)
+    label(w,y+5,v.toFixed(3),'end',color)
+  }
+  mark(x(0),27,x(0),130,ink,'3 2')
+}
+let reference=0,kind=''
+const cursor=get('cursor')
+function showProbe(){
+  const p=Number(cursor.value)
+  cursor.setAttribute('aria-valuetext',p+' · '+ns(err(p)))
+  plot(reference,p,kind)
+}
+cursor.oninput=showProbe
+get('center').onclick=()=>{cursor.value=reference;showProbe()}
+function update(resetCursor=true){
   const c=data.cases[group.selectedIndex]
   const i=((group.selectedIndex*32+phase.selectedIndex)*data.rules.length+rule.selectedIndex)*data.delays.length+delay.selectedIndex
   const [alarm,cut]=data.frames[i]
-  const at=cut??alarm??(c.length-1)
-  const ideal=c.stop-cut*1000/51.2
-  const scheduled=c.stop-cycle(cut)*1000/54
-  const margin=scheduled-Number(latency.value)
+  reference=cut??alarm??(c.length-1)
+  kind=cut!==null?t('断电步','Cutoff'):alarm!==null?t('报警步','Alarm'):t('末步','End')
+  const ideal=cut===null?null:c.stop-cut*1000/51.2
+  const scheduled=cut===null?null:c.stop-cycle(cut)*1000/54
+  const margin=cut===null?null:scheduled-Number(latency.value)
   const out=get('status')
-  text('time',t('原轨迹触限时刻 ','Original stop time ')+ns(c.stop)+' · '+c.length+t(' 步',' steps'))
-  text('tight',t('定位本工况最小余量','Find tightest cutoff'))
+  text('time',t('原轨迹触限时刻 ','Original stop ')+ns(c.stop)+' · '+c.length+t(' 步',' steps'))
+  text('tight',t('调出本工况最小余量','Show smallest margin for this case'))
   text('amount',Number(latency.value).toFixed(1)+' ns')
   const values=[alarm??'—',cut??'—',cut===null?'—':ns(ideal),cut===null?'—':ns(scheduled)]
   entries.forEach((item,i)=>{item.textContent=values[i]})
   out.className='status'+(cut===null?' na':margin<=0?' risk':'')
-  out.textContent=cut===null?(alarm===null?t('窗口内没有报警。','No alarm in this window.'):t('已报警，窗口内没有断电指令。','Alarm recorded. No cutoff within the observation window.')):
-    (margin>0?t('计入延迟后，早于原触限时刻 ','After latency, ahead of the original stop by '):t('计入延迟后，到达或超过原触限时刻 ','After latency, at or past the original stop by '))+ns(Math.abs(margin))
-  plot(at)
+  out.textContent=cut===null?(alarm===null?t('窗口内没有报警。','No alarm in this window.'):t('窗口内已报警，未发出断电指令。','An alarm was recorded but no cutoff was issued in this window.')):
+    (margin>=0?t('计入延迟后，距触限还有 ','After latency, the command takes effect before the original stop by '):t('计入延迟后，超过触限时刻 ','After latency, the command takes effect at or beyond the original stop by '))+ns(Math.abs(margin))
+  timeline(ideal,scheduled,margin)
+  for(const button of get('body').querySelectorAll('button'))button.setAttribute('aria-pressed',button.textContent===String(c.id)&&data.worst[group.selectedIndex].phase===phase.selectedIndex&&data.worst[group.selectedIndex].rule===rule.selectedIndex&&data.worst[group.selectedIndex].delay===data.delays[delay.selectedIndex])
+  cursor.min=Math.max(0,reference-127)
+  cursor.max=Number(cursor.min)+127
+  if(resetCursor)cursor.value=reference
+  showProbe()
 }
 for(const s of t(['工况','相位','断电步','理想 ns','调度 ns'],['Case','Phase','Step','Ideal ns','Timed ns']))append(get('columns'),'th',s).scope='col'
 for(const item of data.worst){
@@ -173,9 +281,9 @@ for(const item of data.worst){
   for(const v of [item.phase,item.cut,item.idealNs.toFixed(3),item.scheduledNs.toFixed(3)])append(row,'td',v)
 }
 get('tight').onclick=()=>select(data.worst[group.selectedIndex])
-get('add').onclick=()=>{latency.value=Number(latency.value)+3;update()}
-get('clear').onclick=()=>{latency.value=0;update()}
-latency.oninput=update
-window.addEventListener('resize',update)
+get('add').onclick=()=>{latency.value=Number(latency.value)+3;update(false)}
+get('clear').onclick=()=>{latency.value=0;update(false)}
+latency.oninput=()=>update(false)
+window.addEventListener('resize',()=>update(false))
 select(data.worst.reduce((a,b)=>a.scheduledNs<b.scheduledNs?a:b))
 </script></body></html>
